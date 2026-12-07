@@ -45,11 +45,6 @@
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
-  --done: oklch(0.6 0.16 150);
-  --progress: oklch(0.7 0.17 55);
-  --attention: oklch(0.6 0.19 260);
-  --selected: oklch(0.738 0.125 277);
-  --timeline: oklch(0.972 0.004 301);
   --radius: 0.625rem;
 }
 
@@ -73,11 +68,6 @@
   --border: oklch(0.275 0 0);
   --input: oklch(0.325 0 0);
   --ring: oklch(0.556 0 0);
-  --done: oklch(0.72 0.16 150);
-  --progress: oklch(0.78 0.16 60);
-  --attention: oklch(0.7 0.16 260);
-  --selected: oklch(0.62 0.15 277);
-  --timeline: oklch(0.17 0 0);
 }
 
 @theme {
@@ -88,13 +78,6 @@
   --font-mono:
     ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
     "Courier New", monospace;
-  --animate-blink: blink 1s ease-in-out infinite;
-
-  @keyframes blink {
-    50% {
-      opacity: 0.25;
-    }
-  }
 }
 
 @theme inline {
@@ -118,11 +101,6 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-done: var(--done);
-  --color-progress: var(--progress);
-  --color-attention: var(--attention);
-  --color-selected: var(--selected);
-  --color-timeline: var(--timeline);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
