@@ -1,10 +1,17 @@
 import { MessageCircleIcon } from "lucide-react";
+import { botAvatar, Squishmoji, useChats, type Chats } from "stelisjs/react";
 import type { Post } from "../../projections/feed.ts";
-import { BotFace } from "./BotFace.tsx";
-import { repliesTo, useChats } from "./chats.ts";
 import { Button } from "./components/ui/button.tsx";
 import { Markdown } from "./Markdown.tsx";
 import { useCommands, useStore } from "./store.ts";
+
+const repliesTo = ({ chats }: Chats, channelId: string, messageId: string) =>
+  (chats[channelId] ?? []).filter(
+    (entry) =>
+      entry.threadId === messageId &&
+      (entry.from === "user" || entry.from === "bot") &&
+      entry.notice === undefined,
+  ).length;
 
 const sameDay = (one: Date, other: Date) =>
   one.toDateString() === other.toDateString();
@@ -60,7 +67,12 @@ function PostCard({ post }: { post: Post }) {
           className="size-8 cursor-pointer"
           onClick={openDirect}
         >
-          <BotFace bot={bot} avatar={instance?.avatar} />
+          <Squishmoji
+            {...botAvatar(bot, instance?.avatar)}
+            size="100%"
+            className="shrink-0"
+            animOnHover
+          />
         </button>
         <button
           type="button"

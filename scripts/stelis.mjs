@@ -24,10 +24,10 @@ const tarball = `stelisjs-${version}-${commit}.tgz`;
 mkdirSync(vendor, { recursive: true });
 run(stelis, "pnpm", ["pack", "--out", join(vendor, tarball)]);
 
+run(root, "pnpm", ["add", `file:vendor/${tarball}`]);
+
 for (const file of readdirSync(vendor)) {
   if (file.startsWith("stelisjs-") && file !== tarball) {
     rmSync(join(vendor, file));
   }
 }
-
-run(root, "pnpm", ["add", `file:vendor/${tarball}`]);

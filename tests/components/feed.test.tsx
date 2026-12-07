@@ -1,16 +1,17 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { chatProjection } from "stelisjs";
 import { OpenChatWindow, ShowChat, type PendingCommand } from "stelisjs/events";
+import type { Chats } from "stelisjs/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { Feed, Post } from "../../projections/feed.ts";
-import { emptyChats, type ChatState } from "../../ui/botbook/chats.ts";
 import { Feed as FeedPage } from "../../ui/botbook/Feed.tsx";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
 const state = vi.hoisted(() => ({
   feed: { posts: [] } as Feed,
-  chats: {} as ChatState,
+  chats: {} as Chats,
 }));
 const sent = vi.hoisted(() => [] as PendingCommand[]);
 
@@ -45,9 +46,9 @@ vi.mock("../../ui/botbook/store.ts", async () => {
   };
 });
 
-vi.mock("../../ui/botbook/chats.ts", async (original) => ({
-  ...(await original<typeof import("../../ui/botbook/chats.ts")>()),
-  useChats: <Selected,>(select: (chats: ChatState) => Selected) =>
+vi.mock("stelisjs/react", async (original) => ({
+  ...(await original<typeof import("stelisjs/react")>()),
+  useChats: <Selected,>(select: (chats: Chats) => Selected) =>
     select(state.chats),
 }));
 
@@ -66,9 +67,9 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-function render(feed: Feed, chats: Partial<ChatState> = {}) {
+function render(feed: Feed, chats: Partial<Chats> = {}) {
   state.feed = feed;
-  state.chats = { ...emptyChats(), ...chats };
+  state.chats = { ...chatProjection.initial(), ...chats };
   const container = document.createElement("div");
   document.body.append(container);
   root = createRoot(container);
@@ -83,7 +84,7 @@ const button = (name: string) =>
       each.textContent?.trim() === name,
   ) as HTMLElement;
 
-type Instance = ChatState["instances"][string];
+type Instance = Chats["instances"][string];
 
 const bot = (
   id: string,
