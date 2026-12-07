@@ -1,0 +1,8 @@
+packages:
+  - "."
+allowBuilds:
+  electron: true
+  esbuild: true
+  node-pty: true
+overrides:
+  zod: 4.4.3
