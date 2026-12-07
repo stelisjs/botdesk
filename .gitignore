@@ -1,0 +1,9 @@
+node_modules/
+dist/
+out/
+.stelis/
+.vite/
+*.db
+*.log
+.DS_Store
+/issues
