@@ -1,5 +1,9 @@
 import { chatProjection } from "stelisjs";
-import { SendChannelMessage } from "stelisjs/events";
+import {
+  ChannelOpened,
+  SendChannelMessage,
+  ThreadDirectorySet,
+} from "stelisjs/events";
 import {
   app,
   expectEvents,
@@ -19,10 +23,19 @@ const POST =
 export default {
   description:
     "posts what a bot sends to the feed as a message in the bot's direct message",
-  given: [bot("scout", "Scout")],
+  given: [
+    bot("scout", "Scout"),
+    ChannelOpened.create({
+      channelId: "scout-dm",
+      name: "Scout",
+      bots: [{ bot: "scout", notify: "all" }],
+      direct: true,
+    }),
+    ThreadDirectorySet.create({ channelId: "scout-dm", cwd: "/tmp" }),
+  ],
   when: [
     SendChannelMessage.create({
-      bot: "scout",
+      channelId: "scout-dm",
       content: "Find this week's write-ups and post the best one.",
     }),
   ],
@@ -49,6 +62,7 @@ export async function expectAnswers() {
   ]);
   const { channelId, messageId } = posts[0]!;
   const { direct, chats } = state(chatProjection);
+  expect(channelId).toBe("scout-dm");
   expect(direct["scout"]).toBe(channelId);
   expect(chats[channelId]).toContainEqual(
     expect.objectContaining({
