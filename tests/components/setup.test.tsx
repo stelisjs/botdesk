@@ -1,16 +1,19 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import type { PendingCommand } from "stelisjs/events";
+import type { ChatProps } from "stelisjs/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { SetUpClaude } from "../../commands/commands.ts";
 import { SETUP_STOPPED } from "../../projections/setup.ts";
 import { App } from "../../ui/botbook/App.tsx";
+import type { Desktop } from "../../ui/botbook/desktop.ts";
 import type { SetupPage } from "../../ui/botbook/setupStore.ts";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
 const state = vi.hoisted(() => ({ setup: { status: "new" } as SetupPage }));
 const sent = vi.hoisted(() => [] as PendingCommand[]);
+const chat = vi.hoisted(() => ({ props: undefined as ChatProps | undefined }));
 
 vi.mock("../../ui/botbook/setupStore.ts", async () => {
   const { SetUpClaude } = await import("../../commands/commands.ts");
@@ -38,7 +41,10 @@ vi.mock("stelisjs/react", async (original) => {
   const { chatProjection } = await import("stelisjs");
   return {
     ...(await original<typeof import("stelisjs/react")>()),
-    Chat: () => <aside data-testid="chat" />,
+    Chat: (props: ChatProps) => {
+      chat.props = props;
+      return <aside data-testid="chat" />;
+    },
     SessionTerminal: ({
       runId,
       running,
@@ -63,8 +69,16 @@ afterEach(() => {
   act(() => root?.unmount());
   root = undefined;
   sent.length = 0;
+  chat.props = undefined;
+  delete (window as { botbook?: Desktop }).botbook;
   document.body.innerHTML = "";
 });
+
+function inBotbooksWindow(...picked: (string | undefined)[]) {
+  const pickFolder = vi.fn(async (_defaultPath?: string) => picked.shift());
+  Object.assign(window, { botbook: { pickFolder } satisfies Desktop });
+  return pickFolder;
+}
 
 function render(setup: SetupPage) {
   state.setup = setup;
@@ -160,4 +174,50 @@ test("the page shows nothing until it knows whether Claude is set up", () => {
   const page = render({ status: "loading" });
 
   expect(page.innerHTML).toBe("");
+});
+
+test("in Botbook's window, the page picks the folder and starts Claude in it", async () => {
+  const pickFolder = inBotbooksWindow(undefined, "/Users/me/bots");
+  const page = render({ status: "new" });
+
+  expect(field()).toBeNull();
+  await act(async () => button("Choose folder…").click());
+  expect(pickFolder).toHaveBeenLastCalledWith(undefined);
+  expect(sent).toEqual([]);
+
+  await act(async () => button("Choose folder…").click());
+  expect(sent).toEqual([SetUpClaude.create({ folder: "/Users/me/bots" })]);
+  expect(page.querySelector("#setup-folder")?.textContent).toBe(
+    "/Users/me/bots",
+  );
+});
+
+test("in Botbook's window, when Claude stopped early, the page starts it again or picks another folder from the one it used", async () => {
+  const pickFolder = inBotbooksWindow("/Users/me/other");
+  render({ status: "failed", folder: "/Users/me/bots", runId: "run-1" });
+
+  expect(document.querySelector('[role="alert"]')?.textContent).toBe(
+    SETUP_STOPPED,
+  );
+  await act(async () => button("Start again").click());
+  expect(sent).toEqual([SetUpClaude.create({ folder: "/Users/me/bots" })]);
+
+  await act(async () => button("Choose folder…").click());
+  expect(pickFolder).toHaveBeenLastCalledWith("/Users/me/bots");
+  expect(sent.at(-1)).toEqual(SetUpClaude.create({ folder: "/Users/me/other" }));
+});
+
+test("in Botbook's window, the chat picks a conversation's folder from the folder Claude was set up in", async () => {
+  const pickFolder = inBotbooksWindow("/Users/me/bots/notes");
+  render({ status: "done", folder: "/Users/me/bots" });
+
+  expect(await chat.props?.pickFolder?.()).toBe("/Users/me/bots/notes");
+  expect(pickFolder).toHaveBeenLastCalledWith("/Users/me/bots");
+});
+
+test("outside Botbook's window, the chat asks for a conversation's folder as a typed path", () => {
+  render({ status: "done", folder: "/Users/me/bots" });
+
+  expect(chat.props).toBeDefined();
+  expect(chat.props?.pickFolder).toBeUndefined();
 });

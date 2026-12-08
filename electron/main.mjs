@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { app, BrowserWindow, shell } from "electron";
+import { app, BrowserWindow, dialog, ipcMain, shell } from "electron";
 
 const projectDir = dirname(dirname(fileURLToPath(import.meta.url)));
 const uiUrl = `http://localhost:${process.env.BOTBOOK_UI_PORT ?? 4472}`;
@@ -38,6 +38,7 @@ function run() {
   });
   app.on("window-all-closed", () => app.quit());
   app.on("web-contents-created", (_, contents) => keepOtherSitesOutside(contents));
+  ipcMain.handle("botbook:pick-folder", pickFolder);
   app.on("before-quit", (event) => {
     if (!serverRunning) return;
     event.preventDefault();
@@ -137,7 +138,12 @@ function show(url) {
 }
 
 function createWindow() {
-  const created = new BrowserWindow({ title: "Botbook", width: 1280, height: 860 });
+  const created = new BrowserWindow({
+    title: "Botbook",
+    width: 1280,
+    height: 860,
+    webPreferences: { preload: join(projectDir, "electron", "preload.cjs") },
+  });
   created.on("page-title-updated", (event) => event.preventDefault());
   created.on("closed", () => {
     window = undefined;
@@ -151,6 +157,16 @@ function createWindow() {
     shown = page;
   });
   return created;
+}
+
+async function pickFolder(event, defaultPath) {
+  const fromUi = event.sender === window?.webContents && isUi(event.senderFrame?.url);
+  if (!fromUi) throw new Error("Only Botbook's window picks folders.");
+  const { canceled, filePaths } = await dialog.showOpenDialog(window, {
+    properties: ["openDirectory", "createDirectory"],
+    ...(typeof defaultPath === "string" ? { defaultPath } : {}),
+  });
+  return canceled ? undefined : filePaths[0];
 }
 
 function keepOtherSitesOutside(contents) {
