@@ -12,7 +12,9 @@ import { claude } from "./bots/bots.ts";
 import * as commands from "./commands/commands.ts";
 import * as events from "./events/events.ts";
 import postToFeed from "./handlers/postToFeed.ts";
+import setUpClaude from "./handlers/setUpClaude.ts";
 import { feed } from "./projections/feed.ts";
+import { setup } from "./projections/setup.ts";
 
 export default {
   api: local({
@@ -28,8 +30,9 @@ export default {
     readSessionTitleHandler,
     ...channelHandlers,
     postToFeed,
+    setUpClaude,
   ],
-  cacheProjections: [feed],
+  cacheProjections: [feed, setup],
   agents: {
     claude: {
       allowedTools: [
@@ -49,7 +52,7 @@ export default {
     {
       port: Number(process.env.BOTBOOK_UI_PORT ?? 4472),
       entrypoint: "./ui/botbook",
-      snapshots: { feed, ...channelSnapshots },
+      snapshots: { feed, setup, ...channelSnapshots },
     },
   ],
 } satisfies StelisConfig;

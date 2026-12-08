@@ -10,3 +10,8 @@ export const Posted = event(
     messageId: z.string(),
   }),
 );
+
+export const ClaudeSetUp = event(
+  "ClaudeSetUp",
+  z.object({ folder: z.string() }),
+);
