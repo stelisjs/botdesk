@@ -84,7 +84,10 @@ afterEach(() => {
 
 function inBotbooksWindow(...picked: (string | undefined)[]) {
   const pickFolder = vi.fn(async (_defaultPath?: string) => picked.shift());
-  Object.assign(window, { botbook: { pickFolder } satisfies Desktop });
+  const showInFolder = vi.fn(async (_path: string) => {});
+  Object.assign(window, {
+    botbook: { pickFolder, showInFolder } satisfies Desktop,
+  });
   return pickFolder;
 }
 
@@ -178,21 +181,21 @@ test("once Claude is set up, the page shows the feed and the chat", () => {
   expect(document.querySelector('[data-testid="chat"]')).not.toBeNull();
 });
 
-test("once Claude is set up, the bar at the top switches between the feed and the catalogues", async () => {
+test("once Claude is set up, the rail switches between the feed and the catalogues", async () => {
   const page = render({ status: "done", folder: "/Users/me/bots" });
   const link = (name: string) =>
     [...page.querySelectorAll<HTMLAnchorElement>('nav[aria-label="Botbook"] a')].find(
       (each) => each.textContent === name,
     )!;
 
-  expect(link("Feed").getAttribute("aria-current")).toBe("page");
+  expect(link("Home").getAttribute("aria-current")).toBe("page");
   await act(async () => link("Catalogues").click());
   expect(location.pathname).toBe("/catalogues");
   expect(link("Catalogues").getAttribute("aria-current")).toBe("page");
   expect(page.textContent).toContain("No catalogues yet");
   expect(page.textContent).not.toContain("Your bots post here");
 
-  await act(async () => link("Feed").click());
+  await act(async () => link("Home").click());
   expect(location.pathname).toBe("/");
   expect(page.textContent).toContain("Your bots post here");
 });

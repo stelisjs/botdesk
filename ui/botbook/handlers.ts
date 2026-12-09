@@ -1,5 +1,5 @@
 import { defineUiHandler, OpenChatWindow, ShowChat } from "stelisjs/events";
-import { OpenChat, OpenDirectMessage, OpenThread } from "./commands.ts";
+import { OpenChat, OpenThread } from "./commands.ts";
 
 export const openChat = defineUiHandler({
   trigger: OpenChat,
@@ -15,9 +15,3 @@ export const openThread = defineUiHandler({
   },
 });
 
-export const openDirectMessage = defineUiHandler({
-  trigger: OpenDirectMessage,
-  handler: async ({ payload }, { sendCommand }) => {
-    await sendCommand(OpenChatWindow.create(payload));
-  },
-});

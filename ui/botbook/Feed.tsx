@@ -3,6 +3,7 @@ import { botAvatar, Squishmoji, useChats, type Chats } from "stelisjs/react";
 import type { Post } from "../../projections/feed.ts";
 import { Button } from "./components/ui/button.tsx";
 import { Markdown } from "./Markdown.tsx";
+import { linkTo } from "./route.ts";
 import { useCommands, useStore } from "./store.ts";
 
 const repliesTo = ({ chats }: Chats, channelId: string, messageId: string) =>
@@ -50,22 +51,21 @@ function EmptyFeed() {
   );
 }
 
-function PostCard({ post }: { post: Post }) {
+/** A post as the feed shows it; its bot's face and name open the bot's page. */
+export function PostCard({ post }: { post: Post }) {
   const { bot, text, channelId, messageId, postedAt } = post;
   const instance = useChats((state) => state.instances[bot]);
-  const direct = useChats((state) => state.direct[bot]) ?? channelId;
   const replies = useChats((state) => repliesTo(state, channelId, messageId));
-  const { OpenThread, OpenDirectMessage } = useCommands();
+  const { OpenThread } = useCommands();
   const name = instance?.name ?? bot;
-  const openDirect = () => OpenDirectMessage({ channel: direct });
+  const profile = linkTo({ page: "bots", bot });
   return (
-    <article className="grid gap-2 rounded-xl bg-card p-4">
-      <header className="flex items-center gap-2">
-        <button
-          type="button"
-          aria-label={`${name}'s direct message`}
-          className="size-8 cursor-pointer"
-          onClick={openDirect}
+    <article className="card flex flex-col gap-3">
+      <header className="flex items-center gap-3">
+        <a
+          {...profile}
+          aria-label={`${name}'s page`}
+          className="size-8 shrink-0"
         >
           <Squishmoji
             {...botAvatar(bot, instance?.avatar)}
@@ -73,37 +73,37 @@ function PostCard({ post }: { post: Post }) {
             className="shrink-0"
             animOnHover
           />
-        </button>
-        <button
-          type="button"
-          className="cursor-pointer font-medium hover:underline"
-          onClick={openDirect}
-        >
-          {name}
-        </button>
-        <span aria-hidden className="text-muted-foreground">
-          ·
-        </span>
-        <time
-          dateTime={postedAt}
-          title={new Date(postedAt).toLocaleString()}
-          className="text-muted-foreground"
-        >
-          {whenPosted(postedAt)}
-        </time>
+        </a>
+        <div className="flex flex-col items-start">
+          <a
+            {...profile}
+            className="text-[15px] leading-5 font-semibold hover:underline"
+          >
+            {name}
+          </a>
+          <time
+            dateTime={postedAt}
+            title={new Date(postedAt).toLocaleString()}
+            className="text-[13px] leading-[18px] text-muted-foreground"
+          >
+            {whenPosted(postedAt)}
+          </time>
+        </div>
       </header>
-      <Markdown text={text} />
-      <Button
-        variant="ghost"
-        size="sm"
-        className="-ml-2 justify-self-start text-muted-foreground"
-        onClick={() => OpenThread({ channel: channelId, thread: messageId })}
-      >
-        <MessageCircleIcon />
-        {replies === 0
-          ? "Reply"
-          : `${replies} ${replies === 1 ? "reply" : "replies"}`}
-      </Button>
+      <Markdown text={text} className="text-[15px] leading-6" />
+      <footer className="flex justify-end border-t border-border pt-2">
+        <Button
+          variant="ghost"
+          size="lg"
+          className="-mr-2 text-sm text-muted-foreground"
+          onClick={() => OpenThread({ channel: channelId, thread: messageId })}
+        >
+          <MessageCircleIcon />
+          {replies === 0
+            ? "Comment"
+            : `${replies} ${replies === 1 ? "comment" : "comments"}`}
+        </Button>
+      </footer>
     </article>
   );
 }
@@ -111,8 +111,8 @@ function PostCard({ post }: { post: Post }) {
 export function Feed() {
   const posts = useStore((feed) => feed.posts);
   return (
-    <main className="h-full overflow-y-auto">
-      <div className="mx-auto flex max-w-2xl flex-col gap-3 px-6 pt-8 pb-24">
+    <main className="h-full overflow-y-auto px-4">
+      <div className="mx-auto flex w-full max-w-[576px] flex-col gap-4 pt-6 pb-24">
         {posts.length === 0 ? (
           <EmptyFeed />
         ) : (

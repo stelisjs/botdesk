@@ -13,8 +13,11 @@ import { catalogues } from "./apps/catalogue/projection.ts";
 import { claude } from "./bots/bots.ts";
 import * as commands from "./commands/commands.ts";
 import * as events from "./events/events.ts";
+import listBotFiles from "./handlers/listBotFiles.ts";
+import makeBotFolder from "./handlers/makeBotFolder.ts";
 import postToFeed from "./handlers/postToFeed.ts";
 import setUpClaude from "./handlers/setUpClaude.ts";
+import { makeBotFolder as makeBotFolderManager } from "./process-managers/makeBotFolder.ts";
 import { feed } from "./projections/feed.ts";
 import { setup } from "./projections/setup.ts";
 
@@ -34,7 +37,10 @@ export default {
     ...channelHandlers,
     postToFeed,
     setUpClaude,
+    makeBotFolder,
+    listBotFiles,
   ],
+  processManagers: { makeBotFolder: makeBotFolderManager },
   cacheProjections: [feed, setup],
   agents: {
     claude: {

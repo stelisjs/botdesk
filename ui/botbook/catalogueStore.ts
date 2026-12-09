@@ -33,12 +33,33 @@ export type Entries = z.infer<typeof Entries>;
 
 export const EntriesRead = uiEvent("EntriesRead", Entries);
 
+export const LoadBotCatalogues = uiCommand(
+  "LoadBotCatalogues",
+  z.object({ bot: z.string().min(1) }),
+);
+
+/** A catalogue the bot made or saved entries in. */
+const BotCatalogue = z.object({
+  name: z.string(),
+  made: z.boolean(),
+  /** How many of its entries the bot saved last. */
+  saved: z.number(),
+});
+export type BotCatalogue = z.infer<typeof BotCatalogue>;
+
+export const BotCataloguesRead = uiEvent(
+  "BotCataloguesRead",
+  z.object({ bot: z.string(), catalogues: z.array(BotCatalogue) }),
+);
+
 export const EntriesRefused = uiEvent(
   "EntriesRefused",
   z.object({ reason: z.string() }),
 );
 
 const quoted = (name: string) => `"${name.replaceAll('"', '""')}"`;
+
+const text = (value: string) => `'${value.replaceAll("'", "''")}'`;
 
 export const loadEntries = defineUiHandler({
   trigger: LoadEntries,
@@ -55,6 +76,32 @@ export const loadEntries = defineUiHandler({
   },
 });
 
+/** The catalogues the bot made or saved entries in, with how many of their entries it saved last. */
+export function botCataloguesSql(bot: string) {
+  const id = text(bot);
+  return `select name, created_by is ${id} as made,
+      (select count(*) from entries
+       where catalogue = catalogues.name and saved_by is ${id}) as saved
+    from catalogues
+    where created_by is ${id}
+      or exists (select 1 from entries
+                 where catalogue = catalogues.name and saved_by is ${id})
+    order by name`;
+}
+
+export const loadBotCatalogues = defineUiHandler({
+  trigger: LoadBotCatalogues,
+  handler: async ({ payload: { bot } }, { query, emit }) => {
+    const { rows } = await query(Query.create({ sql: botCataloguesSql(bot) }));
+    const catalogues = rows.map((row) => ({
+      name: String(row["name"]),
+      made: Boolean(row["made"]),
+      saved: Number(row["saved"]),
+    }));
+    await emit(BotCataloguesRead.create({ bot, catalogues }));
+  },
+});
+
 export interface CataloguePage {
   /** Undefined until the page has the `catalogues` snapshot. */
   catalogues?: Record<string, Catalogue>;
@@ -62,6 +109,8 @@ export interface CataloguePage {
   changes: Record<string, number>;
   /** The entries last read of each catalogue. */
   entries: Record<string, Entries>;
+  /** The catalogues each bot made or saved in, as last read. */
+  byBot?: Record<string, BotCatalogue[]>;
   refused?: string;
 }
 
@@ -71,6 +120,7 @@ export const CataloguePageEvent = eventUnion(
   EntrySaved,
   EntriesRead,
   EntriesRefused,
+  BotCataloguesRead,
 );
 type CataloguePageEvent = z.infer<typeof CataloguePageEvent>;
 
@@ -97,6 +147,11 @@ export function reduceCataloguePage(
         entries: { ...page.entries, [event.payload.catalogue]: event.payload },
       };
     }
+    case BotCataloguesRead.name:
+      return {
+        ...page,
+        byBot: { ...page.byBot, [event.payload.bot]: event.payload.catalogues },
+      };
     case EntriesRefused.name:
       return { ...page, refused: event.payload.reason };
     case EntrySaved.name:
@@ -112,8 +167,8 @@ export function reduceCataloguePage(
 }
 
 export const catalogueStore = createStore({
-  commands: { LoadEntries },
-  handlers: [loadEntries],
+  commands: { LoadEntries, LoadBotCatalogues },
+  handlers: [loadEntries, loadBotCatalogues],
   events: CataloguePageEvent,
   initial: { changes: {}, entries: {} } as CataloguePage,
   reduce: reduceCataloguePage,
@@ -126,3 +181,8 @@ export const {
   useStore: useCatalogues,
   useCommands: useCatalogueCommands,
 } = catalogueStore;
+
+/** Changes with every catalogue event, so a view of the catalogues knows to read them again. */
+export const catalogueVersion = (page: CataloguePage) =>
+  Object.keys(page.catalogues ?? {}).length +
+  Object.values(page.changes).reduce((sum, count) => sum + count, 0);

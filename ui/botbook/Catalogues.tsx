@@ -1,5 +1,4 @@
 import { CheckIcon } from "lucide-react";
-import { useEffect, useRef } from "react";
 import { botAvatar, Squishmoji, useChats } from "stelisjs/react";
 import { MAX_ROWS } from "../../apps/catalogue/commands.ts";
 import type { Catalogue, Field } from "../../apps/catalogue/schema.ts";
@@ -11,30 +10,9 @@ import {
 import { Button } from "./components/ui/button.tsx";
 import { whenPosted } from "./Feed.tsx";
 import { cn } from "./lib/utils.ts";
-import { navigate } from "./route.ts";
+import { linkTo, navigate } from "./route.ts";
 import { useCommands } from "./store.ts";
-
-const RELOAD_MS = 1000;
-
-/** Calls `load` when `version` changes, at most once a `RELOAD_MS`. */
-function useThrottled(load: () => void, version: number) {
-  const last = useRef(0);
-  const latest = useRef(load);
-  latest.current = load;
-  useEffect(() => {
-    const run = () => {
-      last.current = Date.now();
-      latest.current();
-    };
-    const wait = last.current + RELOAD_MS - Date.now();
-    if (wait <= 0) {
-      run();
-      return;
-    }
-    const timer = setTimeout(run, wait);
-    return () => clearTimeout(timer);
-  }, [version]);
-}
+import { useThrottled } from "./useThrottled.ts";
 
 function NoCatalogues() {
   const { OpenChat } = useCommands();
@@ -65,7 +43,7 @@ function List({
   return (
     <nav
       aria-label="Catalogues"
-      className="w-64 shrink-0 overflow-y-auto border-r border-foreground/10 p-3"
+      className="card sticky top-0 w-64 shrink-0 self-start p-2"
     >
       <ul className="flex flex-col gap-1">
         {catalogues.map(({ name, description }) => (
@@ -74,8 +52,8 @@ function List({
               href={`/catalogues/${name}`}
               aria-current={name === open ? "page" : undefined}
               className={cn(
-                "block rounded-md px-2.5 py-2 hover:bg-card/60",
-                name === open && "bg-card",
+                "block rounded-[10px] px-2.5 py-2 hover:bg-background/60",
+                name === open && "bg-background",
               )}
               onClick={(event) => {
                 event.preventDefault();
@@ -120,14 +98,17 @@ function SavedBy({ bot }: { bot: unknown }) {
     return null;
   }
   return (
-    <span className="flex items-center gap-1.5">
+    <a
+      {...linkTo({ page: "bots", bot: id })}
+      className="flex items-center gap-1.5 hover:underline"
+    >
       <Squishmoji
         {...botAvatar(id, instance?.avatar)}
         size="1.25rem"
         className="shrink-0"
       />
       {instance?.name ?? id}
-    </span>
+    </a>
   );
 }
 
@@ -139,12 +120,13 @@ function EntriesTable({
   entries: Entries;
 }) {
   const { fields } = catalogue;
-  const heading = "px-3 py-2 text-left font-medium text-muted-foreground";
+  const cell = "px-3 py-2 first:pl-4 last:pr-4";
+  const heading = `${cell} text-left font-medium text-muted-foreground`;
   return (
-    <div className="overflow-x-auto rounded-xl bg-card">
+    <div className="-mx-4 overflow-x-auto border-t border-border">
       <table className="w-full border-collapse">
         <thead>
-          <tr className="border-b border-foreground/10">
+          <tr className="border-b border-border">
             {fields.map((field) => (
               <th
                 key={field.name}
@@ -169,17 +151,19 @@ function EntriesTable({
             return (
               <tr
                 key={String(row[catalogue.key] ?? index)}
-                className="border-b border-foreground/5 last:border-0"
+                className="border-b border-border/60 last:border-0"
               >
                 {fields.map((field) => (
-                  <td key={field.name} className="px-3 py-2 align-top">
+                  <td key={field.name} className={`${cell} align-top`}>
                     <Cell field={field} value={row[field.name]} />
                   </td>
                 ))}
-                <td className="px-3 py-2 align-top whitespace-nowrap">
+                <td className={`${cell} align-top whitespace-nowrap`}>
                   <SavedBy bot={row["saved_by"]} />
                 </td>
-                <td className="px-3 py-2 align-top whitespace-nowrap text-muted-foreground">
+                <td
+                  className={`${cell} align-top whitespace-nowrap text-muted-foreground`}
+                >
                   {typeof savedAt === "string" && (
                     <time
                       dateTime={savedAt}
@@ -259,19 +243,21 @@ export function Catalogues({ open }: { open?: string }) {
   }
   const catalogue = open === undefined ? undefined : catalogues[open];
   return (
-    <div className="flex h-full">
-      <List catalogues={listed} open={open} />
-      <main className="min-w-0 flex-1 overflow-auto px-6 pt-6 pb-24">
-        {catalogue !== undefined ? (
-          <OpenCatalogue key={catalogue.name} catalogue={catalogue} />
-        ) : (
-          <p className="mt-[20vh] text-center text-muted-foreground">
-            {open === undefined
-              ? "Choose a catalogue to see its entries."
-              : `There is no catalogue named ${open}.`}
-          </p>
-        )}
-      </main>
+    <div className="h-full overflow-y-auto px-6 pt-6 pb-24">
+      <div className="flex items-start gap-4">
+        <List catalogues={listed} open={open} />
+        <main className="card min-w-0 flex-1">
+          {catalogue !== undefined ? (
+            <OpenCatalogue key={catalogue.name} catalogue={catalogue} />
+          ) : (
+            <p className="py-16 text-center text-muted-foreground">
+              {open === undefined
+                ? "Choose a catalogue to see its entries."
+                : `There is no catalogue named ${open}.`}
+            </p>
+          )}
+        </main>
+      </div>
     </div>
   );
 }

@@ -8,7 +8,3 @@ export const OpenThread = uiCommand(
   z.object({ channel: z.string().min(1), thread: z.string().min(1) }),
 );
 
-export const OpenDirectMessage = uiCommand(
-  "OpenDirectMessage",
-  z.object({ channel: z.string().min(1) }),
-);

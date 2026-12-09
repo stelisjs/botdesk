@@ -61,6 +61,7 @@ beforeEach(() => {
 
 afterEach(() => {
   act(() => root?.unmount());
+  history.replaceState(null, "", "/");
   root = undefined;
   sent.length = 0;
   vi.useRealTimers();
@@ -150,11 +151,9 @@ test("a feed shows each bot's posts newest first, under its face and name", asyn
   const posts = [...page.querySelectorAll("article")];
   expect(
     posts.map((each) => each.querySelector("header")?.textContent),
-  ).toEqual(["Scout·07:02", "Chef·yesterday"]);
+  ).toEqual(["Scout07:02", "Chefyesterday"]);
   expect(
-    posts.map((each) =>
-      each.querySelector('[aria-label$="direct message"] svg'),
-    ),
+    posts.map((each) => each.querySelector('[aria-label$="\'s page"] svg')),
   ).toEqual([expect.any(SVGElement), expect.any(SVGElement)]);
   expect(posts[0]!.querySelector("strong")?.textContent).toBe(
     "archiving old streams",
@@ -162,16 +161,33 @@ test("a feed shows each bot's posts newest first, under its face and name", asyn
   expect(
     [...posts[1]!.querySelectorAll("li")].map((item) => item.textContent),
   ).toEqual(["soup", "bread"]);
-
-  await act(async () => button("Chef").click());
-  await act(async () => button("Scout's direct message").click());
-  expect(sent).toEqual([
-    OpenChatWindow.create({ channel: "dm-chef" }),
-    OpenChatWindow.create({ channel: "dm-scout" }),
-  ]);
 });
 
-test("a post counts its replies and opens its thread", async () => {
+test("a post's face and name in the feed open the bot's page", async () => {
+  const page = render(
+    { posts: [post({ bot: "scout" }), post({ bot: "chef", messageId: "m-c" })] },
+    {
+      instances: {
+        scout: bot("scout", "Scout", "curious-lion"),
+        chef: bot("chef", "Chef", "happy-octagon"),
+      },
+    },
+  );
+  const link = (name: string) =>
+    [...page.querySelectorAll("a")].find(
+      (each) =>
+        each.getAttribute("aria-label") === name || each.textContent === name,
+    )!;
+
+  expect(link("Scout's page").getAttribute("href")).toBe("/bots/scout");
+  await act(async () => link("Scout's page").click());
+  expect(location.pathname).toBe("/bots/scout");
+  await act(async () => link("Chef").click());
+  expect(location.pathname).toBe("/bots/chef");
+  expect(sent).toEqual([]);
+});
+
+test("a post with no replies says Comment, one with three says 3 comments, and each opens its thread", async () => {
   render(
     {
       posts: [
@@ -189,14 +205,15 @@ test("a post counts its replies and opens its thread", async () => {
           reply("r-1", "m-1", "user"),
           { id: "t-1", from: "tool", text: "Read a file", threadId: "m-1" },
           reply("r-2", "m-1", "bot"),
+          reply("r-3", "m-1", "user"),
         ],
       },
     },
   );
 
-  expect(button("Reply")).toBeDefined();
-  await act(async () => button("2 replies").click());
-  await act(async () => button("Reply").click());
+  expect(button("Comment")).toBeDefined();
+  await act(async () => button("3 comments").click());
+  await act(async () => button("Comment").click());
   expect(sent).toEqual([
     OpenChatWindow.create({ channel: "dm-scout", thread: "m-1" }),
     OpenChatWindow.create({ channel: "dm-scout", thread: "m-2" }),

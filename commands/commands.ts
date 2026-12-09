@@ -1,5 +1,6 @@
-import { command } from "stelisjs/events";
+import { command, query } from "stelisjs/events";
 import { z } from "zod";
+import { BotFile } from "../bots/folders.ts";
 
 export const PostToFeed = command(
   "PostToFeed",
@@ -21,4 +22,29 @@ export const SetUpClaude = command(
       .min(1)
       .describe("The absolute path of the folder the bots work in."),
   }),
+);
+
+export const MakeBotFolder = command(
+  "MakeBotFolder",
+  z.object({
+    bot: z.string().min(1),
+    name: z.string().trim().min(1),
+  }),
+  { result: z.object({ folder: z.string() }) },
+);
+
+export const ListBotFiles = query(
+  "ListBotFiles",
+  z.object({
+    bot: z.string().min(1),
+    /** A directory inside the bot's folder, relative to it. */
+    path: z.string().optional(),
+  }),
+  {
+    result: z.object({
+      /** The bot's folder. */
+      folder: z.string(),
+      entries: z.array(BotFile),
+    }),
+  },
 );

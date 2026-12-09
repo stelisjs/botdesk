@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, isAbsolute, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { app, BrowserWindow, dialog, ipcMain, shell } from "electron";
 
@@ -39,6 +39,7 @@ function run() {
   app.on("window-all-closed", () => app.quit());
   app.on("web-contents-created", (_, contents) => keepOtherSitesOutside(contents));
   ipcMain.handle("botbook:pick-folder", pickFolder);
+  ipcMain.handle("botbook:show-in-folder", showInFolder);
   app.on("before-quit", (event) => {
     if (!serverRunning) return;
     event.preventDefault();
@@ -159,14 +160,26 @@ function createWindow() {
   return created;
 }
 
+function fromUi(event) {
+  return event.sender === window?.webContents && isUi(event.senderFrame?.url);
+}
+
 async function pickFolder(event, defaultPath) {
-  const fromUi = event.sender === window?.webContents && isUi(event.senderFrame?.url);
-  if (!fromUi) throw new Error("Only Botbook's window picks folders.");
+  if (!fromUi(event)) throw new Error("Only Botbook's window picks folders.");
   const { canceled, filePaths } = await dialog.showOpenDialog(window, {
     properties: ["openDirectory", "createDirectory"],
     ...(typeof defaultPath === "string" ? { defaultPath } : {}),
   });
   return canceled ? undefined : filePaths[0];
+}
+
+// Selects the file in Finder and never opens it: a bot may have written a file that runs.
+function showInFolder(event, path) {
+  if (!fromUi(event)) throw new Error("Only Botbook's window shows files.");
+  if (typeof path !== "string" || !isAbsolute(path)) {
+    throw new Error("Botbook shows a file by its full path.");
+  }
+  shell.showItemInFolder(path);
 }
 
 function keepOtherSitesOutside(contents) {

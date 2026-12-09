@@ -5,9 +5,13 @@ import {
   SendChannelMessage,
   ThreadDirectorySet,
 } from "stelisjs/events";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { app } from "stelisjs/testing";
 import { CatalogueCreated } from "../apps/catalogue/events.ts";
 import type { Field } from "../apps/catalogue/schema.ts";
+import { ClaudeSetUp } from "../events/events.ts";
 
 export const bot = (id: string, name: string, plugins: string[] = []) =>
   DynamicBotCreated.create({
@@ -62,3 +66,8 @@ export const sessions = () =>
   app().log.flatMap((entry) =>
     RunAgentSession.is(entry) ? [entry.payload] : [],
   );
+
+/** A new empty folder for the setup, which Botbook makes the bots' folders in. */
+export const setupFolder = () => mkdtempSync(join(tmpdir(), "botbook-"));
+
+export const setUp = (folder: string) => ClaudeSetUp.create({ folder });
