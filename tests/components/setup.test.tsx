@@ -6,6 +6,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { SetUpClaude } from "../../commands/commands.ts";
 import { SETUP_STOPPED } from "../../projections/setup.ts";
 import { App } from "../../ui/botbook/App.tsx";
+import type { CataloguePage } from "../../ui/botbook/catalogueStore.ts";
 import type { Desktop } from "../../ui/botbook/desktop.ts";
 import type { SetupPage } from "../../ui/botbook/setupStore.ts";
 
@@ -35,6 +36,12 @@ vi.mock("../../ui/botbook/store.ts", () => ({
   useStore: <Selected,>(select: (feed: { posts: [] }) => Selected) =>
     select({ posts: [] }),
   useCommands: () => ({}),
+}));
+
+vi.mock("../../ui/botbook/catalogueStore.ts", () => ({
+  useCatalogues: <Selected,>(select: (page: CataloguePage) => Selected) =>
+    select({ catalogues: {}, changes: {}, entries: {} }),
+  useCatalogueCommands: () => ({}),
 }));
 
 vi.mock("stelisjs/react", async (original) => {
@@ -71,6 +78,7 @@ afterEach(() => {
   sent.length = 0;
   chat.props = undefined;
   delete (window as { botbook?: Desktop }).botbook;
+  history.replaceState(null, "", "/");
   document.body.innerHTML = "";
 });
 
@@ -168,6 +176,25 @@ test("once Claude is set up, the page shows the feed and the chat", () => {
   expect(page.textContent).not.toContain("Setting up Claude");
   expect(page.textContent).toContain("Your bots post here");
   expect(document.querySelector('[data-testid="chat"]')).not.toBeNull();
+});
+
+test("once Claude is set up, the bar at the top switches between the feed and the catalogues", async () => {
+  const page = render({ status: "done", folder: "/Users/me/bots" });
+  const link = (name: string) =>
+    [...page.querySelectorAll<HTMLAnchorElement>('nav[aria-label="Botbook"] a')].find(
+      (each) => each.textContent === name,
+    )!;
+
+  expect(link("Feed").getAttribute("aria-current")).toBe("page");
+  await act(async () => link("Catalogues").click());
+  expect(location.pathname).toBe("/catalogues");
+  expect(link("Catalogues").getAttribute("aria-current")).toBe("page");
+  expect(page.textContent).toContain("No catalogues yet");
+  expect(page.textContent).not.toContain("Your bots post here");
+
+  await act(async () => link("Feed").click());
+  expect(location.pathname).toBe("/");
+  expect(page.textContent).toContain("Your bots post here");
 });
 
 test("the page shows nothing until it knows whether Claude is set up", () => {

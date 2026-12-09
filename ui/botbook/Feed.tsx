@@ -111,7 +111,7 @@ function PostCard({ post }: { post: Post }) {
 export function Feed() {
   const posts = useStore((feed) => feed.posts);
   return (
-    <main className="h-dvh overflow-y-auto">
+    <main className="h-full overflow-y-auto">
       <div className="mx-auto flex max-w-2xl flex-col gap-3 px-6 pt-8 pb-24">
         {posts.length === 0 ? (
           <EmptyFeed />

@@ -8,6 +8,8 @@ import {
   runAgentSessionHandler,
   type StelisConfig,
 } from "stelisjs";
+import { catalogue } from "./apps/catalogue/plugin.ts";
+import { catalogues } from "./apps/catalogue/projection.ts";
 import { claude } from "./bots/bots.ts";
 import * as commands from "./commands/commands.ts";
 import * as events from "./events/events.ts";
@@ -23,6 +25,7 @@ export default {
   }),
   events,
   commands,
+  plugins: [catalogue],
   handlers: [
     executeCliCommandHandler,
     reopenRunHandler,
@@ -52,7 +55,7 @@ export default {
     {
       port: Number(process.env.BOTBOOK_UI_PORT ?? 4472),
       entrypoint: "./ui/botbook",
-      snapshots: { feed, setup, ...channelSnapshots },
+      snapshots: { feed, setup, catalogues, ...channelSnapshots },
     },
   ],
 } satisfies StelisConfig;

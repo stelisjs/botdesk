@@ -17,6 +17,7 @@
   },
   "include": [
     "stelis.config.ts",
+    "apps",
     "events",
     "commands",
     "projections",

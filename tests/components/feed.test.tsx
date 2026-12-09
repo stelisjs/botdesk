@@ -96,6 +96,7 @@ const bot = (
   avatar,
   template: "claude",
   config: {},
+  plugins: [],
   version: 1,
 });
 
