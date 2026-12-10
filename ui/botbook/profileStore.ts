@@ -47,11 +47,6 @@ export const MessageBot = uiCommand(
   }),
 );
 
-export const EditBot = uiCommand(
-  "EditBot",
-  z.object({ bot: z.string().min(1) }),
-);
-
 export const NewBot = uiCommand("NewBot", z.object({}));
 
 export const ListApps = uiCommand("ListApps", z.object({}));
@@ -112,13 +107,6 @@ export const messageBot = defineUiHandler({
       throw new Error("The chat did not open.");
     }
     await sendCommand(OpenChatWindow.create({ channel: opened }));
-  },
-});
-
-export const editBot = defineUiHandler({
-  trigger: EditBot,
-  handler: async ({ payload: { bot } }, { sendCommand }) => {
-    await sendCommand(ShowChat.create({ screen: "chat", bot, settings: true }));
   },
 });
 
@@ -248,7 +236,6 @@ export function reduceProfile(
 
 export const profileCommands = {
   MessageBot,
-  EditBot,
   NewBot,
   ListApps,
   SwitchApp,
@@ -258,7 +245,6 @@ export const profileCommands = {
 
 export const profileHandlers = [
   messageBot,
-  editBot,
   newBot,
   listApps,
   switchApp,

@@ -1,29 +1,29 @@
-import { CatalogueCreated, EntrySaved } from "../../apps/catalogue/events.ts";
-import { Query } from "../../apps/catalogue/commands.ts";
+import { TableCreated, EntrySaved } from "../../apps/database/events.ts";
+import { Query } from "../../apps/database/commands.ts";
 import { dispatch, type Scenario } from "stelisjs/testing";
 import { expect } from "vitest";
-import { botCataloguesSql } from "../../ui/botbook/catalogueStore.ts";
-import { catalogueBot, companies, setUp, setupFolder } from "../given.ts";
+import { botTablesSql } from "../../ui/botbook/databaseStore.ts";
+import { databaseBot, companies, setUp, setupFolder } from "../given.ts";
 
-const saved = (catalogue: string, key: string, bot: string) =>
-  EntrySaved.create({ catalogue, key, fields: {}, bot });
+const saved = (table: string, key: string, bot: string) =>
+  EntrySaved.create({ table, key, fields: {}, bot });
 
 export default {
   description:
-    "the catalogue's lines on a bot's page list each catalogue it made or saved entries in",
+    "the table's lines on a bot's page list each table it made or saved entries in",
   given: [
     setUp(setupFolder()),
-    catalogueBot("scout", "Scout"),
-    catalogueBot("hunter", "Hunter"),
+    databaseBot("scout", "Scout"),
+    databaseBot("hunter", "Hunter"),
     companies("scout"),
-    CatalogueCreated.create({
+    TableCreated.create({
       name: "news",
       description: "Articles.",
       key: "url",
       fields: [{ name: "url", type: "text" }],
       bot: "hunter",
     }),
-    CatalogueCreated.create({
+    TableCreated.create({
       name: "jobs",
       description: "Job ads.",
       key: "url",
@@ -41,7 +41,7 @@ export default {
 
 export async function expectAnswers() {
   expect(
-    await dispatch(Query, { sql: botCataloguesSql("scout") }),
+    await dispatch(Query, { sql: botTablesSql("scout") }),
   ).toEqual({
     rows: [
       { name: "companies", made: 1, saved: 2 },

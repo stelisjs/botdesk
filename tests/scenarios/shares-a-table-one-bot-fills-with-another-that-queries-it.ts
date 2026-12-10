@@ -7,18 +7,18 @@ import {
 } from "stelisjs/testing";
 import { expect } from "vitest";
 import {
-  CreateCatalogue,
-  ListCatalogues,
+  CreateTable,
+  ListTables,
   Query,
   SaveEntries,
-} from "../../apps/catalogue/commands.ts";
+} from "../../apps/database/commands.ts";
 import {
-  CatalogueCreated,
+  TableCreated,
   EntrySaved,
-} from "../../apps/catalogue/events.ts";
+} from "../../apps/database/events.ts";
 import {
   ask,
-  catalogueBot,
+  databaseBot,
   companyFields,
   directMessage,
 } from "../given.ts";
@@ -27,10 +27,10 @@ const answers: Record<string, BotToolResult[]> = { scout: [], hunter: [] };
 
 export default {
   description:
-    "a bot makes a catalogue and saves entries, and another bot reads them with Query",
+    "a bot makes a table and saves entries, and another bot reads them with Query",
   given: [
-    catalogueBot("scout", "Scout"),
-    catalogueBot("hunter", "Hunter"),
+    databaseBot("scout", "Scout"),
+    databaseBot("hunter", "Hunter"),
     ...directMessage("scout", "Scout"),
     ...directMessage("hunter", "Hunter"),
   ],
@@ -39,8 +39,8 @@ export default {
 
 export const bots: Record<string, FakeBot> = {
   scout: async (session) => {
-    answers.scout!.push(await session.tool(ListCatalogues, {}));
-    await session.tool(CreateCatalogue, {
+    answers.scout!.push(await session.tool(ListTables, {}));
+    await session.tool(CreateTable, {
       name: "companies",
       description: "Companies behind the job ads we follow. Scout fills it.",
       key: "id",
@@ -48,7 +48,7 @@ export const bots: Record<string, FakeBot> = {
     });
     answers.scout!.push(
       await session.tool(SaveEntries, {
-        catalogue: "companies",
+        table: "companies",
         entries: [
           {
             id: "acme",
@@ -77,14 +77,14 @@ export const bots: Record<string, FakeBot> = {
 
 export async function expectAnswers() {
   await app().settled();
-  expect(answers.scout![0]).toEqual({ result: { catalogues: [] } });
+  expect(answers.scout![0]).toEqual({ result: { tables: [] } });
   expect(answers.scout![1]).toMatchObject({ status: "done" });
-  expectEvents(CatalogueCreated, [
+  expectEvents(TableCreated, [
     { name: "companies", key: "id", fields: companyFields, bot: "scout" },
   ]);
   expectEvents(EntrySaved, [
-    { catalogue: "companies", key: "acme", bot: "scout" },
-    { catalogue: "companies", key: "globex", bot: "scout" },
+    { table: "companies", key: "acme", bot: "scout" },
+    { table: "companies", key: "globex", bot: "scout" },
   ]);
 
   await app().send(ask("hunter", "Find jobs in Zagreb."));

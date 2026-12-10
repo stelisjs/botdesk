@@ -4,7 +4,7 @@ import { useChats } from "stelisjs/react";
 import { folderOf, type BotFile } from "../../bots/folders.ts";
 import { Button } from "./components/ui/button.tsx";
 import { desktop } from "./desktop.ts";
-import { whenPosted } from "./Feed.tsx";
+import { whenPosted } from "./when.ts";
 import type { Bot } from "./Profile.tsx";
 import {
   listingKey,

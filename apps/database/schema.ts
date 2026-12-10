@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const RESERVED_CATALOGUES = ["catalogues", "fields", "entries"];
+const RESERVED_TABLES = ["tables", "fields", "entries"];
 const RESERVED_PREFIXES = ["sqlite_", "stelis_"];
 const RESERVED_FIELDS = ["saved_by", "saved_at"];
 
@@ -12,14 +12,14 @@ const Name = z
       "A name is lower case letters, digits and _, and starts with a letter.",
   });
 
-export const CatalogueName = Name.refine(
+export const TableName = Name.refine(
   (name) =>
-    !RESERVED_CATALOGUES.includes(name) &&
+    !RESERVED_TABLES.includes(name) &&
     !RESERVED_PREFIXES.some((prefix) => name.startsWith(prefix)),
   {
-    error: `A catalogue cannot be called ${RESERVED_CATALOGUES.join(", ")}, or start with ${RESERVED_PREFIXES.join(" or ")}.`,
+    error: `A table cannot be called ${RESERVED_TABLES.join(", ")}, or start with ${RESERVED_PREFIXES.join(" or ")}.`,
   },
-).describe("The catalogue's name, such as `companies`.");
+).describe("The table's name, such as `companies`.");
 
 export const FieldName = Name.refine(
   (name) => !RESERVED_FIELDS.includes(name),
@@ -51,13 +51,13 @@ export const Entry = z
   );
 export type Entry = z.infer<typeof Entry>;
 
-export const Catalogue = z.object({
-  name: CatalogueName,
+export const Table = z.object({
+  name: TableName,
   description: z.string(),
   key: FieldName,
   fields: z.array(Field),
 });
-export type Catalogue = z.infer<typeof Catalogue>;
+export type Table = z.infer<typeof Table>;
 
 export const Row = z.record(z.string(), z.unknown());
 export type Row = z.infer<typeof Row>;

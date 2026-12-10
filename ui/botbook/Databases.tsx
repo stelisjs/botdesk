@@ -1,30 +1,28 @@
 import { CheckIcon } from "lucide-react";
 import { botAvatar, Squishmoji, useChats } from "stelisjs/react";
-import { MAX_ROWS } from "../../apps/catalogue/commands.ts";
-import type { Catalogue, Field } from "../../apps/catalogue/schema.ts";
+import { MAX_ROWS } from "../../apps/database/commands.ts";
+import type { Table, Field } from "../../apps/database/schema.ts";
 import {
-  useCatalogueCommands,
-  useCatalogues,
+  useDatabaseCommands,
+  useDatabase,
   type Entries,
-} from "./catalogueStore.ts";
+} from "./databaseStore.ts";
 import { Button } from "./components/ui/button.tsx";
-import { whenPosted } from "./Feed.tsx";
+import { whenPosted } from "./when.ts";
 import { cn } from "./lib/utils.ts";
 import { linkTo, navigate } from "./route.ts";
 import { useCommands } from "./store.ts";
 import { useThrottled } from "./useThrottled.ts";
 
-function NoCatalogues() {
+function NoTables() {
   const { OpenChat } = useCommands();
   return (
     <section className="mx-auto mt-[20vh] flex max-w-md flex-col items-center gap-3 px-6 text-center">
-      <h1 className="text-base font-medium">No catalogues yet</h1>
+      <h1 className="text-base font-medium">No tables yet</h1>
       <p className="text-muted-foreground">
-        A bot with <strong className="text-foreground">catalogue</strong> ticked
-        in its form makes a catalogue when it needs to keep a list, such as{" "}
-        <code>companies</code> for the companies behind the job ads it reads.
-        Every bot with <strong className="text-foreground">catalogue</strong>{" "}
-        ticked reads and fills the same catalogues.
+        A bot with <strong className="text-foreground">database</strong> ticked
+        in its form makes a table when it needs to keep a list. Every bot with <strong className="text-foreground">database</strong>{" "}
+        ticked reads and fills the same tables.
       </p>
       <Button size="lg" onClick={() => OpenChat()}>
         Open the chat
@@ -34,30 +32,30 @@ function NoCatalogues() {
 }
 
 function List({
-  catalogues,
+  tables,
   open,
 }: {
-  catalogues: Catalogue[];
+  tables: Table[];
   open?: string;
 }) {
   return (
     <nav
-      aria-label="Catalogues"
+      aria-label="Tables"
       className="card sticky top-0 w-64 shrink-0 self-start p-2"
     >
       <ul className="flex flex-col gap-1">
-        {catalogues.map(({ name, description }) => (
+        {tables.map(({ name, description }) => (
           <li key={name}>
             <a
-              href={`/catalogues/${name}`}
+              href={`/databases/${name}`}
               aria-current={name === open ? "page" : undefined}
               className={cn(
-                "block rounded-[10px] px-2.5 py-2 hover:bg-background/60",
-                name === open && "bg-background",
+                "block rounded-[10px] px-2.5 py-2 hover:bg-accent",
+                name === open && "bg-selected hover:bg-selected",
               )}
               onClick={(event) => {
                 event.preventDefault();
-                navigate({ page: "catalogues", catalogue: name });
+                navigate({ page: "databases", table: name });
               }}
             >
               <span className="block font-medium">{name}</span>
@@ -113,13 +111,13 @@ function SavedBy({ bot }: { bot: unknown }) {
 }
 
 function EntriesTable({
-  catalogue,
+  table,
   entries,
 }: {
-  catalogue: Catalogue;
+  table: Table;
   entries: Entries;
 }) {
-  const { fields } = catalogue;
+  const { fields } = table;
   const cell = "px-3 py-2 first:pl-4 last:pr-4";
   const heading = `${cell} text-left font-medium text-muted-foreground`;
   return (
@@ -150,7 +148,7 @@ function EntriesTable({
             const savedAt = row["saved_at"];
             return (
               <tr
-                key={String(row[catalogue.key] ?? index)}
+                key={String(row[table.key] ?? index)}
                 className="border-b border-border/60 last:border-0"
               >
                 {fields.map((field) => (
@@ -185,13 +183,13 @@ function EntriesTable({
 const entriesOf = (count: number) =>
   `${count} ${count === 1 ? "entry" : "entries"}`;
 
-function OpenCatalogue({ catalogue }: { catalogue: Catalogue }) {
-  const { name, description, key } = catalogue;
-  const entries = useCatalogues((page) => page.entries[name]);
-  const refused = useCatalogues((page) => page.refused);
-  const version = useCatalogues((page) => page.changes[name] ?? 0);
-  const { LoadEntries } = useCatalogueCommands();
-  useThrottled(() => LoadEntries({ catalogue: name }), version);
+function OpenTable({ table }: { table: Table }) {
+  const { name, description, key } = table;
+  const entries = useDatabase((page) => page.entries[name]);
+  const refused = useDatabase((page) => page.refused);
+  const version = useDatabase((page) => page.changes[name] ?? 0);
+  const { LoadEntries } = useDatabaseCommands();
+  useThrottled(() => LoadEntries({ table: name }), version);
   return (
     <section className="flex flex-col gap-3">
       <header className="flex flex-col gap-1">
@@ -214,7 +212,7 @@ function OpenCatalogue({ catalogue }: { catalogue: Catalogue }) {
           </p>
         ) : (
           <>
-            <EntriesTable catalogue={catalogue} entries={entries} />
+            <EntriesTable table={table} entries={entries} />
             {entries.truncated && (
               <p className="text-muted-foreground">
                 Showing the newest {MAX_ROWS} of {entriesOf(entries.count)}.
@@ -226,34 +224,34 @@ function OpenCatalogue({ catalogue }: { catalogue: Catalogue }) {
   );
 }
 
-export function Catalogues({ open }: { open?: string }) {
-  const catalogues = useCatalogues((page) => page.catalogues);
-  if (catalogues === undefined) {
+export function Databases({ open }: { open?: string }) {
+  const tables = useDatabase((page) => page.tables);
+  if (tables === undefined) {
     return null;
   }
-  const listed = Object.values(catalogues).sort((one, other) =>
+  const listed = Object.values(tables).sort((one, other) =>
     one.name.localeCompare(other.name),
   );
   if (listed.length === 0) {
     return (
       <main className="h-full overflow-y-auto">
-        <NoCatalogues />
+        <NoTables />
       </main>
     );
   }
-  const catalogue = open === undefined ? undefined : catalogues[open];
+  const table = open === undefined ? undefined : tables[open];
   return (
     <div className="h-full overflow-y-auto px-6 pt-6 pb-24">
       <div className="flex items-start gap-4">
-        <List catalogues={listed} open={open} />
+        <List tables={listed} open={open} />
         <main className="card min-w-0 flex-1">
-          {catalogue !== undefined ? (
-            <OpenCatalogue key={catalogue.name} catalogue={catalogue} />
+          {table !== undefined ? (
+            <OpenTable key={table.name} table={table} />
           ) : (
             <p className="py-16 text-center text-muted-foreground">
               {open === undefined
-                ? "Choose a catalogue to see its entries."
-                : `There is no catalogue named ${open}.`}
+                ? "Choose a table to see its entries."
+                : `There is no table named ${open}.`}
             </p>
           )}
         </main>

@@ -40,42 +40,46 @@ const current = (page: HTMLElement) =>
     .filter((each) => each.getAttribute("aria-current") === "page")
     .map((each) => each.textContent);
 
-test("the rail lists Home, Bots, then each app with a page", () => {
+test("the rail lists Feed, Messages, then each app with a page", () => {
   const page = render("/");
 
   expect(links(page).map((each) => each.textContent)).toEqual([
-    "Home",
-    "Bots",
-    "Catalogues",
+    "Feed",
+    "Messages",
+    "Databases",
   ]);
   expect(links(page).map((each) => each.getAttribute("href"))).toEqual([
     "/",
-    "/bots",
-    "/catalogues",
+    "/messages",
+    "/databases",
   ]);
 });
 
-test("the rail marks the open page, and a click on Catalogues opens that page", async () => {
+test("the rail marks the open page, and a click on Databases opens that page", async () => {
   const page = render("/");
 
-  expect(current(page)).toEqual(["Home"]);
-  await act(async () => link(page, "Catalogues").click());
-  expect(location.pathname).toBe("/catalogues");
-  expect(current(page)).toEqual(["Catalogues"]);
+  expect(current(page)).toEqual(["Feed"]);
+  await act(async () => link(page, "Databases").click());
+  expect(location.pathname).toBe("/databases");
+  expect(current(page)).toEqual(["Databases"]);
 
-  await act(async () => link(page, "Home").click());
+  await act(async () => link(page, "Feed").click());
   expect(location.pathname).toBe("/");
-  expect(current(page)).toEqual(["Home"]);
+  expect(current(page)).toEqual(["Feed"]);
 });
 
-test("the rail marks Catalogues while a catalogue is open", () => {
-  const page = render("/catalogues/companies");
+test("the rail marks Databases while a table is open", () => {
+  const page = render("/databases/companies");
 
-  expect(current(page)).toEqual(["Catalogues"]);
+  expect(current(page)).toEqual(["Databases"]);
 });
 
-test("the rail marks Bots on a bot's page and its tabs", () => {
-  expect(current(render("/bots"))).toEqual(["Bots"]);
+test("the rail marks nothing on a bot's page", () => {
+  expect(current(render("/bots/scout/files"))).toEqual([]);
+});
+
+test("the rail marks Messages while a conversation is open", () => {
+  expect(current(render("/messages"))).toEqual(["Messages"]);
   act(() => root?.unmount());
-  expect(current(render("/bots/scout/files"))).toEqual(["Bots"]);
+  expect(current(render("/messages/dm-scout"))).toEqual(["Messages"]);
 });

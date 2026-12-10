@@ -1,20 +1,20 @@
 import { ConcurrencyError, defineHandler } from "stelisjs";
-import { CreateCatalogue } from "../commands.ts";
-import { CatalogueCreated, streamOf } from "../events.ts";
-import { catalogues } from "../projection.ts";
-import type { Catalogue } from "../schema.ts";
+import { CreateTable } from "../commands.ts";
+import { TableCreated, streamOf } from "../events.ts";
+import { tables } from "../projection.ts";
+import type { Table } from "../schema.ts";
 import { describeFields, repeatedField } from "./fields.ts";
 
-const taken = ({ name, key, fields }: Catalogue) =>
+const taken = ({ name, key, fields }: Table) =>
   new Error(
-    `A catalogue named "${name}" already exists. Its key is ${key} and its fields are: ${describeFields(fields)}. Save to it, or add the fields it lacks with catalogue.AddFields.`,
+    `A table named "${name}" already exists. Its key is ${key} and its fields are: ${describeFields(fields)}. Save to it, or add the fields it lacks with database.AddFields.`,
   );
 
 export default defineHandler({
-  trigger: CreateCatalogue,
+  trigger: CreateTable,
   handler: async ({ payload }, { bot, emit, getState }) => {
     const { name, description, key, fields } = payload;
-    const existing = (await getState(catalogues)).catalogues[name];
+    const existing = (await getState(tables)).tables[name];
     if (existing !== undefined) {
       throw taken(existing);
     }
@@ -29,11 +29,11 @@ export default defineHandler({
     }
     try {
       await emit(
-        CatalogueCreated.create({ name, description, key, fields, bot }),
+        TableCreated.create({ name, description, key, fields, bot }),
         { streamId: streamOf(name), expectedVersion: 0 },
       );
     } catch (error) {
-      const made = (await getState(catalogues)).catalogues[name];
+      const made = (await getState(tables)).tables[name];
       if (error instanceof ConcurrencyError && made !== undefined) {
         throw taken(made);
       }

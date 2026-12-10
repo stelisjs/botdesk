@@ -4,6 +4,7 @@ import { chatProjection } from "stelisjs";
 import { OpenChatWindow, ShowChat, type PendingCommand } from "stelisjs/events";
 import type { Chats } from "stelisjs/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import type { Activity, Said } from "../../projections/activity.ts";
 import type { Feed, Post } from "../../projections/feed.ts";
 import { Feed as FeedPage } from "../../ui/botbook/Feed.tsx";
 
@@ -12,6 +13,7 @@ Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 const state = vi.hoisted(() => ({
   feed: { posts: [] } as Feed,
   chats: {} as Chats,
+  activity: { latest: [] } as Activity,
 }));
 const sent = vi.hoisted(() => [] as PendingCommand[]);
 
@@ -46,6 +48,11 @@ vi.mock("../../ui/botbook/store.ts", async () => {
   };
 });
 
+vi.mock("../../ui/botbook/activityStore.ts", () => ({
+  useActivity: <Selected,>(select: (activity: Activity) => Selected) =>
+    select(state.activity),
+}));
+
 vi.mock("stelisjs/react", async (original) => ({
   ...(await original<typeof import("stelisjs/react")>()),
   useChats: <Selected,>(select: (chats: Chats) => Selected) =>
@@ -64,6 +71,7 @@ afterEach(() => {
   history.replaceState(null, "", "/");
   root = undefined;
   sent.length = 0;
+  state.activity = { latest: [] };
   vi.useRealTimers();
   document.body.innerHTML = "";
 });
@@ -109,11 +117,11 @@ const post = (fields: Partial<Post> & Pick<Post, "bot">): Post => ({
   ...fields,
 });
 
-const reply = (id: string, threadId: string, from: "user" | "bot") => ({
+const reply = (id: string, replyTo: string) => ({
   id,
-  from,
+  from: "user" as const,
   text: "A reply.",
-  threadId,
+  replyTo,
 });
 
 test("the empty feed says bots post here and opens the chat", async () => {
@@ -187,7 +195,7 @@ test("a post's face and name in the feed open the bot's page", async () => {
   expect(sent).toEqual([]);
 });
 
-test("a post with no replies says Comment, one with three says 3 comments, and each opens its thread", async () => {
+test("a post with no replies says Comment, one with three says 3 comments, and each opens its direct message", async () => {
   render(
     {
       posts: [
@@ -202,10 +210,12 @@ test("a post with no replies says Comment, one with three says 3 comments, and e
         "dm-scout": [
           { id: "m-1", from: "bot", authorId: "scout", text: "A post." },
           { id: "m-2", from: "bot", authorId: "scout", text: "A post." },
-          reply("r-1", "m-1", "user"),
-          { id: "t-1", from: "tool", text: "Read a file", threadId: "m-1" },
-          reply("r-2", "m-1", "bot"),
-          reply("r-3", "m-1", "user"),
+          reply("r-1", "m-1"),
+          { id: "t-1", from: "tool", text: "Read a file" },
+          { id: "b-1", from: "bot", authorId: "scout", text: "Done." },
+          reply("r-2", "m-1"),
+          reply("r-3", "m-1"),
+          { id: "u-1", from: "user", text: "Not a reply." },
         ],
       },
     },
@@ -215,7 +225,120 @@ test("a post with no replies says Comment, one with three says 3 comments, and e
   await act(async () => button("3 comments").click());
   await act(async () => button("Comment").click());
   expect(sent).toEqual([
-    OpenChatWindow.create({ channel: "dm-scout", thread: "m-1" }),
-    OpenChatWindow.create({ channel: "dm-scout", thread: "m-2" }),
+    OpenChatWindow.create({ channel: "dm-scout" }),
+    OpenChatWindow.create({ channel: "dm-scout" }),
+  ]);
+});
+
+const section = (name: string) =>
+  document.querySelector(`section[aria-label="${name}"]`) as HTMLElement | null;
+
+const said = (fields: Partial<Said> & Pick<Said, "channelId">): Said => ({
+  messageId: `m-${fields.channelId}`,
+  text: "Said.",
+  saidAt: new Date(2026, 11, 7, 16, 5).toISOString(),
+  ...fields,
+});
+
+test("activity shows who posted where and when, and opens the conversation", async () => {
+  state.activity = {
+    latest: [
+      said({
+        channelId: "c-research",
+        bot: "scout",
+        text: "## Three write-ups\nThe best is on archiving.",
+      }),
+      said({
+        channelId: "dm-chef",
+        text: "What's for dinner?",
+        saidAt: new Date(2026, 11, 6, 19, 0).toISOString(),
+      }),
+      said({
+        channelId: "dm-scout",
+        bot: "scout",
+        text: "Done.",
+        saidAt: new Date(2026, 10, 2, 9, 0).toISOString(),
+      }),
+    ],
+  };
+  render(
+    { posts: [] },
+    {
+      instances: {
+        scout: bot("scout", "Scout", "curious-lion"),
+        chef: bot("chef", "Chef", "curious-lion"),
+      },
+      direct: { scout: "dm-scout", chef: "dm-chef" },
+      channels: [
+        {
+          channelId: "c-research",
+          name: "research",
+          bots: [{ bot: "scout", notify: "all" }],
+        },
+      ],
+    },
+  );
+
+  const activity = section("Activity")!;
+  expect(
+    [...activity.querySelectorAll("li")].map((item) => [
+      item.querySelector("button")!.title,
+      item.querySelector("time")!.textContent,
+    ]),
+  ).toEqual([
+    ["Scout posted in #research: Three write-ups", "16:05"],
+    ["You posted to Chef: What's for dinner?", "yesterday"],
+    [
+      "Scout posted to you: Done.",
+      new Date(2026, 10, 2).toLocaleDateString(undefined, {
+        day: "numeric",
+        month: "short",
+      }),
+    ],
+  ]);
+  await act(async () =>
+    activity.querySelectorAll("button")[1]!.click(),
+  );
+  expect(sent).toEqual([OpenChatWindow.create({ channel: "dm-chef" })]);
+});
+
+test("activity is hidden until something is said", () => {
+  render({ posts: [] });
+  expect(section("Activity")).toBeNull();
+});
+
+test("a running session shows what you asked and the tool it runs, and opens its conversation", async () => {
+  render(
+    { posts: [] },
+    {
+      instances: { scout: bot("scout", "Scout", "curious-lion") },
+      chats: {
+        "dm-scout": [
+          { id: "m-1", from: "bot", authorId: "scout", text: "Shall I start?" },
+          {
+            id: "u-1",
+            from: "user",
+            text: "## Onboarding checklist\nStart with the accounts.",
+          },
+          {
+            id: "t-1",
+            from: "tool",
+            authorId: "scout",
+            text: "Searching the web",
+            tool: { name: "WebSearch", status: "running" },
+          },
+        ],
+      },
+      running: { "run-1": "dm-scout" },
+      sessions: { "dm-scout": [{ runId: "run-1", bot: "scout" }] },
+    },
+  );
+
+  const running = section("Running now")!;
+  expect(running.textContent).toContain("Onboarding checklist");
+  expect(running.textContent).toContain("Scout · Searching the web");
+  await act(async () => running.querySelector("button")!.click());
+  expect(sent).toEqual([
+    OpenChatWindow.create({ channel: "dm-scout" }),
   ]);
 });

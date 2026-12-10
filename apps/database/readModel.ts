@@ -1,80 +1,80 @@
 import { defineReadModel } from "stelisjs/read-model/sqlite";
-import { CatalogueCreated, EntrySaved, FieldsAdded } from "./events.ts";
+import { TableCreated, EntrySaved, FieldsAdded } from "./events.ts";
 
-export const catalogueDb = defineReadModel({
-  file: "apps/catalogue/catalogue.db",
-  events: [CatalogueCreated, FieldsAdded, EntrySaved],
+export const databaseDb = defineReadModel({
+  file: "apps/database/database.db",
+  events: [TableCreated, FieldsAdded, EntrySaved],
   schema: `
-    create table catalogues (
+    create table tables (
       name text primary key, description text not null, key text not null,
       created_by text, created_at text not null
     );
     create table fields (
-      catalogue text not null, name text not null, type text not null,
+      table_name text not null, name text not null, type text not null,
       description text, position integer not null,
-      primary key (catalogue, name)
+      primary key (table_name, name)
     );
     create table entries (
-      catalogue text not null, key text not null, data text not null,
+      table_name text not null, key text not null, data text not null,
       saved_by text, saved_at text not null,
-      primary key (catalogue, key)
+      primary key (table_name, key)
     );
   `,
   // Stelis rebuilds the file when the source of `apply` changes, so the SQL
   // of the views stays in here rather than in a helper it calls.
   apply(event, db) {
     const insertFields = (
-      catalogue: string,
+      table: string,
       fields: { name: string; type: string; description?: string }[],
     ) => {
       for (const { name, type, description } of fields) {
         db.query(
-          `insert into fields (catalogue, name, type, description, position)
+          `insert into fields (table_name, name, type, description, position)
            values (?, ?, ?, ?,
-             (select coalesce(max(position) + 1, 0) from fields where catalogue = ?))`,
-          [catalogue, name, type, description ?? null, catalogue],
+             (select coalesce(max(position) + 1, 0) from fields where table_name = ?))`,
+          [table, name, type, description ?? null, table],
         );
       }
     };
-    const createView = (catalogue: string) => {
+    const createView = (table: string) => {
       const fields = db.query<{ name: string }>(
-        "select name from fields where catalogue = ? order by position",
-        [catalogue],
+        "select name from fields where table_name = ? order by position",
+        [table],
       );
       const columns = fields.map(
         ({ name }) => `json_extract(data, '$.${name}') as "${name}"`,
       );
-      db.query(`drop view if exists "${catalogue}"`);
+      db.query(`drop view if exists "${table}"`);
       db.query(
-        `create view "${catalogue}" as
+        `create view "${table}" as
          select ${[...columns, "saved_by", "saved_at"].join(", ")}
-         from entries where catalogue = '${catalogue}'`,
+         from entries where table_name = '${table}'`,
       );
     };
-    if (CatalogueCreated.is(event)) {
+    if (TableCreated.is(event)) {
       const { name, description, key, fields, bot } = event.payload;
       db.query(
-        `insert into catalogues (name, description, key, created_by, created_at)
+        `insert into tables (name, description, key, created_by, created_at)
          values (?, ?, ?, ?, ?)`,
         [name, description, key, bot ?? null, event.timestamp.toISOString()],
       );
       insertFields(name, fields);
       createView(name);
     } else if (FieldsAdded.is(event)) {
-      const { catalogue, fields } = event.payload;
-      insertFields(catalogue, fields);
-      createView(catalogue);
+      const { table, fields } = event.payload;
+      insertFields(table, fields);
+      createView(table);
     } else if (EntrySaved.is(event)) {
-      const { catalogue, key, fields, bot } = event.payload;
+      const { table, key, fields, bot } = event.payload;
       db.query(
-        `insert into entries (catalogue, key, data, saved_by, saved_at)
+        `insert into entries (table_name, key, data, saved_by, saved_at)
          values (?, ?, json(?), ?, ?)
-         on conflict (catalogue, key) do update set
+         on conflict (table_name, key) do update set
            data = json_patch(data, excluded.data),
            saved_by = excluded.saved_by,
            saved_at = excluded.saved_at`,
         [
-          catalogue,
+          table,
           key,
           JSON.stringify(fields),
           bot ?? null,

@@ -1,4 +1,4 @@
-import type { Catalogue, Field, FieldType, Value } from "../schema.ts";
+import type { Table, Field, FieldType, Value } from "../schema.ts";
 
 export const describeFields = (fields: readonly Field[]) =>
   fields.map(({ name, type }) => `${name} (${type})`).join(", ");
@@ -18,10 +18,10 @@ const TYPE_OF: Record<FieldType, string> = {
 export const fits = (type: FieldType, value: Value) =>
   value === null || typeof value === TYPE_OF[type];
 
-export const unknownCatalogue = (name: string) =>
+export const unknownTable = (name: string) =>
   new Error(
-    `There is no catalogue named "${name}". List them with catalogue.ListCatalogues, or make it with catalogue.CreateCatalogue.`,
+    `There is no table named "${name}". List them with database.ListTables, or make it with database.CreateTable.`,
   );
 
-export const fieldsOf = ({ fields }: Catalogue) =>
+export const fieldsOf = ({ fields }: Table) =>
   new Map(fields.map((field) => [field.name, field]));

@@ -1,0 +1,137 @@
+import { LoaderCircleIcon } from "lucide-react";
+import type { ReactNode } from "react";
+import { botAvatar, Squishmoji, useChats } from "stelisjs/react";
+import { useActivity } from "./activityStore.ts";
+import {
+  postings,
+  runningNow,
+  type Place,
+  type Posting,
+  type Running,
+} from "./attention.ts";
+import { useCommands } from "./store.ts";
+import { whenPosted } from "./when.ts";
+
+function Section({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <section aria-label={title} className="flex flex-col gap-1">
+      <h2 className="px-2 pb-1 text-[13px] leading-[18px] font-semibold tracking-wide text-muted-foreground uppercase">
+        {title}
+      </h2>
+      <ul className="flex flex-col gap-0.5">{children}</ul>
+    </section>
+  );
+}
+
+function Item({
+  place,
+  bot,
+  label,
+  children,
+}: {
+  place: Place;
+  bot?: string;
+  label: string;
+  children: ReactNode;
+}) {
+  const instance = useChats((chats) =>
+    bot === undefined ? undefined : chats.instances[bot],
+  );
+  const { OpenConversation } = useCommands();
+  return (
+    <li>
+      <button
+        type="button"
+        title={label}
+        className="flex w-full items-center gap-3 rounded-[12px] px-2 py-1.5 text-left hover:bg-accent"
+        onClick={() => OpenConversation(place)}
+      >
+        <Squishmoji
+          {...botAvatar(bot ?? place.channel, instance?.avatar)}
+          size="32px"
+          className="shrink-0"
+        />
+        <span className="flex min-w-0 flex-1 flex-col">{children}</span>
+      </button>
+    </li>
+  );
+}
+
+function PostingItem({ posting }: { posting: Posting }) {
+  return (
+    <Item
+      place={posting}
+      bot={posting.bot}
+      label={`${posting.headline}: ${posting.snippet}`}
+    >
+      <span className="flex items-baseline gap-2">
+        <span className="truncate text-[15px] leading-5">
+          {posting.headline}
+        </span>
+        <time
+          dateTime={posting.saidAt}
+          title={new Date(posting.saidAt).toLocaleString()}
+          className="ml-auto shrink-0 text-[13px] leading-[18px] text-muted-foreground"
+        >
+          {whenPosted(posting.saidAt)}
+        </time>
+      </span>
+      <span className="truncate text-[13px] leading-[18px] text-muted-foreground">
+        {posting.snippet}
+      </span>
+    </Item>
+  );
+}
+
+function RunningItem({ running }: { running: Running }) {
+  const name = useChats((chats) =>
+    running.bot === undefined ? undefined : chats.instances[running.bot]?.name,
+  );
+  const title = running.title ?? name ?? "A bot";
+  return (
+    <Item place={running} bot={running.bot} label={title}>
+      <span className="truncate text-[15px] leading-5">{title}</span>
+      <span className="flex items-center gap-1 text-[13px] leading-[18px] text-amber-600">
+        <LoaderCircleIcon aria-hidden className="size-3 shrink-0 animate-spin" />
+        <span className="truncate">
+          {[name, running.activity ?? "working"].filter(Boolean).join(" · ")}
+        </span>
+      </span>
+    </Item>
+  );
+}
+
+/** The home page's column of sessions still running and the latest thing said in each conversation. */
+export function Attention() {
+  const chats = useChats((state) => state);
+  const latest = useActivity((activity) => activity.latest);
+  const activity = postings(chats, latest);
+  const running = runningNow(chats);
+  if (activity.length === 0 && running.length === 0) {
+    return null;
+  }
+  return (
+    <aside className="flex flex-col gap-6">
+      {running.length > 0 && (
+        <Section title="Running now">
+          {running.map((each) => (
+            <RunningItem key={each.runId} running={each} />
+          ))}
+        </Section>
+      )}
+      {activity.length > 0 && (
+        <Section title="Activity">
+          {activity.map((each) => (
+            <PostingItem key={each.channel} posting={each} />
+          ))}
+        </Section>
+      )}
+    </aside>
+  );
+}

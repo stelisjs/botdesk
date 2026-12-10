@@ -4,27 +4,27 @@ import { chatProjection } from "stelisjs";
 import { ShowChat, type PendingCommand } from "stelisjs/events";
 import type { Chats } from "stelisjs/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import type { Catalogue } from "../../apps/catalogue/schema.ts";
-import { Catalogues } from "../../ui/botbook/Catalogues.tsx";
+import type { Table } from "../../apps/database/schema.ts";
+import { Databases } from "../../ui/botbook/Databases.tsx";
 import type {
-  CataloguePage,
+  DatabasePage,
   Entries,
-} from "../../ui/botbook/catalogueStore.ts";
+} from "../../ui/botbook/databaseStore.ts";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
 const state = vi.hoisted(() => ({
-  page: { changes: {}, entries: {} } as CataloguePage,
+  page: { changes: {}, entries: {} } as DatabasePage,
   chats: {} as Chats,
 }));
 const sent = vi.hoisted(() => [] as PendingCommand[]);
-const loads = vi.hoisted(() => [] as { catalogue: string }[]);
+const loads = vi.hoisted(() => [] as { table: string }[]);
 
-vi.mock("../../ui/botbook/catalogueStore.ts", () => ({
-  useCatalogues: <Selected,>(select: (page: CataloguePage) => Selected) =>
+vi.mock("../../ui/botbook/databaseStore.ts", () => ({
+  useDatabase: <Selected,>(select: (page: DatabasePage) => Selected) =>
     select(state.page),
-  useCatalogueCommands: () => ({
-    LoadEntries: (payload: { catalogue: string }) => void loads.push(payload),
+  useDatabaseCommands: () => ({
+    LoadEntries: (payload: { table: string }) => void loads.push(payload),
   }),
 }));
 
@@ -48,7 +48,7 @@ let root: Root | undefined;
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date(2026, 11, 7, 16, 30));
-  history.replaceState(null, "", "/catalogues");
+  history.replaceState(null, "", "/databases");
 });
 
 afterEach(() => {
@@ -60,7 +60,7 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-function render(page: Partial<CataloguePage>, open?: string) {
+function render(page: Partial<DatabasePage>, open?: string) {
   state.page = { changes: {}, entries: {}, ...page };
   state.chats = {
     ...chatProjection.initial(),
@@ -72,7 +72,7 @@ function render(page: Partial<CataloguePage>, open?: string) {
   const container = document.createElement("div");
   document.body.append(container);
   root = createRoot(container);
-  act(() => root!.render(<Catalogues open={open} />));
+  act(() => root!.render(<Databases open={open} />));
   return container;
 }
 
@@ -82,11 +82,11 @@ const instance = (id: string, name: string): Chats["instances"][string] => ({
   avatar: id === "scout" ? "curious-lion" : "happy-octagon",
   template: "claude",
   config: {},
-  plugins: ["catalogue"],
+  plugins: ["database"],
   version: 1,
 });
 
-const companies: Catalogue = {
+const companies: Table = {
   name: "companies",
   description: "Companies behind the job ads we follow.",
   key: "id",
@@ -98,7 +98,7 @@ const companies: Catalogue = {
   ],
 };
 
-const news: Catalogue = {
+const news: Table = {
   name: "news",
   description: "Articles on event sourcing.",
   key: "url",
@@ -109,7 +109,7 @@ const at = (hours: number, minutes: number) =>
   new Date(2026, 11, 7, hours, minutes).toISOString();
 
 const entries = (fields: Partial<Entries>): Entries => ({
-  catalogue: "companies",
+  table: "companies",
   rows: [],
   count: 0,
   truncated: false,
@@ -119,42 +119,42 @@ const entries = (fields: Partial<Entries>): Entries => ({
 const texts = (elements: Iterable<Element>) =>
   [...elements].map((element) => element.textContent);
 
-test("with no catalogue, the page says a bot with catalogue ticked makes them", async () => {
-  const page = render({ catalogues: {} });
+test("with no tables, the page says a bot with database ticked makes them", async () => {
+  const page = render({ tables: {} });
 
-  expect(page.querySelector("h1")?.textContent).toBe("No catalogues yet");
+  expect(page.querySelector("h1")?.textContent).toBe("No tables yet");
   expect(page.textContent).toContain(
-    "A bot with catalogue ticked in its form makes a catalogue when it needs to keep a list, such as companies",
+    "A bot with database ticked in its form makes a table when it needs to keep a list. Every bot with database ticked reads and fills the same tables.",
   );
   await act(async () => page.querySelector("button")!.click());
   expect(sent).toEqual([ShowChat.create({ screen: "chat" })]);
 });
 
-test("the page shows nothing until it has the catalogues", () => {
+test("the page shows nothing until it has the tables", () => {
   const page = render({});
 
   expect(page.innerHTML).toBe("");
 });
 
-test("the list shows each catalogue's name and description, and opens one", async () => {
-  const page = render({ catalogues: { news, companies } });
+test("the list shows each table's name and description, and opens one", async () => {
+  const page = render({ tables: { news, companies } });
 
-  const links = [...page.querySelectorAll('nav[aria-label="Catalogues"] a')];
+  const links = [...page.querySelectorAll('nav[aria-label="Tables"] a')];
   expect(texts(links)).toEqual([
     "companiesCompanies behind the job ads we follow.",
     "newsArticles on event sourcing.",
   ]);
-  expect(page.textContent).toContain("Choose a catalogue to see its entries.");
+  expect(page.textContent).toContain("Choose a table to see its entries.");
   expect(loads).toEqual([]);
 
   await act(async () => (links[1] as HTMLElement).click());
-  expect(location.pathname).toBe("/catalogues/news");
+  expect(location.pathname).toBe("/databases/news");
 });
 
-test("a catalogue shows its key, its number of entries and a table of entries from two bots", () => {
+test("a table shows its key, its number of entries and its entries from two bots", () => {
   const page = render(
     {
-      catalogues: { companies, news },
+      tables: { companies, news },
       entries: {
         companies: entries({
           count: 2,
@@ -182,10 +182,10 @@ test("a catalogue shows its key, its number of entries and a table of entries fr
     "companies",
   );
 
-  expect(loads).toEqual([{ catalogue: "companies" }]);
+  expect(loads).toEqual([{ table: "companies" }]);
   expect(
     page.querySelector('a[aria-current="page"]')?.getAttribute("href"),
-  ).toBe("/catalogues/companies");
+  ).toBe("/databases/companies");
   expect(page.querySelector("h1")?.textContent).toBe("companies");
   expect(page.querySelector("main header")?.textContent).toContain(
     "Key: id · 2 entries",
@@ -212,7 +212,7 @@ test("a catalogue shows its key, its number of entries and a table of entries fr
   expect(page.textContent).not.toContain("Showing the newest");
 });
 
-test("a catalogue with more entries than the table shows says so under it", () => {
+test("a table with more entries than the page shows says so under them", () => {
   const rows = Array.from({ length: 200 }, (_, index) => ({
     id: `company-${index}`,
     name: `Company ${index}`,
@@ -223,7 +223,7 @@ test("a catalogue with more entries than the table shows says so under it", () =
   }));
   const page = render(
     {
-      catalogues: { companies },
+      tables: { companies },
       entries: {
         companies: entries({ count: 342, rows, truncated: true }),
       },
@@ -238,15 +238,15 @@ test("a catalogue with more entries than the table shows says so under it", () =
   expect(page.textContent).toContain("Showing the newest 200 of 342 entries.");
 });
 
-test("a catalogue reads its entries again when they change, at most once a second", async () => {
+test("a table reads its entries again when they change, at most once a second", async () => {
   vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
-  render({ catalogues: { companies } }, "companies");
+  render({ tables: { companies } }, "companies");
   expect(loads).toHaveLength(1);
 
   const change = (count: number) =>
     act(() => {
       state.page = { ...state.page, changes: { companies: count } };
-      root!.render(<Catalogues open="companies" />);
+      root!.render(<Databases open="companies" />);
     });
   change(1);
   change(2);

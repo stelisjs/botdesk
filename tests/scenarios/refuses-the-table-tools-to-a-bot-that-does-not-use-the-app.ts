@@ -1,6 +1,6 @@
 import { app, type FakeBot, type Scenario } from "stelisjs/testing";
 import { expect } from "vitest";
-import { ListCatalogues } from "../../apps/catalogue/commands.ts";
+import { ListTables } from "../../apps/database/commands.ts";
 import { ask, bot, directMessage } from "../given.ts";
 
 const refusals: string[] = [];
@@ -13,7 +13,7 @@ export default {
 
 export const bots: Record<string, FakeBot> = {
   chef: async (session) => {
-    await session.tool(ListCatalogues, {}).catch((error: Error) => {
+    await session.tool(ListTables, {}).catch((error: Error) => {
       refusals.push(error.message);
     });
   },
@@ -21,5 +21,5 @@ export const bots: Record<string, FakeBot> = {
 
 export async function expectAnswers() {
   await app().settled();
-  expect(refusals).toEqual(['Bot "Chef" has no tool "catalogue.ListCatalogues".']);
+  expect(refusals).toEqual(['Bot "Chef" has no tool "database.ListTables".']);
 }

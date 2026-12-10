@@ -1,24 +1,24 @@
 import { defineHandler } from "stelisjs";
-import { ListCatalogues, MAX_ROWS, Query } from "../commands.ts";
-import { catalogues } from "../projection.ts";
-import { catalogueDb } from "../readModel.ts";
+import { ListTables, MAX_ROWS, Query } from "../commands.ts";
+import { tables } from "../projection.ts";
+import { databaseDb } from "../readModel.ts";
 
-export const listCatalogues = defineHandler({
-  trigger: ListCatalogues,
+export const listTables = defineHandler({
+  trigger: ListTables,
   handler: async (_, { getState, readModel }) => {
-    const db = await readModel(catalogueDb);
+    const db = await readModel(databaseDb);
     const counts = new Map(
       db
-        .query<{ catalogue: string; entries: number }>(
-          "select catalogue, count(*) as entries from entries group by catalogue",
+        .query<{ table_name: string; entries: number }>(
+          "select table_name, count(*) as entries from entries group by table_name",
         )
-        .map(({ catalogue, entries }) => [catalogue, Number(entries)]),
+        .map(({ table_name, entries }) => [table_name, Number(entries)]),
     );
-    const listed = Object.values((await getState(catalogues)).catalogues);
+    const listed = Object.values((await getState(tables)).tables);
     return {
-      catalogues: listed.map((catalogue) => ({
-        ...catalogue,
-        entries: counts.get(catalogue.name) ?? 0,
+      tables: listed.map((table) => ({
+        ...table,
+        entries: counts.get(table.name) ?? 0,
       })),
     };
   },
@@ -30,7 +30,7 @@ const reasonOf = (error: unknown) =>
 export const query = defineHandler({
   trigger: Query,
   handler: async ({ payload }, { readModel }) => {
-    const db = await readModel(catalogueDb);
+    const db = await readModel(databaseDb);
     const sql = payload.sql.trim().replace(/;\s*$/, "");
     let rows: Record<string, unknown>[];
     try {

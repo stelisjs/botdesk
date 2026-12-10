@@ -70,21 +70,21 @@ function Instructions({ text }: { text: string }) {
 
 const PAGE_WIDTH = "mx-auto w-full max-w-[952px] px-4";
 
-/** The band across the top: face and name, Message and Edit, and the tabs under a line. */
+/** The band across the top: face and name, Message, and the tabs. */
 function Header({ bot, tab }: { bot: Bot; tab: BotTab }) {
   const { id, name, avatar } = bot;
   const direct = useChats((chats) => chats.direct[id]);
   const refused = useProfile((page) => page.refused.profile);
-  const { MessageBot, EditBot } = useProfileCommands();
+  const { MessageBot } = useProfileCommands();
   const settings = settingsOf(bot);
   return (
-    <header aria-label={name} className="bg-card shadow-[0_1px_1px_rgb(0_0_0/0.05)]">
+    <header aria-label={name} className="border-b">
       <div className={PAGE_WIDTH}>
         <div className="flex flex-wrap items-end gap-x-5 gap-y-3 pt-6 pb-4">
           <Squishmoji
             {...botAvatar(id, avatar)}
             size="112px"
-            className="shrink-0"
+            className="outline-shape shrink-0"
           />
           <div className="min-w-0 flex-1 pb-1">
             <h1 className="truncate text-[28px] leading-9 font-bold">{name}</h1>
@@ -105,13 +105,6 @@ function Header({ bot, tab }: { bot: Bot; tab: BotTab }) {
             >
               Message
             </Button>
-            <Button
-              size="lg"
-              variant="outline"
-              onClick={() => EditBot({ bot: id })}
-            >
-              Edit
-            </Button>
           </div>
         </div>
         {refused !== undefined && (
@@ -121,7 +114,7 @@ function Header({ bot, tab }: { bot: Bot; tab: BotTab }) {
         )}
         <nav
           aria-label={`${name}'s page`}
-          className="flex gap-2 border-t border-border"
+          className="flex gap-2"
         >
           {BOT_TABS.map((each) => (
             <a

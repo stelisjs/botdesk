@@ -10,7 +10,10 @@ export function Setup() {
   const setup = useSetup();
   const { SetUpClaude } = useSetupCommands();
   const [folder, setFolder] = useState("folder" in setup ? setup.folder : "");
-  const running = setup.status === "running" || SetUpClaude.isInFlight;
+  const running =
+    setup.status === "starting" ||
+    setup.status === "running" ||
+    SetUpClaude.isInFlight;
   const error = running
     ? undefined
     : (setup.refused ??
@@ -115,19 +118,18 @@ export function Setup() {
             {alert}
           </div>
         )}
-        {(setup.status === "running" || setup.status === "failed") && (
+        {setup.status === "starting" && (
+          <p role="status" className="text-muted-foreground">
+            Starting Claude Code…
+          </p>
+        )}
+        {setup.status === "running" && (
           <section aria-label="Claude Code" className="grid gap-2">
             <p className="text-muted-foreground">
-              {setup.status === "running"
-                ? "Claude Code runs in this terminal. Click it to type."
-                : "Claude Code ran in this terminal."}
+              Claude Code runs in this terminal. Click it to type.
             </p>
             <div className="h-[30rem] rounded-lg bg-[#282c34] p-2 [&_.terminal]:h-full">
-              <SessionTerminal
-                key={setup.runId}
-                runId={setup.runId}
-                running={setup.status === "running"}
-              />
+              <SessionTerminal key={setup.runId} runId={setup.runId} />
             </div>
           </section>
         )}

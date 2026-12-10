@@ -2,13 +2,13 @@ import type { BotToolResult } from "stelisjs";
 import { app, type FakeBot, type Scenario } from "stelisjs/testing";
 import { expect } from "vitest";
 import {
-  ListCatalogues,
+  ListTables,
   SaveEntries,
-} from "../../apps/catalogue/commands.ts";
-import { CatalogueCreated } from "../../apps/catalogue/events.ts";
+} from "../../apps/database/commands.ts";
+import { TableCreated } from "../../apps/database/events.ts";
 import {
   ask,
-  catalogueBot,
+  databaseBot,
   companies,
   companyFields,
   directMessage,
@@ -22,12 +22,12 @@ const newsFields = [
 ];
 
 export default {
-  description: "ListCatalogues gives each catalogue's fields and number of entries",
+  description: "ListTables gives each table's fields and number of entries",
   given: [
-    catalogueBot("hunter", "Hunter"),
+    databaseBot("hunter", "Hunter"),
     ...directMessage("hunter", "Hunter"),
     companies("scout"),
-    CatalogueCreated.create({
+    TableCreated.create({
       name: "news",
       description: "Articles on event sourcing.",
       key: "url",
@@ -36,7 +36,7 @@ export default {
   ],
   when: [
     SaveEntries.create({
-      catalogue: "companies",
+      table: "companies",
       entries: [
         { id: "acme", name: "Acme" },
         { id: "globex", name: "Globex" },
@@ -49,7 +49,7 @@ export default {
 
 export const bots: Record<string, FakeBot> = {
   hunter: async (session) => {
-    listed.push(await session.tool(ListCatalogues, {}));
+    listed.push(await session.tool(ListTables, {}));
   },
 };
 
@@ -58,7 +58,7 @@ export async function expectAnswers() {
   expect(listed).toEqual([
     {
       result: {
-        catalogues: [
+        tables: [
           {
             name: "companies",
             description: "Companies behind the job ads we follow.",

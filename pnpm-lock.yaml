@@ -33,8 +33,8 @@ importers:
         specifier: ^19.2.0
         version: 19.3.1(react@19.3.1)
       stelisjs:
-        specifier: file:vendor/stelisjs-0.1.5-02e7300e.tgz
-        version: file:vendor/stelisjs-0.1.5-02e7300e.tgz(@types/node@24.19.4)(@types/react@19.3.3)(hono@4.13.23)(jiti@2.7.0)(typescript@5.9.3)
+        specifier: file:vendor/stelisjs-0.1.5-24664cbe.tgz
+        version: file:vendor/stelisjs-0.1.5-24664cbe.tgz(@types/node@24.19.4)(@types/react@19.3.3)(hono@4.13.23)(jiti@2.7.0)(typescript@5.9.3)
       tailwind-merge:
         specifier: ^3.7.1
         version: 3.7.3
@@ -1143,8 +1143,8 @@ packages:
   std-env@4.3.0:
     resolution: {integrity: sha512-OtU/EgQ1kIm5KwqQpBC6ZEMXrZRui11w8zgfTWp8cdO9B8OaPsbA8bTHO2P+HNo1VlUTGMVBwPhydu6poeXiag==}
 
-  stelisjs@file:vendor/stelisjs-0.1.5-02e7300e.tgz:
-    resolution: {integrity: sha512-GbhPo2xIexGe34bHOiYst7CHHLb1lKMyiHDhHuDiw7Ak6hCVqMiGdfwTIP334k5yG7AQ0yJHeXVlkPpPJxEdAg==, tarball: file:vendor/stelisjs-0.1.5-02e7300e.tgz}
+  stelisjs@file:vendor/stelisjs-0.1.5-24664cbe.tgz:
+    resolution: {integrity: sha512-zLT8bICtkejbcW2dySMhMtYZ5OMDUkYFmHPX5vkjqkIX+W7RWcLYL0QYSzZ0KaVwkGMMlZgCvo7fIl2DdJXA0w==, tarball: file:vendor/stelisjs-0.1.5-24664cbe.tgz}
     version: 0.1.5
     engines: {node: '>=24'}
     hasBin: true
@@ -2252,7 +2252,7 @@ snapshots:
 
   std-env@4.3.0: {}
 
-  stelisjs@file:vendor/stelisjs-0.1.5-02e7300e.tgz(@types/node@24.19.4)(@types/react@19.3.3)(hono@4.13.23)(jiti@2.7.0)(typescript@5.9.3):
+  stelisjs@file:vendor/stelisjs-0.1.5-24664cbe.tgz(@types/node@24.19.4)(@types/react@19.3.3)(hono@4.13.23)(jiti@2.7.0)(typescript@5.9.3):
     dependencies:
       '@base-ui/react': 1.9.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@discordjs/core': 2.7.0

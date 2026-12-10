@@ -1,39 +1,20 @@
 import { MessageCircleIcon } from "lucide-react";
 import { botAvatar, Squishmoji, useChats, type Chats } from "stelisjs/react";
 import type { Post } from "../../projections/feed.ts";
+import { Attention } from "./Attention.tsx";
 import { Button } from "./components/ui/button.tsx";
 import { Markdown } from "./Markdown.tsx";
 import { linkTo } from "./route.ts";
 import { useCommands, useStore } from "./store.ts";
+import { whenPosted } from "./when.ts";
 
 const repliesTo = ({ chats }: Chats, channelId: string, messageId: string) =>
   (chats[channelId] ?? []).filter(
     (entry) =>
-      entry.threadId === messageId &&
-      (entry.from === "user" || entry.from === "bot") &&
+      entry.replyTo === messageId &&
+      entry.from === "user" &&
       entry.notice === undefined,
   ).length;
-
-const sameDay = (one: Date, other: Date) =>
-  one.toDateString() === other.toDateString();
-
-export function whenPosted(postedAt: string, now = new Date()): string {
-  const posted = new Date(postedAt);
-  if (sameDay(posted, now)) {
-    const pad = (value: number) => String(value).padStart(2, "0");
-    return `${pad(posted.getHours())}:${pad(posted.getMinutes())}`;
-  }
-  const yesterday = new Date(now);
-  yesterday.setDate(now.getDate() - 1);
-  if (sameDay(posted, yesterday)) {
-    return "yesterday";
-  }
-  return posted.toLocaleDateString(undefined, {
-    day: "numeric",
-    month: "short",
-    ...(posted.getFullYear() === now.getFullYear() ? {} : { year: "numeric" }),
-  });
-}
 
 function EmptyFeed() {
   const { OpenChat } = useCommands();
@@ -56,7 +37,7 @@ export function PostCard({ post }: { post: Post }) {
   const { bot, text, channelId, messageId, postedAt } = post;
   const instance = useChats((state) => state.instances[bot]);
   const replies = useChats((state) => repliesTo(state, channelId, messageId));
-  const { OpenThread } = useCommands();
+  const { OpenConversation } = useCommands();
   const name = instance?.name ?? bot;
   const profile = linkTo({ page: "bots", bot });
   return (
@@ -96,7 +77,7 @@ export function PostCard({ post }: { post: Post }) {
           variant="ghost"
           size="lg"
           className="-mr-2 text-sm text-muted-foreground"
-          onClick={() => OpenThread({ channel: channelId, thread: messageId })}
+          onClick={() => OpenConversation({ channel: channelId })}
         >
           <MessageCircleIcon />
           {replies === 0
@@ -112,12 +93,19 @@ export function Feed() {
   const posts = useStore((feed) => feed.posts);
   return (
     <main className="h-full overflow-y-auto px-4">
-      <div className="mx-auto flex w-full max-w-[576px] flex-col gap-4 pt-6 pb-24">
-        {posts.length === 0 ? (
-          <EmptyFeed />
-        ) : (
-          posts.map((post) => <PostCard key={post.messageId} post={post} />)
-        )}
+      <div className="flex justify-center gap-10">
+        <div className="flex w-full max-w-[576px] min-w-0 flex-col gap-4 pt-6 pb-24">
+          {posts.length === 0 ? (
+            <EmptyFeed />
+          ) : (
+            posts.map((post) => <PostCard key={post.messageId} post={post} />)
+          )}
+        </div>
+        <div className="hidden w-[280px] shrink-0 lg:block">
+          <div className="sticky top-0 pt-6">
+            <Attention />
+          </div>
+        </div>
       </div>
     </main>
   );

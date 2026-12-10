@@ -1,7 +1,7 @@
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { chatProjection, defineHandler } from "stelisjs";
-import { OpenChannel, SetThreadDirectory } from "stelisjs/events";
+import { OpenChannel, SetChannelDirectory } from "stelisjs/events";
 import { folderName, folderOf } from "../bots/folders.ts";
 import { MakeBotFolder } from "../commands/commands.ts";
 import { setup } from "../projections/setup.ts";
@@ -50,7 +50,7 @@ export default defineHandler({
       channelId = opened.result.channelId;
     }
     const set = await sendCommand(
-      SetThreadDirectory.create({ channelId, cwd: folder }),
+      SetChannelDirectory.create({ channelId, cwd: folder }),
     );
     if (set.status !== "done") {
       throw new Error(set.reason ?? `${name}'s folder was not set.`);

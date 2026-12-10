@@ -6,7 +6,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { SetUpClaude } from "../../commands/commands.ts";
 import { SETUP_STOPPED } from "../../projections/setup.ts";
 import { App } from "../../ui/botbook/App.tsx";
-import type { CataloguePage } from "../../ui/botbook/catalogueStore.ts";
+import type { DatabasePage } from "../../ui/botbook/databaseStore.ts";
 import type { Desktop } from "../../ui/botbook/desktop.ts";
 import type { SetupPage } from "../../ui/botbook/setupStore.ts";
 
@@ -38,10 +38,19 @@ vi.mock("../../ui/botbook/store.ts", () => ({
   useCommands: () => ({}),
 }));
 
-vi.mock("../../ui/botbook/catalogueStore.ts", () => ({
-  useCatalogues: <Selected,>(select: (page: CataloguePage) => Selected) =>
-    select({ catalogues: {}, changes: {}, entries: {} }),
-  useCatalogueCommands: () => ({}),
+vi.mock("../../ui/botbook/activityStore.ts", () => ({
+  useActivity: <Selected,>(select: (activity: { latest: [] }) => Selected) =>
+    select({ latest: [] }),
+}));
+
+vi.mock("../../ui/botbook/profileStore.ts", () => ({
+  useProfileCommands: () => ({}),
+}));
+
+vi.mock("../../ui/botbook/databaseStore.ts", () => ({
+  useDatabase: <Selected,>(select: (page: DatabasePage) => Selected) =>
+    select({ tables: {}, changes: {}, entries: {} }),
+  useDatabaseCommands: () => ({}),
 }));
 
 vi.mock("stelisjs/react", async (original) => {
@@ -133,19 +142,27 @@ test("before setup, the page asks for the folder and starts Claude in it", async
   expect(sent).toEqual([SetUpClaude.create({ folder: "/Users/me/bots" })]);
 });
 
-test("while Claude runs, the page shows its terminal below the folder", () => {
+test("while Claude Code starts, the page says so without a terminal", () => {
+  render({ status: "starting", folder: "/Users/me/bots", runId: "run-1" });
+
+  expect(field().disabled).toBe(true);
+  expect(button("Start").hasAttribute("disabled")).toBe(true);
+  expect(document.querySelector('[role="status"]')?.textContent).toBe(
+    "Starting Claude Code…",
+  );
+  expect(terminal()).toBeNull();
+});
+
+test("once Claude Code has started, the page shows its terminal below the folder", () => {
   render({ status: "running", folder: "/Users/me/bots", runId: "run-1" });
 
   expect(field().value).toBe("/Users/me/bots");
   expect(field().disabled).toBe(true);
   expect(button("Start").hasAttribute("disabled")).toBe(true);
-  expect(terminal()?.dataset).toMatchObject({
-    runId: "run-1",
-    running: "true",
-  });
+  expect(terminal()?.dataset.runId).toBe("run-1");
 });
 
-test("when Claude stopped early, the page says so and starts it again", async () => {
+test("when Claude stopped early, the page closes the terminal, says so and starts it again", async () => {
   render({
     status: "failed",
     folder: "/Users/me/bots",
@@ -156,10 +173,7 @@ test("when Claude stopped early, the page says so and starts it again", async ()
   expect(document.querySelector('[role="alert"]')?.textContent).toBe(
     SETUP_STOPPED,
   );
-  expect(terminal()?.dataset).toMatchObject({
-    runId: "run-1",
-    running: "false",
-  });
+  expect(terminal()).toBeNull();
   await act(async () => button("Start again").click());
   expect(sent).toEqual([SetUpClaude.create({ folder: "/Users/me/bots" })]);
 });
@@ -181,21 +195,23 @@ test("once Claude is set up, the page shows the feed and the chat", () => {
   expect(document.querySelector('[data-testid="chat"]')).not.toBeNull();
 });
 
-test("once Claude is set up, the rail switches between the feed and the catalogues", async () => {
+test("once Claude is set up, the rail switches between the feed and the databases", async () => {
   const page = render({ status: "done", folder: "/Users/me/bots" });
   const link = (name: string) =>
-    [...page.querySelectorAll<HTMLAnchorElement>('nav[aria-label="Botbook"] a')].find(
-      (each) => each.textContent === name,
-    )!;
+    [
+      ...page.querySelectorAll<HTMLAnchorElement>(
+        'nav[aria-label="Botbook"] a',
+      ),
+    ].find((each) => each.textContent === name)!;
 
-  expect(link("Home").getAttribute("aria-current")).toBe("page");
-  await act(async () => link("Catalogues").click());
-  expect(location.pathname).toBe("/catalogues");
-  expect(link("Catalogues").getAttribute("aria-current")).toBe("page");
-  expect(page.textContent).toContain("No catalogues yet");
+  expect(link("Feed").getAttribute("aria-current")).toBe("page");
+  await act(async () => link("Databases").click());
+  expect(location.pathname).toBe("/databases");
+  expect(link("Databases").getAttribute("aria-current")).toBe("page");
+  expect(page.textContent).toContain("No tables yet");
   expect(page.textContent).not.toContain("Your bots post here");
 
-  await act(async () => link("Home").click());
+  await act(async () => link("Feed").click());
   expect(location.pathname).toBe("/");
   expect(page.textContent).toContain("Your bots post here");
 });
@@ -234,7 +250,9 @@ test("in Botbook's window, when Claude stopped early, the page starts it again o
 
   await act(async () => button("Choose folder…").click());
   expect(pickFolder).toHaveBeenLastCalledWith("/Users/me/bots");
-  expect(sent.at(-1)).toEqual(SetUpClaude.create({ folder: "/Users/me/other" }));
+  expect(sent.at(-1)).toEqual(
+    SetUpClaude.create({ folder: "/Users/me/other" }),
+  );
 });
 
 test("in Botbook's window, the chat picks a conversation's folder from the folder Claude was set up in", async () => {
@@ -250,4 +268,61 @@ test("outside Botbook's window, the chat asks for a conversation's folder as a t
 
   expect(chat.props).toBeDefined();
   expect(chat.props?.pickFolder).toBeUndefined();
+});
+
+function chatStoreShowing(chat: Record<string, unknown>) {
+  const dispatched: [string, object][] = [];
+  Object.assign(globalThis, {
+    __stelis__: {
+      stores: [
+        {
+          system: true,
+          commands: ["stelis.ShowChat", "stelis.CloseChat"],
+          state: () => ({
+            screen: "chat",
+            chat: {
+              settings: false,
+              newBot: false,
+              newChannel: false,
+              ...chat,
+            },
+          }),
+          dispatch: async (type: string, payload: object) =>
+            void dispatched.push([type, payload]),
+        },
+      ],
+    },
+  });
+  return dispatched;
+}
+
+test("a conversation the chat is asked to show, as by a chat window's expand button, opens on the Messages page", async () => {
+  const dispatched = chatStoreShowing({ channel: "launch" });
+  render({ status: "done", folder: "/Users/me/bots" });
+
+  await act(async () => chat.props!.onOpenChange!(true));
+
+  expect(location.pathname).toBe("/messages/launch");
+  expect(chat.props!.open).toBe(false);
+  expect(chat.props!.launcher).toBe("none");
+  expect(dispatched).toEqual([
+    ["stelis.CloseChat", {}],
+    ["stelis.CloseChatWindow", { channel: "launch" }],
+  ]);
+  delete (globalThis as { __stelis__?: unknown }).__stelis__;
+});
+
+test("making a bot still opens the chat's dialog", async () => {
+  const dispatched = chatStoreShowing({ newBot: true });
+  render({ status: "done", folder: "/Users/me/bots" });
+
+  await act(async () => chat.props!.onOpenChange!(true));
+
+  expect(location.pathname).toBe("/");
+  expect(chat.props!.open).toBe(true);
+  expect(dispatched).toEqual([]);
+
+  await act(async () => chat.props!.onOpenChange!(false));
+  expect(chat.props!.open).toBe(false);
+  delete (globalThis as { __stelis__?: unknown }).__stelis__;
 });

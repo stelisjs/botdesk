@@ -2,7 +2,7 @@ import { chatProjection } from "stelisjs";
 import {
   ChannelOpened,
   SendChannelMessage,
-  ThreadDirectorySet,
+  ChannelDirectorySet,
 } from "stelisjs/events";
 import {
   app,
@@ -31,7 +31,7 @@ export default {
       bots: [{ bot: "scout", notify: "all" }],
       direct: true,
     }),
-    ThreadDirectorySet.create({ channelId: "scout-dm", cwd: "/tmp" }),
+    ChannelDirectorySet.create({ channelId: "scout-dm", cwd: "/tmp" }),
   ],
   when: [
     SendChannelMessage.create({

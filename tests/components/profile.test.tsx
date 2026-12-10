@@ -4,7 +4,6 @@ import { chatProjection } from "stelisjs";
 import {
   OpenChannel,
   OpenChatWindow,
-  ShowChat,
   UpdateDynamicBot,
   type CommandOutcome,
   type PendingCommand,
@@ -48,7 +47,7 @@ const server = vi.hoisted(() => ({
 
 vi.mock("../../ui/botbook/store.ts", () => ({
   useStore: <Selected,>(select: (feed: Feed) => Selected) => select(state.feed),
-  useCommands: () => ({ OpenThread: () => {} }),
+  useCommands: () => ({ OpenConversation: () => {} }),
 }));
 
 vi.mock("../../ui/botbook/profileStore.ts", async (original) => {
@@ -70,22 +69,22 @@ vi.mock("../../ui/botbook/profileStore.ts", async (original) => {
   };
 });
 
-vi.mock("../../ui/botbook/catalogueStore.ts", async (original) => {
+vi.mock("../../ui/botbook/databaseStore.ts", async (original) => {
   const actual =
-    await original<typeof import("../../ui/botbook/catalogueStore.ts")>();
+    await original<typeof import("../../ui/botbook/databaseStore.ts")>();
   const { fakeStore } = await import("./fakeStore.ts");
   const store = fakeStore({
-    commands: { LoadEntries: actual.LoadEntries, LoadBotCatalogues: actual.LoadBotCatalogues },
-    handlers: [actual.loadEntries, actual.loadBotCatalogues],
-    reduce: actual.reduceCataloguePage,
-    initial: () => ({ catalogues: {}, changes: {}, entries: {} }),
+    commands: { LoadEntries: actual.LoadEntries, LoadBotTables: actual.LoadBotTables },
+    handlers: [actual.loadEntries, actual.loadBotTables],
+    reduce: actual.reduceDatabasePage,
+    initial: () => ({ tables: {}, changes: {}, entries: {} }),
     ...server,
   });
   stores.push(store);
   return {
     ...actual,
-    useCatalogues: store.useStore,
-    useCatalogueCommands: store.useCommands,
+    useDatabase: store.useStore,
+    useDatabaseCommands: store.useCommands,
   };
 });
 
@@ -127,7 +126,7 @@ const scout: Instance = {
   template: "claude",
   config: { model: "sonnet", effort: "medium" },
   prompt: "Research the companies behind job ads.",
-  plugins: ["catalogue"],
+  plugins: ["database"],
   version: 3,
 };
 
@@ -177,7 +176,7 @@ const post = (bot: string, text: string): Post => ({
   postedAt: new Date(2026, 11, 7, 7, 2).toISOString(),
 });
 
-test("a profile's header shows the bot's face, name, model and effort, with Message, Edit and the tabs", async () => {
+test("a profile's header shows the bot's face, name, model and effort, with Message and the tabs", async () => {
   const page = await render("scout");
 
   const header = page.querySelector('header[aria-label="Scout"]')!;
@@ -195,12 +194,9 @@ test("a profile's header shows the bot's face, name, model and effort, with Mess
     tabs.map((tab) => tab.getAttribute("aria-current") ?? undefined),
   ).toEqual(["page", undefined, undefined]);
 
+  expect(button("Edit")).toBeUndefined();
   await act(async () => button("Message").click());
-  await act(async () => button("Edit").click());
-  expect(sent).toEqual([
-    OpenChatWindow.create({ channel: "dm-scout" }),
-    ShowChat.create({ screen: "chat", bot: "scout", settings: true }),
-  ]);
+  expect(sent).toEqual([OpenChatWindow.create({ channel: "dm-scout" })]);
 });
 
 test("About, beside the tab, shows the bot's instructions, model, effort, apps and folder", async () => {
@@ -219,7 +215,7 @@ test("About, beside the tab, shows the bot's instructions, model, effort, apps a
   expect(texts(about.querySelectorAll("dd"))).toEqual([
     "sonnet",
     "medium",
-    "catalogue",
+    "database",
     FOLDER,
   ]);
 });
@@ -267,9 +263,9 @@ test("a bot id that no bot has shows there is no bot here, with a link to the li
 const plugins = {
   plugins: [
     {
-      name: "catalogue",
+      name: "database",
       description: "Lists that bots share and fill",
-      tools: ["catalogue.Query"],
+      tools: ["database.Query"],
     },
     { name: "weather", description: "Forecasts", tools: ["weather.Today"] },
     { name: "discord", description: "Talks on Discord", tools: [] },
@@ -278,12 +274,12 @@ const plugins = {
 
 test("the Apps tab lists the apps with tools, each on when the bot uses it, and a switch saves the bot with the new list", async () => {
   state.answers["stelis.ListPlugins"] = () => plugins;
-  state.answers["catalogue.Query"] = () => ({ rows: [], truncated: false });
+  state.answers["database.Query"] = () => ({ rows: [], truncated: false });
   const page = await render("scout", "apps");
 
   const apps = [...page.querySelectorAll("article")];
   expect(apps.map((app) => app.querySelector("h2")?.textContent)).toEqual([
-    "catalogue",
+    "database",
     "weather",
   ]);
   expect(apps[0]!.textContent).toContain("Lists that bots share and fill");
@@ -315,7 +311,7 @@ test("the Apps tab lists the apps with tools, each on when the bot uses it, and 
   expect(sent).toEqual([
     UpdateDynamicBot.create({
       ...saved,
-      plugins: ["catalogue", "weather"],
+      plugins: ["database", "weather"],
     }),
     UpdateDynamicBot.create({ ...saved, plugins: [] }),
   ]);
@@ -323,7 +319,7 @@ test("the Apps tab lists the apps with tools, each on when the bot uses it, and 
 
 test("the Apps tab shows a refused switch under the list, and the switch stays as it was", async () => {
   state.answers["stelis.ListPlugins"] = () => plugins;
-  state.answers["catalogue.Query"] = () => ({ rows: [], truncated: false });
+  state.answers["database.Query"] = () => ({ rows: [], truncated: false });
   state.outcomes[UpdateDynamicBot.name] = {
     status: "rejected",
     reason: "Bot scout changed since version 3.",
@@ -338,9 +334,9 @@ test("the Apps tab shows a refused switch under the list, and the switch stays a
   expect(weather.getAttribute("aria-checked")).toBe("false");
 });
 
-test("under the catalogue app, a line for each catalogue the bot made or saved in", async () => {
+test("under the database app, a line for each table the bot made or saved in", async () => {
   state.answers["stelis.ListPlugins"] = () => plugins;
-  state.answers["catalogue.Query"] = () => ({
+  state.answers["database.Query"] = () => ({
     rows: [
       { name: "companies", made: 1, saved: 42 },
       { name: "news", made: 0, saved: 3 },
@@ -349,20 +345,20 @@ test("under the catalogue app, a line for each catalogue the bot made or saved i
   });
   const page = await render("scout", "apps");
 
-  const lines = page.querySelectorAll('ul[aria-label="Scout\'s catalogues"] li');
+  const lines = page.querySelectorAll('ul[aria-label="Scout\'s tables"] li');
   expect(texts(lines)).toEqual([
     "companiesmade by Scout · 42 saved",
     "news3 saved",
   ]);
   expect(
-    [...page.querySelectorAll('ul[aria-label="Scout\'s catalogues"] a')].map(
+    [...page.querySelectorAll('ul[aria-label="Scout\'s tables"] a')].map(
       (link) => link.getAttribute("href"),
     ),
-  ).toEqual(["/catalogues/companies", "/catalogues/news"]);
-  const queries = asked.filter((each) => each.type === "catalogue.Query");
+  ).toEqual(["/databases/companies", "/databases/news"]);
+  const queries = asked.filter((each) => each.type === "database.Query");
   expect(queries).toHaveLength(1);
   expect(queries[0]!.payload).toEqual({
-    sql: expect.stringMatching(/from catalogues[\s\S]*'scout'/),
+    sql: expect.stringMatching(/from tables[\s\S]*'scout'/),
   });
   expect(page.querySelectorAll("article")[1]!.querySelector("ul")).toBeNull();
 });

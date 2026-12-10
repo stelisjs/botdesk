@@ -4,9 +4,9 @@ import {
   AddFields,
   Query,
   SaveEntries,
-} from "../../apps/catalogue/commands.ts";
-import { EntrySaved, FieldsAdded } from "../../apps/catalogue/events.ts";
-import { catalogues } from "../../apps/catalogue/projection.ts";
+} from "../../apps/database/commands.ts";
+import { EntrySaved, FieldsAdded } from "../../apps/database/events.ts";
+import { tables } from "../../apps/database/projection.ts";
 import { companies, companyFields } from "../given.ts";
 
 export default {
@@ -14,7 +14,7 @@ export default {
   given: [
     companies("scout"),
     EntrySaved.create({
-      catalogue: "companies",
+      table: "companies",
       key: "acme",
       fields: { id: "acme", name: "Acme" },
       bot: "scout",
@@ -22,18 +22,18 @@ export default {
   ],
   when: [
     AddFields.create({
-      catalogue: "companies",
+      table: "companies",
       fields: [{ name: "applied", type: "boolean" }],
     }),
     SaveEntries.create({
-      catalogue: "companies",
+      table: "companies",
       entries: [{ id: "globex", name: "Globex", applied: true }],
     }),
   ],
   expectProjection: [
-    catalogues,
+    tables,
     {
-      catalogues: {
+      tables: {
         companies: {
           key: "id",
           fields: [...companyFields, { name: "applied", type: "boolean" }],
@@ -44,7 +44,7 @@ export default {
 } satisfies Scenario;
 
 export async function expectAnswers() {
-  expectEvents(FieldsAdded, [{ catalogue: "companies" }]);
+  expectEvents(FieldsAdded, [{ table: "companies" }]);
   const { rows } = await app().query(
     Query.create({ sql: "select * from companies order by id" }),
   );

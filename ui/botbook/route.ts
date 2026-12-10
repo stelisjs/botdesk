@@ -5,8 +5,9 @@ export type BotTab = (typeof BOT_TABS)[number];
 
 export type Route =
   | { page: "feed" }
+  | { page: "messages"; channel?: string }
   | { page: "bots"; bot?: string; tab?: BotTab }
-  | { page: "catalogues"; catalogue?: string };
+  | { page: "databases"; table?: string };
 
 const isTab = (tab: string | undefined): tab is BotTab =>
   BOT_TABS.includes(tab as BotTab);
@@ -16,6 +17,14 @@ export function routeOf(path: string): Route {
     .split("/")
     .filter(Boolean)
     .map(decodeURIComponent);
+  if (page === "messages") {
+    if (tab !== undefined) {
+      return { page: "feed" };
+    }
+    return name === undefined
+      ? { page: "messages" }
+      : { page: "messages", channel: name };
+  }
   if (page === "bots") {
     if (name === undefined) {
       return { page: "bots" };
@@ -25,18 +34,22 @@ export function routeOf(path: string): Route {
     }
     return { page: "bots", bot: name, tab: tab ?? "posts" };
   }
-  if (page !== "catalogues") {
+  if (page !== "databases") {
     return { page: "feed" };
   }
   return name === undefined
-    ? { page: "catalogues" }
-    : { page: "catalogues", catalogue: name };
+    ? { page: "databases" }
+    : { page: "databases", table: name };
 }
 
 export function pathOf(route: Route): string {
   switch (route.page) {
     case "feed":
       return "/";
+    case "messages":
+      return route.channel === undefined
+        ? "/messages"
+        : `/messages/${encodeURIComponent(route.channel)}`;
     case "bots": {
       if (route.bot === undefined) {
         return "/bots";
@@ -46,10 +59,10 @@ export function pathOf(route: Route): string {
         ? profile
         : `${profile}/${route.tab}`;
     }
-    case "catalogues":
-      return route.catalogue === undefined
-        ? "/catalogues"
-        : `/catalogues/${encodeURIComponent(route.catalogue)}`;
+    case "databases":
+      return route.table === undefined
+        ? "/databases"
+        : `/databases/${encodeURIComponent(route.table)}`;
   }
 }
 

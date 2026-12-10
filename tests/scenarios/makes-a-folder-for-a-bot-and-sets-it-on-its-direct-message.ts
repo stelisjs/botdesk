@@ -1,7 +1,7 @@
 import { statSync } from "node:fs";
 import { join } from "node:path";
 import { chatProjection } from "stelisjs";
-import { CreateDynamicBot, ThreadDirectorySet } from "stelisjs/events";
+import { CreateDynamicBot, ChannelDirectorySet } from "stelisjs/events";
 import { app, expectEvents, state, type Scenario } from "stelisjs/testing";
 import { expect } from "vitest";
 import { folderOf } from "../../bots/folders.ts";
@@ -29,7 +29,7 @@ export async function expectAnswers() {
   const folder = join(root, "job-hunter");
   expect(statSync(folder).isDirectory()).toBe(true);
   expect(folderOf(chats, bot!)).toBe(folder);
-  expectEvents(ThreadDirectorySet, [
+  expectEvents(ChannelDirectorySet, [
     { channelId: chats.direct[bot!]!, cwd: folder },
   ]);
 }

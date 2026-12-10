@@ -1,37 +1,37 @@
 import { useChats } from "stelisjs/react";
 import {
-  catalogueVersion,
-  useCatalogueCommands,
-  useCatalogues,
-} from "./catalogueStore.ts";
+  tablesVersion,
+  useDatabaseCommands,
+  useDatabase,
+} from "./databaseStore.ts";
 import { linkTo } from "./route.ts";
 import { useThrottled } from "./useThrottled.ts";
 
-/** The catalogues the bot made or saved entries in, under the catalogue app on its Apps tab. */
-export function BotCatalogues({ bot }: { bot: string }) {
+/** The tables the bot made or saved entries in, under the table app on its Apps tab. */
+export function BotTables({ bot }: { bot: string }) {
   const name = useChats((chats) => chats.instances[bot]?.name ?? bot);
-  const catalogues = useCatalogues((page) => page.byBot?.[bot]);
-  const version = useCatalogues(catalogueVersion);
-  const { LoadBotCatalogues } = useCatalogueCommands();
-  useThrottled(() => LoadBotCatalogues({ bot }), version);
-  if (catalogues === undefined || catalogues.length === 0) {
+  const tables = useDatabase((page) => page.byBot?.[bot]);
+  const version = useDatabase(tablesVersion);
+  const { LoadBotTables } = useDatabaseCommands();
+  useThrottled(() => LoadBotTables({ bot }), version);
+  if (tables === undefined || tables.length === 0) {
     return null;
   }
   return (
     <ul
-      aria-label={`${name}'s catalogues`}
+      aria-label={`${name}'s tables`}
       className="flex flex-col border-t border-border pt-2"
     >
-      {catalogues.map(({ name: catalogue, made, saved }) => (
+      {tables.map(({ name: table, made, saved }) => (
         <li
-          key={catalogue}
+          key={table}
           className="flex items-baseline justify-between gap-3 py-1"
         >
           <a
-            {...linkTo({ page: "catalogues", catalogue })}
+            {...linkTo({ page: "databases", table })}
             className="font-medium hover:underline"
           >
-            {catalogue}
+            {table}
           </a>
           <span className="text-muted-foreground">
             {[made && `made by ${name}`, (saved > 0 || !made) && `${saved} saved`]

@@ -3,14 +3,14 @@ import {
   DynamicBotCreated,
   RunAgentSession,
   SendChannelMessage,
-  ThreadDirectorySet,
+  ChannelDirectorySet,
 } from "stelisjs/events";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { app } from "stelisjs/testing";
-import { CatalogueCreated } from "../apps/catalogue/events.ts";
-import type { Field } from "../apps/catalogue/schema.ts";
+import { TableCreated } from "../apps/database/events.ts";
+import type { Field } from "../apps/database/schema.ts";
 import { ClaudeSetUp } from "../events/events.ts";
 
 export const bot = (id: string, name: string, plugins: string[] = []) =>
@@ -22,9 +22,9 @@ export const bot = (id: string, name: string, plugins: string[] = []) =>
     plugins,
   });
 
-/** A bot with **catalogue** ticked in its form. */
-export const catalogueBot = (id: string, name: string) =>
-  bot(id, name, ["catalogue"]);
+/** A bot with **table** ticked in its form. */
+export const databaseBot = (id: string, name: string) =>
+  bot(id, name, ["database"]);
 
 /** The bot's direct message with the user, working in the tests' folder. */
 export const directMessage = (id: string, name: string) => [
@@ -34,7 +34,7 @@ export const directMessage = (id: string, name: string) => [
     bots: [{ bot: id, notify: "all" }],
     direct: true,
   }),
-  ThreadDirectorySet.create({ channelId: `${id}-dm`, cwd: folder }),
+  ChannelDirectorySet.create({ channelId: `${id}-dm`, cwd: folder }),
 ];
 
 export const ask = (id: string, content: string) =>
@@ -50,7 +50,7 @@ export const companyFields: Field[] = [
 ];
 
 export const companies = (bot?: string) =>
-  CatalogueCreated.create({
+  TableCreated.create({
     name: "companies",
     description: "Companies behind the job ads we follow.",
     key: "id",

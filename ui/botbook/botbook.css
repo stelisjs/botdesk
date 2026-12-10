@@ -26,27 +26,31 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: oklch(0.94 0.008 301);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  /* The stelis chat's light palette, so the page and the chat read as one: the page is the grey of
+     the chat's list of conversations, and cards are white on it. */
+  --background: #f5f5f5;
+  --foreground: #1c1c1c;
+  --card: #fff;
+  --card-foreground: #1c1c1c;
+  --popover: #fff;
+  --popover-foreground: #1c1c1c;
+  --primary: #262626;
+  --primary-foreground: #fff;
+  --secondary: #f0f0f0;
+  --secondary-foreground: #1c1c1c;
+  --muted: #f0f0f0;
+  --muted-foreground: #646464;
+  /* What the pointer is over. */
+  --accent: #ececec;
+  --accent-foreground: #1c1c1c;
+  /* What is open, in a list. */
+  --selected: #e4e4e4;
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(1 0 0);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --border: #e4e4e4;
+  --input: #e4e4e4;
+  --ring: #93c5fd;
   --radius: 0.625rem;
-  --rail: #f0eff3;
 }
 
 .dark {
@@ -69,7 +73,7 @@
   --border: oklch(0.275 0 0);
   --input: oklch(0.325 0 0);
   --ring: oklch(0.556 0 0);
-  --rail: oklch(0.18 0 0);
+  --selected: oklch(0.32 0 0);
 }
 
 @theme {
@@ -98,12 +102,12 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-selected: var(--selected);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-rail: var(--rail);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -113,12 +117,21 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* A white card of the feed's column and the Catalogues page. */
+/* A white card of the feed's column and the Databases page. */
 @utility card {
   border-radius: 16px;
+  border: 1px solid var(--border);
   background-color: var(--card);
   padding: 16px;
-  box-shadow: 0 1px 1px rgb(0 0 0 / 0.05);
+}
+
+/* A ring in the card's colour that follows the outline of what it wraps, such as a squishmoji. */
+@utility outline-shape {
+  --outline-shape: var(--card);
+  filter: drop-shadow(4px 0 0 var(--outline-shape))
+    drop-shadow(-4px 0 0 var(--outline-shape))
+    drop-shadow(0 4px 0 var(--outline-shape))
+    drop-shadow(0 -4px 0 var(--outline-shape));
 }
 
 @utility shimmer {

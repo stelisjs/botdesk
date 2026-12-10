@@ -109,7 +109,7 @@ test("the Bots page has a card for each bot, in the chat's order, with its posts
     {
       bots: ["hunter", "concierge", "scout"],
       instances: {
-        scout: instance("scout", "Scout", ["catalogue"]),
+        scout: instance("scout", "Scout", ["database"]),
         hunter: instance("hunter", "Hunter"),
       },
     },
@@ -119,7 +119,7 @@ test("the Bots page has a card for each bot, in the chat's order, with its posts
   const cards = [...page.querySelectorAll('ul[aria-label="Bots"] a')];
   expect(cards.map((card) => card.textContent)).toEqual([
     "Hunter1 post",
-    "Scout2 posts · catalogue",
+    "Scout2 posts · database",
   ]);
   expect(cards.map((card) => card.querySelector("svg"))).toEqual([
     expect.any(SVGElement),

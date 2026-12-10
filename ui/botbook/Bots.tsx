@@ -31,7 +31,7 @@ function BotCard({ bot }: { bot: string }) {
     <li>
       <a
         {...linkTo({ page: "bots", bot })}
-        className="card flex items-center gap-3 hover:bg-card/70"
+        className="card flex items-center gap-3 hover:bg-accent"
       >
         <Squishmoji
           {...botAvatar(bot, avatar)}

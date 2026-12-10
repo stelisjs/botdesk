@@ -1,13 +1,13 @@
 import {
-  LibraryBigIcon,
+  DatabaseIcon,
   PuzzleIcon,
   type LucideIcon,
 } from "lucide-react";
 import type { ComponentType } from "react";
-import { BotCatalogues } from "./BotCatalogues.tsx";
+import { BotTables } from "./BotTables.tsx";
 import type { Route } from "./route.ts";
 
-/** An app with a page, as the rail shows it under Home. */
+/** An app with a page, as the rail shows it under Feed. */
 export interface App {
   label: string;
   icon: LucideIcon;
@@ -22,19 +22,19 @@ export interface App {
 
 export const APPS: App[] = [
   {
-    label: "Catalogues",
-    icon: LibraryBigIcon,
+    label: "Databases",
+    icon: DatabaseIcon,
     color: "#8554fd",
-    route: { page: "catalogues" },
-    plugin: "catalogue",
-    Activity: BotCatalogues,
+    route: { page: "databases" },
+    plugin: "database",
+    Activity: BotTables,
   },
 ];
 
 export const appOf = (plugin: string) =>
   APPS.find((app) => app.plugin === plugin);
 
-/** The square an app's icon sits in, as the rail draws it. A plugin with no app is grey. */
+/** The square an app's icon sits in, as a bot's Apps tab draws it. A plugin with no app is grey. */
 export function AppSquare({
   icon: Icon = PuzzleIcon,
   color = "#a3a3a3",
