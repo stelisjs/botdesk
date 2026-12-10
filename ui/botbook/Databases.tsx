@@ -20,9 +20,7 @@ function NoTables() {
     <section className="mx-auto mt-[20vh] flex max-w-md flex-col items-center gap-3 px-6 text-center">
       <h1 className="text-base font-medium">No tables yet</h1>
       <p className="text-muted-foreground">
-        A bot with <strong className="text-foreground">database</strong> ticked
-        in its form makes a table when it needs to keep a list. Every bot with <strong className="text-foreground">database</strong>{" "}
-        ticked reads and fills the same tables.
+        These are databases your bots can use to keep a list.
       </p>
       <Button size="lg" onClick={() => OpenChat()}>
         Open the chat

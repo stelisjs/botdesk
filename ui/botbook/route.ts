@@ -68,10 +68,15 @@ export function pathOf(route: Route): string {
 
 const listeners = new Set<() => void>();
 
-export function navigate(route: Route) {
+/** Goes to `route`; with `replace`, in place of the current entry in the history. */
+export function navigate(route: Route, { replace = false } = {}) {
   const path = pathOf(route);
   if (path !== location.pathname) {
-    history.pushState(null, "", path);
+    if (replace) {
+      history.replaceState(null, "", path);
+    } else {
+      history.pushState(null, "", path);
+    }
     for (const listener of listeners) {
       listener();
     }

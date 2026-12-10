@@ -119,12 +119,12 @@ const entries = (fields: Partial<Entries>): Entries => ({
 const texts = (elements: Iterable<Element>) =>
   [...elements].map((element) => element.textContent);
 
-test("with no tables, the page says a bot with database ticked makes them", async () => {
+test("with no tables, the page says bots can use databases to keep a list", async () => {
   const page = render({ tables: {} });
 
   expect(page.querySelector("h1")?.textContent).toBe("No tables yet");
   expect(page.textContent).toContain(
-    "A bot with database ticked in its form makes a table when it needs to keep a list. Every bot with database ticked reads and fills the same tables.",
+    "These are databases your bots can use to keep a list.",
   );
   await act(async () => page.querySelector("button")!.click());
   expect(sent).toEqual([ShowChat.create({ screen: "chat" })]);

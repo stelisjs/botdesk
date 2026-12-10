@@ -1,4 +1,3 @@
-import { NewspaperIcon, SendIcon, type LucideIcon } from "lucide-react";
 import { APPS } from "./apps.tsx";
 import {
   Tooltip,
@@ -7,6 +6,7 @@ import {
   TooltipTrigger,
 } from "./components/ui/tooltip.tsx";
 import { cn } from "./lib/utils.ts";
+import { HomeIcon, SendIcon, type RailIcon } from "./railIcons.tsx";
 import { navigate, pathOf, type Route } from "./route.ts";
 
 function Item({
@@ -16,7 +16,7 @@ function Item({
   current,
 }: {
   label: string;
-  icon: LucideIcon;
+  icon: RailIcon;
   to: Route;
   current: boolean;
 }) {
@@ -36,12 +36,11 @@ function Item({
         }
       >
         <Icon
-          aria-hidden
+          filled={current}
           className={cn(
             "size-6 transition-transform",
             !current && "group-hover:scale-105",
           )}
-          strokeWidth={current ? 2.5 : 1.75}
         />
         <span className="sr-only">{label}</span>
       </TooltipTrigger>
@@ -61,7 +60,7 @@ export function Rail({ route }: { route: Route }) {
       >
         <Item
           label="Feed"
-          icon={NewspaperIcon}
+          icon={HomeIcon}
           to={{ page: "feed" }}
           current={route.page === "feed"}
         />
@@ -71,11 +70,11 @@ export function Rail({ route }: { route: Route }) {
           to={{ page: "messages" }}
           current={route.page === "messages"}
         />
-        {APPS.map(({ label, icon, route: to }) => (
+        {APPS.map(({ label, railIcon, route: to }) => (
           <Item
             key={label}
             label={label}
-            icon={icon}
+            icon={railIcon}
             to={to}
             current={route.page === to.page}
           />

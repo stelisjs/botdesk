@@ -5,12 +5,15 @@ import {
 } from "lucide-react";
 import type { ComponentType } from "react";
 import { BotTables } from "./BotTables.tsx";
+import { DatabaseIcon as DatabaseRailIcon, type RailIcon } from "./railIcons.tsx";
 import type { Route } from "./route.ts";
 
 /** An app with a page, as the rail shows it under Feed. */
 export interface App {
   label: string;
   icon: LucideIcon;
+  /** The app's icon on the rail, which fills in while its page is open. */
+  railIcon: RailIcon;
   /** The colour of the square behind the app's icon. */
   color: string;
   route: Route;
@@ -24,6 +27,7 @@ export const APPS: App[] = [
   {
     label: "Databases",
     icon: DatabaseIcon,
+    railIcon: DatabaseRailIcon,
     color: "#8554fd",
     route: { page: "databases" },
     plugin: "database",

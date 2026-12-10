@@ -270,59 +270,24 @@ test("outside Botbook's window, the chat asks for a conversation's folder as a t
   expect(chat.props?.pickFolder).toBeUndefined();
 });
 
-function chatStoreShowing(chat: Record<string, unknown>) {
-  const dispatched: [string, object][] = [];
-  Object.assign(globalThis, {
-    __stelis__: {
-      stores: [
-        {
-          system: true,
-          commands: ["stelis.ShowChat", "stelis.CloseChat"],
-          state: () => ({
-            screen: "chat",
-            chat: {
-              settings: false,
-              newBot: false,
-              newChannel: false,
-              ...chat,
-            },
-          }),
-          dispatch: async (type: string, payload: object) =>
-            void dispatched.push([type, payload]),
-        },
-      ],
-    },
-  });
-  return dispatched;
-}
-
-test("a conversation the chat is asked to show, as by a chat window's expand button, opens on the Messages page", async () => {
-  const dispatched = chatStoreShowing({ channel: "launch" });
+test("on the other pages the chat is the dock, and what would open its dialog goes to the Messages page", async () => {
   render({ status: "done", folder: "/Users/me/bots" });
 
+  expect(chat.props!.launcher).toBe("dock");
+  expect(chat.props!.open).toBe(false);
   await act(async () => chat.props!.onOpenChange!(true));
 
-  expect(location.pathname).toBe("/messages/launch");
-  expect(chat.props!.open).toBe(false);
-  expect(chat.props!.launcher).toBe("none");
-  expect(dispatched).toEqual([
-    ["stelis.CloseChat", {}],
-    ["stelis.CloseChatWindow", { channel: "launch" }],
-  ]);
-  delete (globalThis as { __stelis__?: unknown }).__stelis__;
+  expect(location.pathname).toBe("/messages");
+  expect(chat.props!.launcher).toBe("page");
 });
 
-test("making a bot still opens the chat's dialog", async () => {
-  const dispatched = chatStoreShowing({ newBot: true });
-  render({ status: "done", folder: "/Users/me/bots" });
+test("on the Messages page the chat is the page, beside the rail", async () => {
+  history.replaceState(null, "", "/messages");
+  const page = render({ status: "done", folder: "/Users/me/bots" });
 
-  await act(async () => chat.props!.onOpenChange!(true));
-
-  expect(location.pathname).toBe("/");
-  expect(chat.props!.open).toBe(true);
-  expect(dispatched).toEqual([]);
-
-  await act(async () => chat.props!.onOpenChange!(false));
-  expect(chat.props!.open).toBe(false);
-  delete (globalThis as { __stelis__?: unknown }).__stelis__;
+  expect(chat.props!.launcher).toBe("page");
+  expect(chat.props!.navigation).toBe(false);
+  expect(page.querySelector('nav[aria-label="Botbook"]')).not.toBeNull();
+  expect(page.querySelectorAll('[data-testid="chat"]')).toHaveLength(1);
+  expect(page.textContent).not.toContain("Your bots post here");
 });

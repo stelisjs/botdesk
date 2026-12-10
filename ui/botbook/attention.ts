@@ -34,7 +34,7 @@ const said = (entry: ChatEntry) =>
   entry.text.trim() !== "";
 
 /** The last paragraph of a message, without its Markdown marks. */
-export function lastLine(text: string): string {
+function lastLine(text: string): string {
   const lines = text
     .split("\n")
     .map((line) =>
