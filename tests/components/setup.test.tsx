@@ -3,7 +3,7 @@ import { createRoot, type Root } from "react-dom/client";
 import type { PendingCommand } from "stelisjs/events";
 import type { ChatProps } from "stelisjs/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { SetUpClaude } from "../../commands/commands.ts";
+import { NameUser, SetUpClaude } from "../../commands/commands.ts";
 import { SETUP_STOPPED } from "../../projections/setup.ts";
 import { App } from "../../ui/botbook/App.tsx";
 import type { DatabasePage } from "../../ui/botbook/databaseStore.ts";
@@ -17,12 +17,18 @@ const sent = vi.hoisted(() => [] as PendingCommand[]);
 const chat = vi.hoisted(() => ({ props: undefined as ChatProps | undefined }));
 
 vi.mock("../../ui/botbook/setupStore.ts", async () => {
-  const { SetUpClaude } = await import("../../commands/commands.ts");
+  const { NameUser, SetUpClaude } = await import(
+    "../../commands/commands.ts"
+  );
   return {
     useSetup: <Selected,>(
       select: (setup: SetupPage) => Selected = (setup) => setup as Selected,
     ) => select(state.setup),
     useSetupCommands: () => ({
+      NameUser: Object.assign(
+        (payload: { name: string }) => void sent.push(NameUser.create(payload)),
+        { isInFlight: false },
+      ),
       SetUpClaude: Object.assign(
         (payload: { folder: string }) =>
           void sent.push(SetUpClaude.create(payload)),
@@ -112,6 +118,13 @@ function render(setup: SetupPage) {
 const field = () =>
   document.querySelector<HTMLInputElement>('input[id="setup-folder"]')!;
 
+const nameField = () =>
+  document.querySelector<HTMLInputElement>('input[id="setup-name"]')!;
+
+const currentStep = () =>
+  document.querySelector('nav[aria-label="Setup"] [aria-current="step"]')
+    ?.textContent;
+
 const button = (name: string) =>
   [...document.querySelectorAll("button")].find(
     (each) => each.textContent?.trim() === name,
@@ -128,10 +141,68 @@ function type(input: HTMLInputElement, value: string) {
   input.dispatchEvent(new Event("input", { bubbles: true }));
 }
 
-test("before setup, the page asks for the folder and starts Claude in it", async () => {
+test("before setup, the page first asks what the bots should call the user", async () => {
   const page = render({ status: "new" });
 
-  expect(page.querySelector("h1")?.textContent).toBe("Setting up Claude");
+  expect(page.querySelector("h1")?.textContent).toBe(
+    "What should your bots call you?",
+  );
+  expect(currentStep()).toBe("1Your name");
+  expect(page.querySelector('nav[aria-label="Botbook"]')).toBeNull();
+  expect(page.textContent).not.toContain("Your bots post here");
+  expect(field()).toBeNull();
+
+  await act(async () => type(nameField(), "  Dom  "));
+  await act(async () => button("Continue").click());
+  expect(sent).toEqual([NameUser.create({ name: "Dom" })]);
+});
+
+test("the name step refuses an empty name and says so under the field", async () => {
+  render({ status: "new" });
+
+  await act(async () => type(nameField(), "   "));
+  await act(async () => button("Continue").click());
+  expect(sent).toEqual([]);
+  expect(nameField().getAttribute("aria-invalid")).toBe("true");
+  expect(document.querySelector('[role="alert"]')?.textContent).toBe(
+    "Write the name your bots should use.",
+  );
+
+  await act(async () => type(nameField(), "D"));
+  expect(document.querySelector('[role="alert"]')).toBeNull();
+});
+
+test("Back returns to the name, and Continue with the same name sends nothing", async () => {
+  render({ name: "Dom", status: "new" });
+
+  await act(async () => button("Back").click());
+  expect(currentStep()).toBe("1Your name");
+  expect(nameField().value).toBe("Dom");
+
+  await act(async () => button("Continue").click());
+  expect(sent).toEqual([]);
+  expect(currentStep()).toBe("2Claude Code");
+});
+
+test("a setup from before Botbook asked for a name asks for it and nothing else", async () => {
+  const page = render({ status: "done", folder: "/Users/me/bots" });
+
+  expect(currentStep()).toBe("1Your name");
+  expect(page.textContent).not.toContain("Your bots post here");
+  expect(document.querySelector('[data-testid="chat"]')).toBeNull();
+
+  await act(async () => type(nameField(), "Dom"));
+  await act(async () => button("Continue").click());
+  expect(sent).toEqual([NameUser.create({ name: "Dom" })]);
+});
+
+test("once the user has a name, the page asks for the folder and starts Claude in it", async () => {
+  const page = render({ name: "Dom", status: "new" });
+
+  expect(page.querySelector("h1")?.textContent).toBe(
+    "Confirm a Claude Code session",
+  );
+  expect(currentStep()).toBe("2Claude Code");
   expect(page.textContent).not.toContain("Your bots post here");
   expect(document.querySelector('[data-testid="chat"]')).toBeNull();
   expect(terminal()).toBeNull();
@@ -142,19 +213,25 @@ test("before setup, the page asks for the folder and starts Claude in it", async
   expect(sent).toEqual([SetUpClaude.create({ folder: "/Users/me/bots" })]);
 });
 
-test("while Claude Code starts, the page says so without a terminal", () => {
-  render({ status: "starting", folder: "/Users/me/bots", runId: "run-1" });
+test("while Claude Code starts, the page says so and shows its terminal, where it may ask to trust the folder", () => {
+  render({
+    name: "Dom",
+    status: "starting",
+    folder: "/Users/me/bots",
+    runId: "run-1",
+  });
 
   expect(field().disabled).toBe(true);
   expect(button("Start").hasAttribute("disabled")).toBe(true);
-  expect(document.querySelector('[role="status"]')?.textContent).toBe(
+  expect(button("Back").hasAttribute("disabled")).toBe(true);
+  expect(document.querySelector('[role="status"]')?.textContent).toContain(
     "Starting Claude Code…",
   );
-  expect(terminal()).toBeNull();
+  expect(terminal()?.dataset.runId).toBe("run-1");
 });
 
 test("once Claude Code has started, the page shows its terminal below the folder", () => {
-  render({ status: "running", folder: "/Users/me/bots", runId: "run-1" });
+  render({ name: "Dom", status: "running", folder: "/Users/me/bots", runId: "run-1" });
 
   expect(field().value).toBe("/Users/me/bots");
   expect(field().disabled).toBe(true);
@@ -163,8 +240,7 @@ test("once Claude Code has started, the page shows its terminal below the folder
 });
 
 test("when Claude stopped early, the page closes the terminal, says so and starts it again", async () => {
-  render({
-    status: "failed",
+  render({ name: "Dom", status: "failed",
     folder: "/Users/me/bots",
     runId: "run-1",
     refused: SETUP_STOPPED,
@@ -179,7 +255,7 @@ test("when Claude stopped early, the page closes the terminal, says so and start
 });
 
 test("a refused folder shows why under the field", () => {
-  render({ status: "new", refused: "There is no folder at /nope." });
+  render({ name: "Dom", status: "new", refused: "There is no folder at /nope." });
 
   expect(field().getAttribute("aria-invalid")).toBe("true");
   expect(document.querySelector('[role="alert"]')?.textContent).toBe(
@@ -188,15 +264,15 @@ test("a refused folder shows why under the field", () => {
 });
 
 test("once Claude is set up, the page shows the feed and the chat", () => {
-  const page = render({ status: "done", folder: "/Users/me/bots" });
+  const page = render({ name: "Dom", status: "done", folder: "/Users/me/bots" });
 
-  expect(page.textContent).not.toContain("Setting up Claude");
+  expect(page.textContent).not.toContain("Confirm a Claude Code session");
   expect(page.textContent).toContain("Your bots post here");
   expect(document.querySelector('[data-testid="chat"]')).not.toBeNull();
 });
 
 test("once Claude is set up, the rail switches between the feed and the databases", async () => {
-  const page = render({ status: "done", folder: "/Users/me/bots" });
+  const page = render({ name: "Dom", status: "done", folder: "/Users/me/bots" });
   const link = (name: string) =>
     [
       ...page.querySelectorAll<HTMLAnchorElement>(
@@ -224,7 +300,7 @@ test("the page shows nothing until it knows whether Claude is set up", () => {
 
 test("in Botbook's window, the page picks the folder and starts Claude in it", async () => {
   const pickFolder = inBotbooksWindow(undefined, "/Users/me/bots");
-  const page = render({ status: "new" });
+  const page = render({ name: "Dom", status: "new" });
 
   expect(field()).toBeNull();
   await act(async () => button("Choose folder…").click());
@@ -240,7 +316,7 @@ test("in Botbook's window, the page picks the folder and starts Claude in it", a
 
 test("in Botbook's window, when Claude stopped early, the page starts it again or picks another folder from the one it used", async () => {
   const pickFolder = inBotbooksWindow("/Users/me/other");
-  render({ status: "failed", folder: "/Users/me/bots", runId: "run-1" });
+  render({ name: "Dom", status: "failed", folder: "/Users/me/bots", runId: "run-1" });
 
   expect(document.querySelector('[role="alert"]')?.textContent).toBe(
     SETUP_STOPPED,
@@ -257,33 +333,36 @@ test("in Botbook's window, when Claude stopped early, the page starts it again o
 
 test("in Botbook's window, the chat picks a conversation's folder from the folder Claude was set up in", async () => {
   const pickFolder = inBotbooksWindow("/Users/me/bots/notes");
-  render({ status: "done", folder: "/Users/me/bots" });
+  render({ name: "Dom", status: "done", folder: "/Users/me/bots" });
 
   expect(await chat.props?.pickFolder?.()).toBe("/Users/me/bots/notes");
   expect(pickFolder).toHaveBeenLastCalledWith("/Users/me/bots");
 });
 
 test("outside Botbook's window, the chat asks for a conversation's folder as a typed path", () => {
-  render({ status: "done", folder: "/Users/me/bots" });
+  render({ name: "Dom", status: "done", folder: "/Users/me/bots" });
 
   expect(chat.props).toBeDefined();
   expect(chat.props?.pickFolder).toBeUndefined();
 });
 
 test("on the other pages the chat is the dock, and what would open its dialog goes to the Messages page", async () => {
-  render({ status: "done", folder: "/Users/me/bots" });
+  render({ name: "Dom", status: "done", folder: "/Users/me/bots" });
 
   expect(chat.props!.launcher).toBe("dock");
   expect(chat.props!.open).toBe(false);
+  const mounted = document.querySelector('[data-testid="chat"]');
   await act(async () => chat.props!.onOpenChange!(true));
 
   expect(location.pathname).toBe("/messages");
   expect(chat.props!.launcher).toBe("page");
+  // The same chat, not a new one: a new one would forget the view it was asked to open with.
+  expect(document.querySelector('[data-testid="chat"]')).toBe(mounted);
 });
 
 test("on the Messages page the chat is the page, beside the rail", async () => {
   history.replaceState(null, "", "/messages");
-  const page = render({ status: "done", folder: "/Users/me/bots" });
+  const page = render({ name: "Dom", status: "done", folder: "/Users/me/bots" });
 
   expect(chat.props!.launcher).toBe("page");
   expect(chat.props!.navigation).toBe(false);

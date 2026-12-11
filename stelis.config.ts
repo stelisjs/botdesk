@@ -1,3 +1,4 @@
+import { resolve } from "node:path";
 import {
   channelHandlers,
   channelSnapshots,
@@ -6,21 +7,33 @@ import {
   readSessionTitleHandler,
   reopenRunHandler,
   runAgentSessionHandler,
+  type GetState,
   type StelisConfig,
 } from "stelisjs";
 import { table } from "./apps/database/plugin.ts";
 import { tables } from "./apps/database/projection.ts";
 import { claude } from "./bots/bots.ts";
+import { readLibrary, serverOptions, skillOptions } from "./bots/library.ts";
 import * as commands from "./commands/commands.ts";
 import * as events from "./events/events.ts";
+import applyBotChoices from "./handlers/applyBotChoices.ts";
 import listBotFiles from "./handlers/listBotFiles.ts";
 import makeBotFolder from "./handlers/makeBotFolder.ts";
+import nameUser from "./handlers/nameUser.ts";
 import postToFeed from "./handlers/postToFeed.ts";
 import setUpClaude from "./handlers/setUpClaude.ts";
-import { makeBotFolder as makeBotFolderManager } from "./process-managers/makeBotFolder.ts";
+import { applyBotChoices as applyBotChoicesManager } from "./process-managers/applyBotChoices.ts";
 import { activity } from "./projections/activity.ts";
 import { feed } from "./projections/feed.ts";
 import { setup } from "./projections/setup.ts";
+
+/** The setup folder's library; empty before Botbook is set up. */
+const libraryOf = async (getState: GetState) => {
+  const done = await getState(setup);
+  return done.status === "done"
+    ? readLibrary(done.folder)
+    : { servers: {}, skills: {} };
+};
 
 export default {
   api: local({
@@ -37,26 +50,33 @@ export default {
     readSessionTitleHandler,
     ...channelHandlers,
     postToFeed,
+    nameUser,
     setUpClaude,
     makeBotFolder,
     listBotFiles,
+    applyBotChoices,
   ],
-  processManagers: { makeBotFolder: makeBotFolderManager },
+  processManagers: { applyBotChoices: applyBotChoicesManager },
   cacheProjections: [feed, setup, activity],
   agents: {
     claude: {
       allowedTools: [
         "WebSearch",
         "WebFetch",
-        "Read",
-        "Write",
-        "Edit",
-        "Glob",
-        "Grep",
+        "Read(./**)",
+        `Read(/${resolve(import.meta.dirname, ".stelis/uploads")}/**)`,
+        "Write(./**)",
+        "Edit(./**)",
+        "Glob(./**)",
+        "Grep(./**)",
       ],
     },
   },
   dynamicBotTemplates: [claude],
+  fieldOptions: {
+    servers: async ({ getState }) => serverOptions(await libraryOf(getState)),
+    skills: async ({ getState }) => skillOptions(await libraryOf(getState)),
+  },
   mcp: { tools: [commands.PostToFeed] },
   ui: [
     {

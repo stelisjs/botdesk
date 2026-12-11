@@ -26,3 +26,17 @@ export const folderOf = (
   const channel = chats.direct[bot];
   return channel === undefined ? undefined : chats.directories[channel];
 };
+
+const names = (value: unknown): string[] =>
+  Array.isArray(value)
+    ? value.filter((each): each is string => typeof each === "string")
+    : [];
+
+/** The servers and skills ticked in a bot's form, as the chat last saved them. */
+export const choicesOf = (
+  chats: { instances: Record<string, { config: Record<string, unknown> }> },
+  bot: string,
+) => {
+  const config = chats.instances[bot]?.config ?? {};
+  return { servers: names(config.servers), skills: names(config.skills) };
+};

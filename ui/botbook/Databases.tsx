@@ -7,24 +7,18 @@ import {
   useDatabase,
   type Entries,
 } from "./databaseStore.ts";
-import { Button } from "./components/ui/button.tsx";
 import { whenPosted } from "./when.ts";
 import { cn } from "./lib/utils.ts";
 import { linkTo, navigate } from "./route.ts";
-import { useCommands } from "./store.ts";
 import { useThrottled } from "./useThrottled.ts";
 
 function NoTables() {
-  const { OpenChat } = useCommands();
   return (
     <section className="mx-auto mt-[20vh] flex max-w-md flex-col items-center gap-3 px-6 text-center">
       <h1 className="text-base font-medium">No tables yet</h1>
       <p className="text-muted-foreground">
         These are databases your bots can use to keep a list.
       </p>
-      <Button size="lg" onClick={() => OpenChat()}>
-        Open the chat
-      </Button>
     </section>
   );
 }

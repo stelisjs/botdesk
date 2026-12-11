@@ -1,7 +1,7 @@
 import { eventUnion, uiEvent } from "stelisjs/events";
 import { createStore } from "stelisjs/react";
 import { z } from "zod";
-import { SetUpClaude } from "../../commands/commands.ts";
+import { NameUser, SetUpClaude } from "../../commands/commands.ts";
 import {
   reduceSetup,
   SetupEvent,
@@ -13,10 +13,12 @@ export const SetupRefused = uiEvent(
   z.object({ reason: z.string() }),
 );
 
-export type SetupPage = (Setup | { status: "loading" }) & { refused?: string };
+export type SetupPage = (Setup | { status: "loading"; name?: never }) & {
+  refused?: string;
+};
 
 export const setupStore = createStore({
-  commands: { SetUpClaude },
+  commands: { NameUser, SetUpClaude },
   handlers: [],
   events: eventUnion(SetupEvent, SetupRefused),
   initial: { status: "loading" } as SetupPage,

@@ -48,6 +48,24 @@ vi.mock("../../ui/botbook/store.ts", async () => {
   };
 });
 
+vi.mock("../../ui/botbook/profileStore.ts", async (original) => {
+  const actual =
+    await original<typeof import("../../ui/botbook/profileStore.ts")>();
+  const { fakeStore } = await import("./fakeStore.ts");
+  const store = fakeStore({
+    commands: actual.profileCommands,
+    handlers: actual.profileHandlers,
+    reduce: actual.reduceProfile,
+    initial: actual.emptyProfile,
+    sendCommand: async (command) => {
+      sent.push(command);
+      return { status: "done" };
+    },
+    query: async () => ({}),
+  });
+  return { ...actual, useProfileCommands: store.useCommands };
+});
+
 vi.mock("../../ui/botbook/activityStore.ts", () => ({
   useActivity: <Selected,>(select: (activity: Activity) => Selected) =>
     select(state.activity),
@@ -124,12 +142,14 @@ const reply = (id: string, replyTo: string) => ({
   replyTo,
 });
 
-test("the empty feed says bots post here and opens the chat", async () => {
+test("the empty feed says bots post here above the outlines of two posts, and Create a bot opens the chat's form", async () => {
   const page = render({ posts: [] });
 
   expect(page.textContent).toContain("Your bots post here");
-  await act(async () => button("Open the chat").click());
-  expect(sent).toEqual([ShowChat.create({ screen: "chat" })]);
+  expect(page.querySelectorAll("article")).toHaveLength(0);
+  expect(page.querySelectorAll('div.card[aria-hidden="true"]')).toHaveLength(2);
+  await act(async () => button("Create a bot").click());
+  expect(sent).toEqual([ShowChat.create({ screen: "chat", newBot: true })]);
 });
 
 test("a feed shows each bot's posts newest first, under its face and name", async () => {
@@ -302,9 +322,16 @@ test("activity shows who posted where and when, and opens the conversation", asy
   expect(sent).toEqual([OpenChatWindow.create({ channel: "dm-chef" })]);
 });
 
-test("activity is hidden until something is said", () => {
+test("until something is said, activity says what it will list, above the outlines of three rows", () => {
   render({ posts: [] });
-  expect(section("Activity")).toBeNull();
+
+  const activity = section("Activity")!;
+  expect(activity.textContent).toBe(
+    "ActivityWhat you and your bots say shows up here.",
+  );
+  expect(activity.querySelectorAll('li[aria-hidden="true"]')).toHaveLength(3);
+  expect(activity.querySelector("button")).toBeNull();
+  expect(section("Running now")).toBeNull();
 });
 
 test("a running session shows what you asked and the tool it runs, and opens its conversation", async () => {

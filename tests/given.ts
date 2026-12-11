@@ -5,13 +5,20 @@ import {
   SendChannelMessage,
   ChannelDirectorySet,
 } from "stelisjs/events";
-import { mkdtempSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { app } from "stelisjs/testing";
 import { TableCreated } from "../apps/database/events.ts";
 import type { Field } from "../apps/database/schema.ts";
-import { ClaudeSetUp } from "../events/events.ts";
+import { ClaudeSetUp, UserNamed } from "../events/events.ts";
 
 export const bot = (id: string, name: string, plugins: string[] = []) =>
   DynamicBotCreated.create({
@@ -71,3 +78,54 @@ export const sessions = () =>
 export const setupFolder = () => mkdtempSync(join(tmpdir(), "botbook-"));
 
 export const setUp = (folder: string) => ClaudeSetUp.create({ folder });
+
+/** What the user told the setup the bots should call them. */
+export const named = (name: string) => UserNamed.create({ name });
+
+/** Puts servers and skills in the library of the setup's folder `root`. */
+export function library(
+  root: string,
+  {
+    servers = {},
+    skills = {},
+  }: {
+    servers?: Record<string, Record<string, unknown>>;
+    /** Each skill's SKILL.md. */
+    skills?: Record<string, string>;
+  },
+) {
+  mkdirSync(join(root, ".botbook"), { recursive: true });
+  writeFileSync(
+    join(root, ".botbook", "mcp.json"),
+    JSON.stringify({ mcpServers: servers }),
+  );
+  for (const [name, text] of Object.entries(skills)) {
+    mkdirSync(join(root, ".botbook", "skills", name), { recursive: true });
+    writeFileSync(join(root, ".botbook", "skills", name, "SKILL.md"), text);
+  }
+}
+
+export const playwright = {
+  description: "Drives a browser",
+  command: "npx",
+  args: ["@playwright/mcp@latest", "--headless"],
+};
+
+export const github = { type: "http", url: "https://api.example.com/mcp" };
+
+export const skill = (name: string, description: string) =>
+  `---\nname: ${name}\ndescription: ${description}\n---\n\nDo ${name} things.\n`;
+
+/** The `mcpServers` of the bot folder's `.mcp.json`, or `undefined` without one. */
+export const serversIn = (folder: string) =>
+  existsSync(join(folder, ".mcp.json"))
+    ? (JSON.parse(readFileSync(join(folder, ".mcp.json"), "utf8")) as {
+        mcpServers: Record<string, unknown>;
+      }).mcpServers
+    : undefined;
+
+/** The skills in the bot folder's `.claude/skills/`. */
+export const skillsIn = (folder: string) =>
+  existsSync(join(folder, ".claude", "skills"))
+    ? readdirSync(join(folder, ".claude", "skills")).sort()
+    : [];

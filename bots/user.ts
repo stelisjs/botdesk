@@ -1,0 +1,35 @@
+import { readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+
+const START = "<!-- botbook:user -->";
+const END = "<!-- /botbook:user -->";
+
+const read = (path: string) =>
+  readFile(path, "utf8").catch((error: NodeJS.ErrnoException) => {
+    if (error.code === "ENOENT") {
+      return "";
+    }
+    throw error;
+  });
+
+/**
+ * Writes the user's name in the `CLAUDE.md` of Botbook's folder, which Claude
+ * Code reads in every bot's folder under it. The name goes between two
+ * comments, so a later name replaces it and the rest of the file stays.
+ */
+export async function writeUserNote(folder: string, name: string) {
+  const path = join(folder, "CLAUDE.md");
+  const text = await read(path);
+  const note = `${START}\nThe user's name is ${name}. Call them by it when you write to them.\n${END}`;
+  const start = text.indexOf(START);
+  const end = text.lastIndexOf(END);
+  if (start >= 0 && end > start) {
+    await writeFile(
+      path,
+      text.slice(0, start) + note + text.slice(end + END.length),
+    );
+    return;
+  }
+  const before = text.trimEnd();
+  await writeFile(path, `${before === "" ? "" : `${before}\n\n`}${note}\n`);
+}

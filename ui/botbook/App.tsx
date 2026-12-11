@@ -30,6 +30,7 @@ function Page({ route }: { route: Exclude<Route, { page: "messages" }> }) {
 export function App() {
   const route = useRoute();
   const status = useSetup((setup) => setup.status);
+  const named = useSetup((setup) => setup.name !== undefined);
   const folder = useSetup((setup) =>
     setup.status === "done" ? setup.folder : undefined,
   );
@@ -37,7 +38,7 @@ export function App() {
   if (status === "loading") {
     return null;
   }
-  if (status !== "done") {
+  if (status !== "done" || !named) {
     return <Setup />;
   }
   const bridge = desktop();
@@ -49,15 +50,15 @@ export function App() {
       pickFolder={bridge && (() => bridge.pickFolder(folder))}
     />
   );
+  // The chat stays at one place in the tree on every page. Mounted anew it would forget the view it
+  // was asked for, such as the form for a new bot, on the way from its dock to the Messages page.
   return (
-    <>
-      <div className="flex h-dvh">
-        <Rail route={route} />
-        <div className="h-full min-w-0 flex-1">
-          {route.page === "messages" ? chat : <Page route={route} />}
-        </div>
+    <div className="flex h-dvh">
+      <Rail route={route} />
+      <div className="h-full min-w-0 flex-1">
+        {route.page === "messages" ? null : <Page route={route} />}
+        {chat}
       </div>
-      {route.page === "messages" ? null : chat}
-    </>
+    </div>
   );
 }

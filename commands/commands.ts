@@ -13,6 +13,18 @@ export const PostToFeed = command(
     ),
 );
 
+export const NameUser = command(
+  "NameUser",
+  z.object({
+    name: z
+      .string()
+      .trim()
+      .min(1)
+      .max(60)
+      .describe("What the bots call the user."),
+  }),
+);
+
 export const SetUpClaude = command(
   "SetUpClaude",
   z.object({
@@ -31,6 +43,12 @@ export const MakeBotFolder = command(
     name: z.string().trim().min(1),
   }),
   { result: z.object({ folder: z.string() }) },
+);
+
+/** Writes the servers and skills ticked in the bot's form into its folder. */
+export const ApplyBotChoices = command(
+  "ApplyBotChoices",
+  z.object({ bot: z.string().min(1) }),
 );
 
 export const ListBotFiles = query(

@@ -107,15 +107,39 @@ function RunningItem({ running }: { running: Running }) {
   );
 }
 
+/** The outline of three rows, under a line saying what will be listed there. */
+function NothingSaid() {
+  return (
+    <>
+      <li className="px-2 pb-1 text-[13px] leading-[18px] text-muted-foreground">
+        What you and your bots say shows up here.
+      </li>
+      {["w-32", "w-24", "w-28"].map((width, index) => (
+        <li
+          key={index}
+          aria-hidden
+          className="flex items-center gap-3 px-2 py-1.5"
+          style={{ opacity: 1 - index * 0.3 }}
+        >
+          <span className="size-8 shrink-0 rounded-full bg-foreground/[0.07]" />
+          <span className="flex flex-col gap-2">
+            <span
+              className={`h-2.5 rounded-full bg-foreground/[0.07] ${width}`}
+            />
+            <span className="h-2 w-40 rounded-full bg-foreground/[0.07]" />
+          </span>
+        </li>
+      ))}
+    </>
+  );
+}
+
 /** The home page's column of sessions still running and the latest thing said in each conversation. */
 export function Attention() {
   const chats = useChats((state) => state);
   const latest = useActivity((activity) => activity.latest);
   const activity = postings(chats, latest);
   const running = runningNow(chats);
-  if (activity.length === 0 && running.length === 0) {
-    return null;
-  }
   return (
     <aside className="flex flex-col gap-6">
       {running.length > 0 && (
@@ -125,13 +149,15 @@ export function Attention() {
           ))}
         </Section>
       )}
-      {activity.length > 0 && (
-        <Section title="Activity">
-          {activity.map((each) => (
+      <Section title="Activity">
+        {activity.length === 0 ? (
+          <NothingSaid />
+        ) : (
+          activity.map((each) => (
             <PostingItem key={each.channel} posting={each} />
-          ))}
-        </Section>
-      )}
+          ))
+        )}
+      </Section>
     </aside>
   );
 }

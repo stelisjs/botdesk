@@ -2,9 +2,14 @@ import { stat } from "node:fs/promises";
 import { isAbsolute } from "node:path";
 import { defineHandler } from "stelisjs";
 import { RunAgentSession } from "stelisjs/events";
+import { writeUserNote } from "../bots/user.ts";
 import { SetUpClaude } from "../commands/commands.ts";
 import { ClaudeSetUp } from "../events/events.ts";
-import { SETUP_RUN_TAG, SETUP_STOPPED } from "../projections/setup.ts";
+import {
+  setup,
+  SETUP_RUN_TAG,
+  SETUP_STOPPED,
+} from "../projections/setup.ts";
 
 export const SETUP_FILE = "botbook-setup.md";
 
@@ -16,7 +21,10 @@ const isFolder = (path: string) =>
 
 export default defineHandler({
   trigger: SetUpClaude,
-  handler: async ({ payload: { folder } }, { sendCommand, emit }) => {
+  handler: async (
+    { payload: { folder } },
+    { sendCommand, emit, getState },
+  ) => {
     if (!isAbsolute(folder)) {
       throw new Error("Write the folder's full path, starting with /.");
     }
@@ -37,6 +45,10 @@ export default defineHandler({
     );
     if (result?.entry === undefined) {
       throw new Error(SETUP_STOPPED);
+    }
+    const { name } = await getState(setup);
+    if (name !== undefined) {
+      await writeUserNote(folder, name);
     }
     await emit(ClaudeSetUp.create({ folder }));
   },

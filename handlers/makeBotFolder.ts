@@ -1,32 +1,10 @@
-import { mkdir } from "node:fs/promises";
-import { join } from "node:path";
 import { chatProjection, defineHandler } from "stelisjs";
 import { OpenChannel, SetChannelDirectory } from "stelisjs/events";
-import { folderName, folderOf } from "../bots/folders.ts";
+import { choicesOf, folderOf } from "../bots/folders.ts";
+import { applyChoices, readLibrary } from "../bots/library.ts";
+import { makeFolder } from "../bots/makeFolder.ts";
 import { MakeBotFolder } from "../commands/commands.ts";
 import { setup } from "../projections/setup.ts";
-
-const made = (path: string) =>
-  mkdir(path).then(
-    () => true,
-    (error: NodeJS.ErrnoException) => {
-      if (error.code === "EEXIST") {
-        return false;
-      }
-      throw error;
-    },
-  );
-
-/** Makes `<setup>/<name>`, or `<name>-2`, `<name>-3` and so on when it is taken. */
-async function makeFolder(parent: string, name: string): Promise<string> {
-  const base = join(parent, folderName(name));
-  for (let attempt = 1; ; attempt++) {
-    const path = attempt === 1 ? base : `${base}-${attempt}`;
-    if (await made(path)) {
-      return path;
-    }
-  }
-}
 
 export default defineHandler({
   trigger: MakeBotFolder,
@@ -40,7 +18,9 @@ export default defineHandler({
     if (existing !== undefined) {
       throw new Error(`${name} already works in ${existing}.`);
     }
+    const library = await readLibrary(done.folder);
     const folder = await makeFolder(done.folder, name);
+    await applyChoices(folder, library, choicesOf(chats, bot));
     let channelId = chats.direct[bot];
     if (channelId === undefined) {
       const opened = await sendCommand(OpenChannel.create({ bot }));

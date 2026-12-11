@@ -1,4 +1,12 @@
 {
+  "permissions": {
+    "deny": [
+      "Write(.mcp.json)",
+      "Edit(.mcp.json)",
+      "Write(.claude/**)",
+      "Edit(.claude/**)"
+    ]
+  },
   "hooks": {
     "Stop": [
       {

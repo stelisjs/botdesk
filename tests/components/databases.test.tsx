@@ -1,7 +1,6 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { chatProjection } from "stelisjs";
-import { ShowChat, type PendingCommand } from "stelisjs/events";
 import type { Chats } from "stelisjs/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { Table } from "../../apps/database/schema.ts";
@@ -17,7 +16,6 @@ const state = vi.hoisted(() => ({
   page: { changes: {}, entries: {} } as DatabasePage,
   chats: {} as Chats,
 }));
-const sent = vi.hoisted(() => [] as PendingCommand[]);
 const loads = vi.hoisted(() => [] as { table: string }[]);
 
 vi.mock("../../ui/botbook/databaseStore.ts", () => ({
@@ -27,15 +25,6 @@ vi.mock("../../ui/botbook/databaseStore.ts", () => ({
     LoadEntries: (payload: { table: string }) => void loads.push(payload),
   }),
 }));
-
-vi.mock("../../ui/botbook/store.ts", async () => {
-  const { ShowChat } = await import("stelisjs/events");
-  return {
-    useCommands: () => ({
-      OpenChat: () => void sent.push(ShowChat.create({ screen: "chat" })),
-    }),
-  };
-});
 
 vi.mock("stelisjs/react", async (original) => ({
   ...(await original<typeof import("stelisjs/react")>()),
@@ -54,7 +43,6 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root?.unmount());
   root = undefined;
-  sent.length = 0;
   loads.length = 0;
   vi.useRealTimers();
   document.body.innerHTML = "";
@@ -119,15 +107,14 @@ const entries = (fields: Partial<Entries>): Entries => ({
 const texts = (elements: Iterable<Element>) =>
   [...elements].map((element) => element.textContent);
 
-test("with no tables, the page says bots can use databases to keep a list", async () => {
+test("with no tables, the page says bots can use databases to keep a list", () => {
   const page = render({ tables: {} });
 
   expect(page.querySelector("h1")?.textContent).toBe("No tables yet");
   expect(page.textContent).toContain(
     "These are databases your bots can use to keep a list.",
   );
-  await act(async () => page.querySelector("button")!.click());
-  expect(sent).toEqual([ShowChat.create({ screen: "chat" })]);
+  expect(page.querySelector("button")).toBeNull();
 });
 
 test("the page shows nothing until it has the tables", () => {

@@ -15,3 +15,5 @@ export const ClaudeSetUp = event(
   "ClaudeSetUp",
   z.object({ folder: z.string() }),
 );
+
+export const UserNamed = event("UserNamed", z.object({ name: z.string() }));

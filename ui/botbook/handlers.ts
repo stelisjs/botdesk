@@ -6,17 +6,9 @@ import {
 } from "stelisjs/events";
 import {
   CloseConversationWindow,
-  OpenChat,
   OpenConversation,
   ShowConversation,
 } from "./commands.ts";
-
-export const openChat = defineUiHandler({
-  trigger: OpenChat,
-  handler: async (_, { sendCommand }) => {
-    await sendCommand(ShowChat.create({ screen: "chat" }));
-  },
-});
 
 export const openConversation = defineUiHandler({
   trigger: OpenConversation,
