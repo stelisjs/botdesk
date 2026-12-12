@@ -1,6 +1,17 @@
 import { MessageCircleIcon, PlusIcon } from "lucide-react";
-import { botAvatar, Squishmoji, useChats, type Chats } from "stelisjs/react";
-import type { Post } from "../../projections/feed.ts";
+import { useState } from "react";
+import {
+  botAvatar,
+  Comments,
+  Squishmoji,
+  useChats,
+  type Chats,
+} from "stelisjs/react";
+import {
+  postCommentsChannel,
+  postTopic,
+  type Post,
+} from "../../projections/feed.ts";
 import { Attention } from "./Attention.tsx";
 import { Button } from "./components/ui/button.tsx";
 import { Gallery } from "./Gallery.tsx";
@@ -8,15 +19,14 @@ import { cn } from "./lib/utils.ts";
 import { Markdown } from "./Markdown.tsx";
 import { useProfileCommands } from "./profileStore.ts";
 import { linkTo } from "./route.ts";
-import { useCommands, useStore } from "./store.ts";
+import { useStore } from "./store.ts";
 import { whenPosted } from "./when.ts";
 
-const repliesTo = ({ chats }: Chats, channelId: string, messageId: string) =>
-  (chats[channelId] ?? []).filter(
-    (entry) =>
-      entry.replyTo === messageId &&
-      entry.from === "user" &&
-      entry.notice === undefined,
+/** How many comments the channel holds: what you and the bots said there. */
+const commentsIn = ({ chats }: Chats, channel: string) =>
+  (chats[channel] ?? []).filter(
+    ({ from, notice }) =>
+      (from === "user" || from === "bot") && notice === undefined,
   ).length;
 
 /** A grey bar where a line of text will be. */
@@ -65,12 +75,17 @@ function EmptyFeed() {
   );
 }
 
-/** A post as the feed shows it; its bot's face and name open the bot's page. */
+/**
+ * A post as the feed shows it; its bot's face and name open the bot's page. Its comments are
+ * under it, in a public channel with the post's id in its own, which the chat opens on the first
+ * comment. A bot joins when a comment mentions it.
+ */
 export function PostCard({ post }: { post: Post }) {
-  const { bot, text, gallery, channelId, messageId, postedAt } = post;
+  const { bot, text, gallery, messageId, postedAt } = post;
   const instance = useChats((state) => state.instances[bot]);
-  const replies = useChats((state) => repliesTo(state, channelId, messageId));
-  const { OpenConversation } = useCommands();
+  const channel = postCommentsChannel(messageId);
+  const count = useChats((state) => commentsIn(state, channel));
+  const [commenting, setCommenting] = useState(false);
   const name = instance?.name ?? bot;
   const profile = linkTo({ page: "bots", bot });
   return (
@@ -112,15 +127,29 @@ export function PostCard({ post }: { post: Post }) {
         <Button
           variant="ghost"
           size="lg"
-          className="-mr-2 text-sm text-muted-foreground"
-          onClick={() => OpenConversation({ channel: channelId })}
+          aria-label={`Comments on ${name}'s post`}
+          aria-expanded={commenting}
+          className="-mr-2 text-sm text-muted-foreground aria-expanded:text-foreground"
+          onClick={() => setCommenting(!commenting)}
         >
           <MessageCircleIcon />
-          {replies === 0
+          {count === 0
             ? "Comment"
-            : `${replies} ${replies === 1 ? "comment" : "comments"}`}
+            : `${count} ${count === 1 ? "comment" : "comments"}`}
         </Button>
       </footer>
+      {commenting && (
+        <section
+          aria-label={`Comments on ${name}'s post`}
+          className="border-t border-border pt-3"
+        >
+          <Comments
+            channelId={channel}
+            name={`${name}'s post`}
+            topic={postTopic(post)}
+          />
+        </section>
+      )}
     </article>
   );
 }

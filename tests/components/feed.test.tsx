@@ -75,6 +75,20 @@ vi.mock("stelisjs/react", async (original) => ({
   ...(await original<typeof import("stelisjs/react")>()),
   useChats: <Selected,>(select: (chats: Chats) => Selected) =>
     select(state.chats),
+  // Stands for the chat's comments, which have their own tests in Stelis.
+  Comments: ({
+    channelId,
+    name,
+    topic,
+  }: {
+    channelId: string;
+    name: string;
+    topic?: string;
+  }) => (
+    <div data-comments={channelId} data-topic={topic}>
+      {name}
+    </div>
+  ),
 }));
 
 let root: Root | undefined;
@@ -136,11 +150,10 @@ const post = (fields: Partial<Post> & Pick<Post, "bot">): Post => ({
   ...fields,
 });
 
-const reply = (id: string, replyTo: string) => ({
-  id,
-  from: "user" as const,
-  text: "A reply.",
-  replyTo,
+const comment = (text: string, from: "user" | "bot" | "system") => ({
+  id: text,
+  from,
+  text,
 });
 
 test("the empty feed says bots post here above the outlines of two posts, and Create a bot opens the chat's form", async () => {
@@ -216,7 +229,65 @@ test("a post's face and name in the feed open the bot's page", async () => {
   expect(sent).toEqual([]);
 });
 
-test("a post with no replies says Comment, one with three says 3 comments, and each opens its direct message", async () => {
+const comments = (page: HTMLElement) =>
+  [...page.querySelectorAll("[data-comments]")].map((each) => [
+    each.getAttribute("data-comments"),
+    each.textContent,
+  ]);
+
+test("a post's button shows its comments under it, in the channel named by its id and about the post, and hides them again", async () => {
+  const page = render(
+    {
+      posts: [
+        post({ bot: "scout", messageId: "m-2" }),
+        post({
+          bot: "chef",
+          messageId: "m-1",
+          text: "Planned the week.",
+          gallery: [
+            { picture: "https://example.com/soup.jpg", title: "Soup" },
+          ],
+        }),
+      ],
+    },
+    {
+      instances: {
+        scout: bot("scout", "Scout", "curious-lion"),
+        chef: bot("chef", "Chef", "happy-octagon"),
+      },
+    },
+  );
+
+  const buttons = [
+    button("Comments on Scout's post"),
+    button("Comments on Chef's post"),
+  ];
+  expect(buttons.map((each) => each.textContent)).toEqual([
+    "Comment",
+    "Comment",
+  ]);
+  expect(comments(page)).toEqual([]);
+
+  await act(async () => buttons[1]!.click());
+  expect(comments(page)).toEqual([["feed-m-1", "Chef's post"]]);
+  expect(page.querySelector("[data-comments]")?.getAttribute("data-topic")).toBe(
+    "The user's comments on a post @chef made to the feed.\n\nPlanned the week.\n\n- **Soup**",
+  );
+  expect(
+    page.querySelector("[data-comments]")!.closest("article")?.querySelector("header")
+      ?.textContent,
+  ).toContain("Chef");
+  expect(buttons.map((each) => each.getAttribute("aria-expanded"))).toEqual([
+    "false",
+    "true",
+  ]);
+  expect(sent).toEqual([]);
+
+  await act(async () => buttons[1]!.click());
+  expect(comments(page)).toEqual([]);
+});
+
+test("a post with comments says how many, counting what you and the bots said", () => {
   render(
     {
       posts: [
@@ -225,30 +296,23 @@ test("a post with no replies says Comment, one with three says 3 comments, and e
       ],
     },
     {
-      direct: { scout: "dm-scout" },
       instances: { scout: bot("scout", "Scout", "curious-lion") },
       chats: {
-        "dm-scout": [
-          { id: "m-1", from: "bot", authorId: "scout", text: "A post." },
-          { id: "m-2", from: "bot", authorId: "scout", text: "A post." },
-          reply("r-1", "m-1"),
-          { id: "t-1", from: "tool", text: "Read a file" },
-          { id: "b-1", from: "bot", authorId: "scout", text: "Done." },
-          reply("r-2", "m-1"),
-          reply("r-3", "m-1"),
-          { id: "u-1", from: "user", text: "Not a reply." },
+        "feed-m-2": [
+          comment("the channel was opened", "system"),
+          comment("Which one first?", "user"),
+          comment("The archiving one.", "bot"),
         ],
+        "feed-m-1": [comment("Thanks.", "user")],
       },
     },
   );
 
-  expect(button("Comment")).toBeDefined();
-  await act(async () => button("3 comments").click());
-  await act(async () => button("Comment").click());
-  expect(sent).toEqual([
-    OpenChatWindow.create({ channel: "dm-scout" }),
-    OpenChatWindow.create({ channel: "dm-scout" }),
-  ]);
+  expect(
+    [...document.querySelectorAll('button[aria-label^="Comments on"]')].map(
+      (each) => each.textContent,
+    ),
+  ).toEqual(["2 comments", "1 comment"]);
 });
 
 const section = (name: string) =>

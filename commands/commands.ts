@@ -18,7 +18,7 @@ export const PostToFeed = command(
         ),
     })
     .describe(
-      "Post to the user's feed, as a message in your direct message with the user. Post finished work or a finding the user will want to read later, in a few sentences that stand on their own for a reader who did not follow the conversation. Answer the conversation itself with `sendMessage`.",
+      "Post to the user's feed, as a message in your direct message with the user. Post finished work or a finding the user will want to read later, in a few sentences that stand on their own for a reader who did not follow the conversation. Answer the conversation itself with `sendMessage`. The user comments under the post, in a channel of its own, which you join when a comment mentions you.",
     ),
 );
 

@@ -1,20 +1,8 @@
 import { defineHandler } from "stelisjs";
 import { PostBotMessage } from "stelisjs/events";
 import { PostToFeed } from "../commands/commands.ts";
-import type { Slide } from "../commands/gallery.ts";
+import { galleryAsList } from "../commands/gallery.ts";
 import { Posted } from "../events/events.ts";
-
-/**
- * The gallery as a list under the text, so the direct message, where the user's comments go,
- * says what the pictures were.
- */
-const asList = (gallery: readonly Slide[]) =>
-  gallery
-    .map(({ title, description, link }) => {
-      const name = link === undefined ? `**${title}**` : `**[${title}](${link})**`;
-      return description === undefined ? `- ${name}` : `- ${name}: ${description}`;
-    })
-    .join("\n");
 
 export default defineHandler({
   trigger: PostToFeed,
@@ -22,8 +10,9 @@ export default defineHandler({
     if (bot === undefined) {
       throw new Error("Only a bot posts to the feed.");
     }
+    // The direct message lists the pictures, so it says what they were.
     const content =
-      gallery === undefined ? text : `${text}\n\n${asList(gallery)}`;
+      gallery === undefined ? text : `${text}\n\n${galleryAsList(gallery)}`;
     const { status, result, reason } = await sendCommand(
       PostBotMessage.create({ bot, content }),
     );

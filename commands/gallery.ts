@@ -37,3 +37,12 @@ export const Slide = z.object({
     ),
 });
 export type Slide = z.infer<typeof Slide>;
+
+/** The gallery as a Markdown list, for text that says what the pictures were. */
+export const galleryAsList = (gallery: readonly Slide[]) =>
+  gallery
+    .map(({ title, description, link }) => {
+      const name = link === undefined ? `**${title}**` : `**[${title}](${link})**`;
+      return description === undefined ? `- ${name}` : `- ${name}: ${description}`;
+    })
+    .join("\n");
