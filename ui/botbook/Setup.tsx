@@ -182,9 +182,8 @@ function ClaudeStep({
   return (
     <section aria-labelledby="setup-heading" className="flex flex-col gap-6">
       <Heading title="Confirm a Claude Code session">
-        Botbook starts Claude Code once in the folder your bots will work in
-        and asks it to write a file there. Answer what Claude Code asks in its
-        terminal, such as whether you trust the folder or how you log in.
+        Botbook starts Claude Code once in your bots' folder. Answer what it
+        asks in its terminal, such as whether you trust the folder.
       </Heading>
       {bridge === undefined ? (
         <form
