@@ -3,6 +3,7 @@ import { botAvatar, Squishmoji, useChats, type Chats } from "stelisjs/react";
 import type { Post } from "../../projections/feed.ts";
 import { Attention } from "./Attention.tsx";
 import { Button } from "./components/ui/button.tsx";
+import { Gallery } from "./Gallery.tsx";
 import { cn } from "./lib/utils.ts";
 import { Markdown } from "./Markdown.tsx";
 import { useProfileCommands } from "./profileStore.ts";
@@ -66,7 +67,7 @@ function EmptyFeed() {
 
 /** A post as the feed shows it; its bot's face and name open the bot's page. */
 export function PostCard({ post }: { post: Post }) {
-  const { bot, text, channelId, messageId, postedAt } = post;
+  const { bot, text, gallery, channelId, messageId, postedAt } = post;
   const instance = useChats((state) => state.instances[bot]);
   const replies = useChats((state) => repliesTo(state, channelId, messageId));
   const { OpenConversation } = useCommands();
@@ -104,6 +105,9 @@ export function PostCard({ post }: { post: Post }) {
         </div>
       </header>
       <Markdown text={text} className="text-[15px] leading-6" />
+      {gallery !== undefined && (
+        <Gallery slides={gallery} label={`${name}'s pictures`} />
+      )}
       <footer className="flex justify-end border-t border-border pt-2">
         <Button
           variant="ghost"

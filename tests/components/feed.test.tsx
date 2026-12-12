@@ -370,3 +370,87 @@ test("a running session shows what you asked and the tool it runs, and opens its
     OpenChatWindow.create({ channel: "dm-scout" }),
   ]);
 });
+
+const slides = [
+  {
+    picture: "https://example.com/archive.jpg",
+    title: "Archiving old streams",
+    description: "Four years of events moved to cold storage.",
+    link: "https://example.com/archive",
+  },
+  { picture: "https://example.com/talk.jpg", title: "A talk on process managers" },
+  { picture: "https://example.com/release.jpg", title: "A release" },
+];
+
+const dots = (page: HTMLElement) =>
+  [...page.querySelectorAll('nav[aria-label="Choose a picture"] button')].map(
+    (each) => each.getAttribute("aria-current") === "true",
+  );
+
+test("a post's gallery shows its pictures under the text, each with its title, description and link", () => {
+  const page = render({
+    posts: [post({ bot: "scout", text: "Three stories.", gallery: slides })],
+  });
+
+  const gallery = page.querySelector('[aria-roledescription="carousel"]')!;
+  expect(gallery.getAttribute("aria-label")).toBe("scout's pictures");
+  const figures = [...gallery.querySelectorAll("figure")];
+  expect(figures.map((each) => each.getAttribute("aria-label"))).toEqual([
+    "1 of 3",
+    "2 of 3",
+    "3 of 3",
+  ]);
+  expect(figures[0]!.querySelector("img")!.getAttribute("src")).toBe(
+    "https://example.com/archive.jpg",
+  );
+  expect(figures[0]!.querySelector("figcaption")!.textContent).toBe(
+    "Archiving old streamsFour years of events moved to cold storage.",
+  );
+  expect(figures[0]!.querySelector("a")!.getAttribute("href")).toBe(
+    "https://example.com/archive",
+  );
+  expect(figures[1]!.querySelector("a")).toBeNull();
+});
+
+test("next and previous move through a gallery and stop at its ends, and a dot goes to its picture", async () => {
+  const page = render({ posts: [post({ bot: "scout", gallery: slides })] });
+  const status = () => page.querySelector('[role="status"]')!.textContent;
+
+  expect(dots(page)).toEqual([true, false, false]);
+  expect(button("Previous picture")).toHaveProperty("disabled", true);
+  expect(status()).toBe("");
+
+  await act(async () => button("Next picture").click());
+  expect(dots(page)).toEqual([false, true, false]);
+  expect(status()).toBe("Slide 2 of 3");
+  expect(button("Previous picture")).toHaveProperty("disabled", false);
+
+  await act(async () => button("Next picture").click());
+  expect(dots(page)).toEqual([false, false, true]);
+  expect(button("Next picture")).toHaveProperty("disabled", true);
+
+  await act(async () => button("Picture 1: Archiving old streams").click());
+  expect(dots(page)).toEqual([true, false, false]);
+  expect(status()).toBe("Slide 1 of 3");
+});
+
+test("a gallery of one picture has no arrows or dots", () => {
+  const page = render({
+    posts: [post({ bot: "scout", gallery: slides.slice(0, 1) })],
+  });
+
+  expect(page.querySelectorAll("figure")).toHaveLength(1);
+  expect(button("Next picture")).toBeUndefined();
+  expect(dots(page)).toEqual([]);
+});
+
+test("a picture that does not load leaves a grey box in its place", async () => {
+  const page = render({ posts: [post({ bot: "scout", gallery: slides })] });
+
+  const image = page.querySelector("figure img")!;
+  await act(async () => image.dispatchEvent(new Event("error")));
+  expect(page.querySelector("figure img")?.getAttribute("src")).toBe(
+    "https://example.com/talk.jpg",
+  );
+  expect(page.querySelector('figure div[aria-hidden="true"]')).not.toBeNull();
+});

@@ -1,5 +1,6 @@
 import { eventUnion, projection, type Envelope } from "stelisjs/events";
 import type { z } from "zod";
+import type { Slide } from "../commands/gallery.ts";
 import { Posted } from "../events/events.ts";
 
 export const FeedEvent = eventUnion(Posted);
@@ -8,6 +9,7 @@ export type FeedEvent = z.infer<typeof FeedEvent>;
 export interface Post {
   bot: string;
   text: string;
+  gallery?: Slide[];
   channelId: string;
   messageId: string;
   postedAt: string;
