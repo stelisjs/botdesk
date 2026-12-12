@@ -68,15 +68,15 @@ function render(page: NewsPage, chats: Chats["chats"] = {}) {
 const article = (
   title: string,
   priority: number,
-  picture?: string,
-  link?: string,
+  picture = `https://example.com/${title.toLowerCase()}.jpg`,
+  link = `https://example.com/${title.toLowerCase()}`,
 ): Article => ({
   id: title.toLowerCase(),
   title,
   description: `${title}, at more length.`,
   priority,
-  ...(picture === undefined ? {} : { picture }),
-  ...(link === undefined ? {} : { link }),
+  picture,
+  link,
 });
 
 const edition = (articles: Article[]): Edition => ({
@@ -210,20 +210,11 @@ test("an article's headline opens the original article outside the page, and the
   ).toEqual(["Commentexample.com", "Commentblog.example.org"]);
 });
 
-test("an article published before links were needed has a headline that opens nothing", () => {
-  const page = render({ edition: edition([article("Lead", 1)]) });
-
-  expect(titles(page)).toEqual(["Lead"]);
-  expect(page.querySelector("article a")).toBeNull();
-  expect(page.querySelector("article footer")?.textContent).toBe("Comment");
-});
-
 test("an article shows its picture, and only the lead's is fetched first", () => {
   const page = render({
     edition: edition([
       article("Lead", 1, "https://example.com/lead.jpg"),
       article("Second", 2, "https://example.com/second.jpg"),
-      article("Third", 3),
     ]),
   });
 
@@ -240,21 +231,6 @@ test("an article shows its picture, and only the lead's is fetched first", () =>
     null,
     "lazy",
   ]);
-});
-
-test("an article published before pictures were needed has a dotted box where its picture would be", () => {
-  const page = render({
-    edition: edition([
-      article("Lead", 1, "https://example.com/lead.jpg"),
-      article("Second", 2),
-    ]),
-  });
-
-  expect(missingPictures(page)).toHaveLength(1);
-  expect(
-    missingPictures(page)[0]!.closest("article")?.querySelector("h3")
-      ?.textContent,
-  ).toBe("Second");
 });
 
 test("a picture that does not load gives its place to a dotted box", () => {

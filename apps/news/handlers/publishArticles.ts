@@ -1,24 +1,24 @@
-import { randomUUID } from "node:crypto";
 import { chatProjection, defineHandler } from "stelisjs";
 import { SetChannelTopic } from "stelisjs/events";
 import { PublishArticles } from "../commands.ts";
 import { EditionPublished, STREAM } from "../events.ts";
+import { articleId } from "../articleId.ts";
 import { articleTopic, commentsChannel } from "../schema.ts";
 
 export default defineHandler({
   trigger: PublishArticles,
   handler: async ({ payload }, { bot, emit, getState, sendCommand }) => {
-    const articles = payload.articles.map((article) => ({
-      ...article,
-      id: article.id ?? randomUUID(),
-    }));
-    const ids = articles.map(({ id }) => id);
-    const twice = ids.find((id, index) => ids.indexOf(id) !== index);
+    const links = payload.articles.map(({ link }) => link);
+    const twice = links.find((link, index) => links.indexOf(link) !== index);
     if (twice !== undefined) {
       throw new Error(
-        `Two articles have the id "${twice}". Give each article its own id.`,
+        `Two articles have the link "${twice}". Send each article once.`,
       );
     }
+    const articles = payload.articles.map((article) => ({
+      ...article,
+      id: articleId(article.link),
+    }));
     await emit(EditionPublished.create({ articles, bot }), {
       streamId: STREAM,
     });
@@ -34,6 +34,6 @@ export default defineHandler({
         );
       }
     }
-    return { published: articles.length, ids };
+    return { published: articles.length };
   },
 });

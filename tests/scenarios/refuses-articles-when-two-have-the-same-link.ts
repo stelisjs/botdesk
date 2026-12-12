@@ -2,8 +2,7 @@ import type { Scenario } from "stelisjs/testing";
 import { PublishArticles } from "../../apps/news/commands.ts";
 import { frontPage } from "../../apps/news/projection.ts";
 
-const article = (id: string, title: string) => ({
-  id,
+const article = (title: string) => ({
   title,
   description: "The recording is online.",
   picture: "https://example.com/talk.jpg",
@@ -12,15 +11,17 @@ const article = (id: string, title: string) => ({
 });
 
 export default {
-  description: "refuses articles when two have the same id, and publishes none",
+  description:
+    "refuses articles when two have the same link, and publishes none",
   when: [
     PublishArticles.create({
       articles: [
-        article("talk", "A talk on process managers"),
-        article("talk", "A talk on read models"),
+        article("A talk on process managers"),
+        article("A talk on read models"),
       ],
     }),
   ],
-  rejected: 'Two articles have the id "talk". Give each article its own id.',
+  rejected:
+    'Two articles have the link "https://example.com/talk". Send each article once.',
   expectProjection: [frontPage, { edition: null }],
 } satisfies Scenario;

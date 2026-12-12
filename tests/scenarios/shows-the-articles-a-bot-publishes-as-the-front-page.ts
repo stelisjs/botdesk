@@ -7,6 +7,7 @@ import {
   type Scenario,
 } from "stelisjs/testing";
 import { expect } from "vitest";
+import { articleId } from "../../apps/news/articleId.ts";
 import { PublishArticles } from "../../apps/news/commands.ts";
 import { EditionPublished } from "../../apps/news/events.ts";
 import { frontPage } from "../../apps/news/projection.ts";
@@ -23,7 +24,6 @@ const articles: NewArticle[] = [
   },
   {
     title: "Archiving old streams without downtime",
-    id: "archiving-streams",
     description: "A team moved four years of events to cold storage.",
     picture: "https://example.com/archive.jpg",
     link: "https://example.com/archive",
@@ -35,7 +35,7 @@ const answers: BotToolResult[] = [];
 
 export default {
   description:
-    "a bot that uses the news app publishes articles, and they are the front page, each with the id it gave or a new one",
+    "a bot that uses the news app publishes articles, and they are the front page, each with the id its link gives it",
   given: [bot("scout", "Scout", ["news"]), ...directMessage("scout", "Scout")],
   when: [ask("scout", "Publish this week's news on event sourcing.")],
 } satisfies Scenario;
@@ -48,18 +48,15 @@ export const bots: Record<string, FakeBot> = {
 
 export async function expectAnswers() {
   await app().settled();
-  const { edition } = state(frontPage);
-  const ids = edition!.articles.map(({ id }) => id);
-  expect(ids).toEqual([
-    expect.stringMatching(/^[0-9a-f-]{36}$/),
-    "archiving-streams",
-  ]);
   expect(answers).toEqual([
-    expect.objectContaining({ status: "done", result: { published: 2, ids } }),
+    expect.objectContaining({ status: "done", result: { published: 2 } }),
   ]);
   expectEvents(EditionPublished, [{ articles, bot: "scout" }]);
-  expect(edition).toEqual({
-    articles: articles.map((article, index) => ({ ...article, id: ids[index] })),
+  expect(state(frontPage).edition).toEqual({
+    articles: articles.map((article) => ({
+      ...article,
+      id: articleId(article.link),
+    })),
     bot: "scout",
     publishedAt: expect.any(String),
   });

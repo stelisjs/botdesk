@@ -3,8 +3,6 @@ import { z } from "zod";
 
 export const MAX_ARTICLES = 50;
 
-const ArticleId = z.string().trim().min(1).max(100);
-
 const fields = {
   title: z.string().trim().min(1).max(200).describe("The headline."),
   description: z
@@ -38,31 +36,20 @@ const Link = z.url({
       : "A link is an http or https address.",
 });
 
-/** An article as a bot sends it: the id is the bot's to give or leave out. */
+/** An article as a bot sends it. Its link is what makes it the same article when published again. */
 export const NewArticle = z.object({
-  id: ArticleId.optional().describe(
-    "The article's id, which its comments belong to. When you publish an article again, give the id it had, and its comments stay with it. Leave it out for a new article, and the answer gives the id it got.",
-  ),
   ...fields,
   picture: Picture.describe(
     "The web address of a picture for the article, which the page shows with it. Every article needs one: the articles are not published when one has none.",
   ),
   link: Link.describe(
-    "The web address of the original article, which the headline opens. Every article needs one: the articles are not published when one has none.",
+    "The web address of the original article, which the headline opens. Every article needs one: the articles are not published when one has none. The user's comments belong to the link: publish an article again with the link it had, and its comments stay with it.",
   ),
 });
 export type NewArticle = z.infer<typeof NewArticle>;
 
-/**
- * An article as the log holds it. One published before articles needed a picture and a link can
- * be without either, so the page still has to show such an article.
- */
-export const Article = z.object({
-  id: ArticleId,
-  ...fields,
-  picture: Picture.optional(),
-  link: Link.optional(),
-});
+/** An article as the log holds it, with the id its link gives it; see `articleId`. */
+export const Article = NewArticle.extend({ id: z.string() });
 export type Article = z.infer<typeof Article>;
 
 /**

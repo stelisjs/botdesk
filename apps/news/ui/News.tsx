@@ -27,9 +27,8 @@ function NoNews() {
 }
 
 /**
- * An article's picture, cropped to the box its class gives it. An article published before
- * pictures were needed has none, and a picture may not load: the box is then dotted, so the
- * article keeps its place in the page.
+ * An article's picture, cropped to the box its class gives it. A picture may not load: the box
+ * is then dotted, so the article keeps its place in the page.
  */
 function Picture({
   article: { picture },
@@ -41,7 +40,7 @@ function Picture({
   className?: string;
 }) {
   const [failed, setFailed] = useState(false);
-  if (picture === undefined || failed) {
+  if (failed) {
     return (
       <div
         aria-hidden
@@ -75,7 +74,7 @@ const SUMMARY = "text-pretty text-(--news-muted)";
 /**
  * An article's headline, which opens the original article outside Botbook. The link reaches over
  * the whole article, so the picture and the summary open it too; the article is `relative` for
- * that. An article published before links were needed has a headline that opens nothing.
+ * that.
  */
 function Headline({
   article: { title, link },
@@ -93,18 +92,14 @@ function Headline({
         className,
       )}
     >
-      {link === undefined ? (
-        title
-      ) : (
-        <a
-          href={link}
-          target="_blank"
-          rel="noreferrer"
-          className="decoration-(--news-accent) decoration-2 underline-offset-4 outline-offset-2 outline-(--news-accent) after:absolute after:inset-0 hover:underline focus-visible:outline-2"
-        >
-          {title}
-        </a>
-      )}
+      <a
+        href={link}
+        target="_blank"
+        rel="noreferrer"
+        className="decoration-(--news-accent) decoration-2 underline-offset-4 outline-offset-2 outline-(--news-accent) after:absolute after:inset-0 hover:underline focus-visible:outline-2"
+      >
+        {title}
+      </a>
     </Heading>
   );
 }
@@ -149,12 +144,10 @@ function Footer({
           ? "Comment"
           : `${count} ${count === 1 ? "comment" : "comments"}`}
       </button>
-      {link !== undefined && (
-        <span className="inline-flex min-w-0 items-center gap-0.5 font-mono text-[0.6875rem] tracking-[0.06em] uppercase">
-          <span className="truncate">{siteOf(link)}</span>
-          <ArrowUpRightIcon aria-hidden className="size-3.5 shrink-0" />
-        </span>
-      )}
+      <span className="inline-flex min-w-0 items-center gap-0.5 font-mono text-[0.6875rem] tracking-[0.06em] uppercase">
+        <span className="truncate">{siteOf(link)}</span>
+        <ArrowUpRightIcon aria-hidden className="size-3.5 shrink-0" />
+      </span>
     </footer>
   );
 }

@@ -8,6 +8,8 @@ const article = {
   id: "bridge",
   title: "Harbour bridge reopens",
   description: `The first tram crossed at six this morning. ${"Engineers replaced every cable. ".repeat(40)}`,
+  picture: "https://example.com/bridge.jpg",
+  link: "https://example.com/bridge",
   priority: 1,
 };
 
