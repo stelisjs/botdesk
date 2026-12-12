@@ -1,9 +1,6 @@
-import {
-  DatabaseIcon,
-  PuzzleIcon,
-  type LucideIcon,
-} from "lucide-react";
+import { DatabaseIcon, PuzzleIcon, type LucideIcon } from "lucide-react";
 import type { ComponentType } from "react";
+import { newsApp } from "../../apps/news/ui/app.tsx";
 import { BotTables } from "./BotTables.tsx";
 import { DatabaseIcon as DatabaseRailIcon, type RailIcon } from "./railIcons.tsx";
 import type { Route } from "./route.ts";
@@ -33,6 +30,7 @@ export const APPS: App[] = [
     plugin: "database",
     Activity: BotTables,
   },
+  newsApp,
 ];
 
 export const appOf = (plugin: string) =>

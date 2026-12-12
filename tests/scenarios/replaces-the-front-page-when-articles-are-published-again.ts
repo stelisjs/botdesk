@@ -1,0 +1,39 @@
+import type { Scenario } from "stelisjs/testing";
+import { PublishArticles } from "../../apps/news/commands.ts";
+import { EditionPublished } from "../../apps/news/events.ts";
+import { frontPage } from "../../apps/news/projection.ts";
+
+const evening = [
+  {
+    id: "stelis-0-2",
+    title: "Stelis 0.2 is out",
+    description: "Plugins can now carry their own pages.",
+    priority: 1,
+  },
+];
+
+export default {
+  description:
+    "articles published again replace the front page, and no bot need publish them",
+  given: [
+    EditionPublished.create({
+      articles: [
+        {
+          id: "stelis-0-2",
+          title: "Stelis 0.2 is due this week",
+          description: "The release notes are in review.",
+          priority: 1,
+        },
+        {
+          id: "talk",
+          title: "A talk on process managers",
+          description: "The recording is online.",
+          priority: 3,
+        },
+      ],
+      bot: "scout",
+    }),
+  ],
+  when: [PublishArticles.create({ articles: evening })],
+  expectProjection: [frontPage, { edition: { articles: evening } }],
+} satisfies Scenario;

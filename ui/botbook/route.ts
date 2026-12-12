@@ -7,7 +7,8 @@ export type Route =
   | { page: "feed" }
   | { page: "messages"; channel?: string }
   | { page: "bots"; bot?: string; tab?: BotTab }
-  | { page: "databases"; table?: string };
+  | { page: "databases"; table?: string }
+  | { page: "news" };
 
 const isTab = (tab: string | undefined): tab is BotTab =>
   BOT_TABS.includes(tab as BotTab);
@@ -33,6 +34,9 @@ export function routeOf(path: string): Route {
       return { page: "feed" };
     }
     return { page: "bots", bot: name, tab: tab ?? "posts" };
+  }
+  if (page === "news" && name === undefined) {
+    return { page: "news" };
   }
   if (page !== "databases") {
     return { page: "feed" };
@@ -63,6 +67,8 @@ export function pathOf(route: Route): string {
       return route.table === undefined
         ? "/databases"
         : `/databases/${encodeURIComponent(route.table)}`;
+    case "news":
+      return "/news";
   }
 }
 

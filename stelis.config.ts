@@ -12,6 +12,8 @@ import {
 } from "stelisjs";
 import { table } from "./apps/database/plugin.ts";
 import { tables } from "./apps/database/projection.ts";
+import { news } from "./apps/news/plugin.ts";
+import { frontPage } from "./apps/news/projection.ts";
 import { claude } from "./bots/bots.ts";
 import { readLibrary, serverOptions, skillOptions } from "./bots/library.ts";
 import * as commands from "./commands/commands.ts";
@@ -42,7 +44,7 @@ export default {
   }),
   events,
   commands,
-  plugins: [table],
+  plugins: [table, news],
   handlers: [
     executeCliCommandHandler,
     reopenRunHandler,
@@ -82,7 +84,14 @@ export default {
     {
       port: Number(process.env.BOTBOOK_UI_PORT ?? 4472),
       entrypoint: "./ui/botbook",
-      snapshots: { feed, setup, activity, tables, ...channelSnapshots },
+      snapshots: {
+        feed,
+        setup,
+        activity,
+        tables,
+        news: frontPage,
+        ...channelSnapshots,
+      },
     },
   ],
 } satisfies StelisConfig;

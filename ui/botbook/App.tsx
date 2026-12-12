@@ -4,6 +4,7 @@ import { Databases } from "./Databases.tsx";
 import { desktop } from "./desktop.ts";
 import { Feed } from "./Feed.tsx";
 import { useChatPlacement } from "./messagesChat.ts";
+import { News } from "../../apps/news/ui/News.tsx";
 import { Profile } from "./Profile.tsx";
 import { Rail } from "./Rail.tsx";
 import { useRoute, type Route } from "./route.ts";
@@ -33,6 +34,8 @@ function Page({ route }: { route: Exclude<Route, { page: "messages" }> }) {
       );
     case "databases":
       return <Databases open={route.table} />;
+    case "news":
+      return <News />;
   }
 }
 

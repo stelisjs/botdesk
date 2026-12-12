@@ -11,7 +11,7 @@ export type RailIcon = (props: {
  * Filled, the outline is solid and the inner lines are cut out of it, so they show
  * whatever is behind the icon.
  */
-function railIcon(outline: string, inner?: string): RailIcon {
+export function railIcon(outline: string, inner?: string): RailIcon {
   return function Icon({ filled, className }) {
     const mask = useId();
     return (

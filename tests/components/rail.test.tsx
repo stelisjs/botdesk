@@ -47,11 +47,13 @@ test("the rail lists Feed, Messages, then each app with a page", () => {
     "Feed",
     "Messages",
     "Databases",
+    "News",
   ]);
   expect(links(page).map((each) => each.getAttribute("href"))).toEqual([
     "/",
     "/messages",
     "/databases",
+    "/news",
   ]);
 });
 
@@ -72,6 +74,10 @@ test("the rail marks Databases while a table is open", () => {
   const page = render("/databases/companies");
 
   expect(current(page)).toEqual(["Databases"]);
+});
+
+test("the rail marks News on the News page", () => {
+  expect(current(render("/news"))).toEqual(["News"]);
 });
 
 test("the rail marks nothing on a bot's page", () => {
