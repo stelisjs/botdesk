@@ -1,13 +1,13 @@
 import { join } from "node:path";
 import { expectRejected, type Scenario } from "stelisjs/testing";
 import { ListBotFiles, MakeBotFolder } from "../../commands/commands.ts";
-import { bot, setUp, setupFolder } from "../given.ts";
+import { botWithoutFolder, setUp, setupFolder } from "../given.ts";
 
 const root = setupFolder();
 
 export default {
   description: "ListBotFiles refuses a path that leaves the bot's folder",
-  given: [setUp(root), bot("scout", "Scout")],
+  given: [setUp(root), botWithoutFolder("scout", "Scout")],
   when: [MakeBotFolder.create({ bot: "scout", name: "Scout" })],
 } satisfies Scenario;
 

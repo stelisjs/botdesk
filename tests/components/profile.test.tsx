@@ -4,7 +4,7 @@ import { chatProjection } from "stelisjs";
 import {
   OpenChannel,
   OpenChatWindow,
-  UpdateDynamicBot,
+  UpdateBot,
   type CommandOutcome,
   type PendingCommand,
 } from "stelisjs/events";
@@ -127,7 +127,9 @@ const scout: Instance = {
   config: { model: "sonnet", effort: "medium" },
   prompt: "Research the companies behind job ads.",
   plugins: ["database"],
+  folder: "/Users/me/bots/scout",
   version: 3,
+  triggers: [],
 };
 
 const hunter: Instance = {
@@ -137,6 +139,7 @@ const hunter: Instance = {
   config: { model: "opus" },
   plugins: [],
   version: 1,
+  triggers: [],
 };
 
 const FOLDER = "/Users/me/bots/scout";
@@ -145,12 +148,16 @@ const chats: Partial<Chats> = {
   bots: ["scout", "hunter"],
   instances: { scout, hunter },
   direct: { scout: "dm-scout" },
-  directories: { "dm-scout": FOLDER },
 };
 
-async function render(bot: string, tab: BotTab = "posts", posts: Post[] = []) {
+async function render(
+  bot: string,
+  tab: BotTab = "posts",
+  posts: Post[] = [],
+  changed: Partial<Chats> = {},
+) {
   state.feed = { posts };
-  state.chats = { ...chatProjection.initial(), ...chats };
+  state.chats = { ...chatProjection.initial(), ...chats, ...changed };
   const container = document.createElement("div");
   document.body.append(container);
   root = createRoot(container);
@@ -306,21 +313,22 @@ test("the Apps tab lists the apps with tools, each on when the bot uses it, and 
     config: { model: "sonnet", effort: "medium" },
     prompt: "Research the companies behind job ads.",
     avatar: "curious-lion",
+    folder: "/Users/me/bots/scout",
     version: 3,
   } as const;
   expect(sent).toEqual([
-    UpdateDynamicBot.create({
+    UpdateBot.create({
       ...saved,
       plugins: ["database", "weather"],
     }),
-    UpdateDynamicBot.create({ ...saved, plugins: [] }),
+    UpdateBot.create({ ...saved, plugins: [] }),
   ]);
 });
 
 test("the Apps tab shows a refused switch under the list, and the switch stays as it was", async () => {
   state.answers["stelis.ListPlugins"] = () => plugins;
   state.answers["database.Query"] = () => ({ rows: [], truncated: false });
-  state.outcomes[UpdateDynamicBot.name] = {
+  state.outcomes[UpdateBot.name] = {
     status: "rejected",
     reason: "Bot scout changed since version 3.",
   };
@@ -361,6 +369,38 @@ test("under the database app, a line for each table the bot made or saved in", a
     sql: expect.stringMatching(/from tables[\s\S]*'scout'/),
   });
   expect(page.querySelectorAll("article")[1]!.querySelector("ul")).toBeNull();
+});
+
+test("About lists what starts the bot on its own, and says when a trigger is paused", async () => {
+  const triggered: Instance = {
+    ...hunter,
+    triggers: [
+      {
+        name: "companies",
+        on: { event: "database.EntrySaved", where: { table: "companies" } },
+        message: "Add the jobs at each new company to the jobs table.",
+        paused: true,
+      },
+      {
+        name: "morning",
+        on: { schedule: "0 9 * * 1-5" },
+        message: "Post the new jobs to the feed.",
+      },
+    ],
+  };
+  const page = await render("hunter", "posts", [], {
+    instances: { scout, hunter: triggered },
+  });
+
+  const lines = page.querySelectorAll('section[aria-label="Triggers"] li');
+  expect(texts(lines)).toEqual([
+    "database.EntrySaved (table: companies) · pausedAdd the jobs at each new company to the jobs table.",
+    "0 9 * * 1-5Post the new jobs to the feed.",
+  ]);
+
+  act(() => root!.unmount());
+  const plain = await render("scout");
+  expect(plain.querySelector('section[aria-label="Triggers"]')).toBeNull();
 });
 
 const entry = (name: string, folder = false): BotFile => ({

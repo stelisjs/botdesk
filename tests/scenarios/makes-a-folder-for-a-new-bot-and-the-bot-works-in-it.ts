@@ -1,8 +1,8 @@
 import { statSync } from "node:fs";
 import { join } from "node:path";
 import { chatProjection } from "stelisjs";
-import { CreateDynamicBot, ChannelDirectorySet } from "stelisjs/events";
-import { app, expectEvents, state, type Scenario } from "stelisjs/testing";
+import { BotCreated, CreateBot } from "stelisjs/events";
+import { app, state, type Scenario } from "stelisjs/testing";
 import { expect } from "vitest";
 import { folderOf } from "../../bots/folders.ts";
 import { setUp, setupFolder } from "../given.ts";
@@ -11,10 +11,10 @@ const root = setupFolder();
 
 export default {
   description:
-    "making a bot makes its folder in the setup's folder and sets it on the bot's direct message",
+    "making a bot makes its folder in the setup's folder, and the bot works in it",
   given: [setUp(root)],
   when: [
-    CreateDynamicBot.create({
+    CreateBot.create({
       name: "Job Hunter",
       template: "claude",
       config: { model: "sonnet", effort: "medium" },
@@ -29,7 +29,9 @@ export async function expectAnswers() {
   const folder = join(root, "job-hunter");
   expect(statSync(folder).isDirectory()).toBe(true);
   expect(folderOf(chats, bot!)).toBe(folder);
-  expectEvents(ChannelDirectorySet, [
-    { channelId: chats.direct[bot!]!, cwd: folder },
-  ]);
+  expect(
+    app()
+      .log.filter((entry) => BotCreated.is(entry))
+      .map(({ payload }) => payload.folder),
+  ).toEqual([folder]);
 }

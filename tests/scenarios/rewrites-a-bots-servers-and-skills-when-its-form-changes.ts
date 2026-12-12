@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { chatProjection } from "stelisjs";
-import { CreateDynamicBot, UpdateDynamicBot } from "stelisjs/events";
+import { CreateBot, UpdateBot } from "stelisjs/events";
 import { app, dispatch, state, type Scenario } from "stelisjs/testing";
 import { expect } from "vitest";
 import { ApplyBotChoices } from "../../commands/commands.ts";
@@ -28,7 +28,7 @@ export default {
     "editing a bot's form rewrites the library's servers and skills in its folder, and leaves the ones added by hand",
   given: [setUp(root)],
   when: [
-    CreateDynamicBot.create({
+    CreateBot.create({
       name: "Scout",
       template: "claude",
       config: {
@@ -52,11 +52,12 @@ export async function expectAnswers() {
   const [id] = Object.keys(chats.instances);
   const instance = chats.instances[id!]!;
   const edit = (version: number, servers: string[], skills: string[]) =>
-    dispatch(UpdateDynamicBot, {
+    dispatch(UpdateBot, {
       id: id!,
       name: "Scout",
       template: "claude",
       config: { model: "sonnet", effort: "medium", servers, skills },
+      folder: scout,
       version,
     });
   // The form saves on every change; a ticked name the library no longer has is skipped.

@@ -72,7 +72,7 @@ export default {
       ],
     },
   },
-  dynamicBotTemplates: [claude],
+  botTemplates: [claude],
   fieldOptions: {
     servers: async ({ getState }) => serverOptions(await libraryOf(getState)),
     skills: async ({ getState }) => skillOptions(await libraryOf(getState)),

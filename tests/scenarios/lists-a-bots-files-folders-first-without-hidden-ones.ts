@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { dispatch, type Scenario } from "stelisjs/testing";
 import { expect } from "vitest";
 import { ListBotFiles, MakeBotFolder } from "../../commands/commands.ts";
-import { bot, setUp, setupFolder } from "../given.ts";
+import { botWithoutFolder, setUp, setupFolder } from "../given.ts";
 
 const root = setupFolder();
 const scout = join(root, "scout");
@@ -11,7 +11,7 @@ const scout = join(root, "scout");
 export default {
   description:
     "ListBotFiles lists a folder's entries, folders first, without the names that start with .",
-  given: [setUp(root), bot("scout", "Scout")],
+  given: [setUp(root), botWithoutFolder("scout", "Scout")],
   when: [MakeBotFolder.create({ bot: "scout", name: "Scout" })],
 } satisfies Scenario;
 

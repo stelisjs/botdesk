@@ -20,7 +20,7 @@ const read = (path: string) =>
 export async function writeUserNote(folder: string, name: string) {
   const path = join(folder, "CLAUDE.md");
   const text = await read(path);
-  const note = `${START}\nThe user's name is ${name}. Call them by it when you write to them.\n${END}`;
+  const note = `${START}\nThe user's name is ${name}. Use it the way a colleague would: in a first greeting or now and then, not at the start of every message.\n${END}`;
   const start = text.indexOf(START);
   const end = text.lastIndexOf(END);
   if (start >= 0 && end > start) {

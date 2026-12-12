@@ -72,6 +72,7 @@ const instance = (id: string, name: string): Chats["instances"][string] => ({
   config: {},
   plugins: ["database"],
   version: 1,
+  triggers: [],
 });
 
 const companies: Table = {

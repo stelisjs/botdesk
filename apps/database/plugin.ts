@@ -21,6 +21,13 @@ export const table = definePlugin({
   events: { TableCreated, FieldsAdded, EntrySaved },
   commands: { ListTables, CreateTable, AddFields, SaveEntries, Query },
   handlers: [createTable, addFields, saveEntries, listTables, query],
+  botTriggers: [
+    {
+      event: EntrySaved,
+      description:
+        "An entry was saved to a table, a new one or new values for one already there. `where` takes `table`, the table's name. The message gives a time. Read what was saved since with `database.Query`: `select * from <table> where saved_at >= '<the time>'`.",
+    },
+  ],
   cacheProjections: [tables],
   readModels: { databaseDb },
   mcp: { tools },

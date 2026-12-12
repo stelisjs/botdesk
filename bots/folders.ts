@@ -18,14 +18,10 @@ export const folderName = (name: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "") || "bot";
 
-/** The folder of the bot's direct message: a bot's folder. */
 export const folderOf = (
-  chats: { direct: Record<string, string>; directories: Record<string, string> },
+  chats: { instances: Record<string, { folder?: string }> },
   bot: string,
-): string | undefined => {
-  const channel = chats.direct[bot];
-  return channel === undefined ? undefined : chats.directories[channel];
-};
+): string | undefined => chats.instances[bot]?.folder;
 
 const names = (value: unknown): string[] =>
   Array.isArray(value)

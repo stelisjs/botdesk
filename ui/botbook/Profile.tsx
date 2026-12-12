@@ -137,9 +137,47 @@ function Header({ bot, tab }: { bot: Bot; tab: BotTab }) {
   );
 }
 
+/** What starts a trigger: its schedule, or its event with the values the event must have. */
+function startsOn(on: Bot["triggers"][number]["on"]) {
+  if ("schedule" in on) {
+    return on.schedule;
+  }
+  const where = Object.entries(on.where ?? {});
+  return where.length === 0
+    ? on.event
+    : `${on.event} (${where.map(([field, value]) => `${field}: ${String(value)}`).join(", ")})`;
+}
+
+/** What starts the bot without a message from the user, as the bot set it. The bot's form removes one. */
+function Triggers({ triggers }: { triggers: Bot["triggers"] }) {
+  return (
+    <section
+      aria-label="Triggers"
+      className="flex flex-col gap-2 border-t border-border pt-3"
+    >
+      <h3 className="font-semibold">Starts on its own</h3>
+      <ul className="flex flex-col gap-2">
+        {triggers.map(({ name, on, message, paused }) => (
+          <li key={name} className="flex flex-col">
+            <span className="font-medium">
+              {startsOn(on)}
+              {paused && (
+                <span className="font-normal text-destructive"> · paused</span>
+              )}
+            </span>
+            <span className="line-clamp-3 text-muted-foreground" title={message}>
+              {message}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 /** The card beside the tab: the bot's instructions and settings. */
 function About({ bot }: { bot: Bot }) {
-  const { id, prompt, plugins, config } = bot;
+  const { id, prompt, plugins, config, triggers } = bot;
   const folder = useChats((chats) => folderOf(chats, id));
   const details: [string, string | undefined][] = [
     ["Model", typeof config["model"] === "string" ? config["model"] : undefined],
@@ -169,6 +207,7 @@ function About({ bot }: { bot: Bot }) {
             ),
         )}
       </dl>
+      {triggers.length > 0 && <Triggers triggers={triggers} />}
     </section>
   );
 }

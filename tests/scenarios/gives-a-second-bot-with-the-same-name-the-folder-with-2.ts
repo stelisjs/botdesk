@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import { chatProjection } from "stelisjs";
-import { CreateDynamicBot } from "stelisjs/events";
+import { CreateBot } from "stelisjs/events";
 import { app, state, type Scenario } from "stelisjs/testing";
 import { expect } from "vitest";
 import { folderOf } from "../../bots/folders.ts";
@@ -8,7 +8,7 @@ import { setUp, setupFolder } from "../given.ts";
 
 const root = setupFolder();
 
-const scout = CreateDynamicBot.create({
+const scout = CreateBot.create({
   name: "Scout",
   template: "claude",
   config: { model: "sonnet", effort: "medium" },

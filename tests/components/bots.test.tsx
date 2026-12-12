@@ -80,6 +80,7 @@ const instance = (
   config: { model: "sonnet", effort: "medium" },
   plugins,
   version: 1,
+  triggers: [],
 });
 
 const post = (bot: string, messageId: string): Post => ({

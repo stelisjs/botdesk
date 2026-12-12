@@ -125,6 +125,7 @@ const bot = (
   config: {},
   plugins: [],
   version: 1,
+  triggers: [],
 });
 
 const post = (fields: Partial<Post> & Pick<Post, "bot">): Post => ({

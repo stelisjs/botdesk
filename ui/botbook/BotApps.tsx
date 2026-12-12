@@ -83,7 +83,8 @@ export function BotApps({ bot }: { bot: Bot }) {
     ListApps();
   }, []);
   const switchApp = (plugin: string, on: boolean) => {
-    const { id, name, template, config, prompt, avatar, version } = bot;
+    const { id, name, template, config, prompt, avatar, folder, version } =
+      bot;
     SwitchApp({
       id,
       name,
@@ -91,6 +92,7 @@ export function BotApps({ bot }: { bot: Bot }) {
       config,
       ...(prompt === undefined ? {} : { prompt }),
       ...(avatar === undefined ? {} : { avatar }),
+      ...(folder === undefined ? {} : { folder }),
       plugins: on
         ? [...bot.plugins.filter((each) => each !== plugin), plugin]
         : bot.plugins.filter((each) => each !== plugin),

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { CreateDynamicBot } from "stelisjs/events";
+import { CreateBot } from "stelisjs/events";
 import { app, type Scenario } from "stelisjs/testing";
 import { expect } from "vitest";
 import {
@@ -25,7 +25,7 @@ export default {
     "a new bot's folder gets the library's servers and skills that its form ticked, and no others",
   given: [setUp(root)],
   when: [
-    CreateDynamicBot.create({
+    CreateBot.create({
       name: "Scout",
       template: "claude",
       config: {

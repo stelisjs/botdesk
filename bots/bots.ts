@@ -19,7 +19,7 @@ export const claude = defineBotTemplate({
   tools: [PostToFeed.name],
   prompt: "Help the user with their requests.",
   configurable: {
-    servers: listed("Servers", "servers"),
+    servers: listed("MCP servers", "servers"),
     skills: listed("Skills", "skills"),
   },
   /** Gives each new bot a folder of its own, with what its form ticked. */

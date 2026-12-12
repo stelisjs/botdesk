@@ -23,6 +23,6 @@ export async function steps({ runId }: TestStep) {
 
 export async function expectAnswers() {
   expect(readFileSync(join(root, "CLAUDE.md"), "utf8")).toBe(
-    "<!-- botbook:user -->\nThe user's name is Dom. Call them by it when you write to them.\n<!-- /botbook:user -->\n",
+    "<!-- botbook:user -->\nThe user's name is Dom. Use it the way a colleague would: in a first greeting or now and then, not at the start of every message.\n<!-- /botbook:user -->\n",
   );
 }

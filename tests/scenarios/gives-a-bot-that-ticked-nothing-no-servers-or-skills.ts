@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { CreateDynamicBot } from "stelisjs/events";
+import { CreateBot } from "stelisjs/events";
 import { app, type Scenario } from "stelisjs/testing";
 import { expect } from "vitest";
 import {
@@ -20,7 +20,7 @@ export default {
     "a bot whose form ticked nothing gets no .mcp.json and no skills, whatever the library has",
   given: [setUp(root)],
   when: [
-    CreateDynamicBot.create({
+    CreateBot.create({
       name: "Scout",
       template: "claude",
       config: { model: "sonnet", effort: "medium" },

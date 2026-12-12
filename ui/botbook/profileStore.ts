@@ -7,7 +7,7 @@ import {
   ShowChat,
   uiCommand,
   uiEvent,
-  UpdateDynamicBot,
+  UpdateBot,
   type CommandOutcome,
 } from "stelisjs/events";
 import { createStore } from "stelisjs/react";
@@ -52,7 +52,7 @@ export const NewBot = uiCommand("NewBot", z.object({}));
 export const ListApps = uiCommand("ListApps", z.object({}));
 
 /** Saves the bot's settings as they are, with `plugins` its new apps. */
-export const SwitchApp = uiCommand("SwitchApp", UpdateDynamicBot.schema);
+export const SwitchApp = uiCommand("SwitchApp", UpdateBot.schema);
 
 export const LoadFiles = uiCommand(
   "LoadFiles",
@@ -141,7 +141,7 @@ export const switchApp = defineUiHandler({
     await emit(ProfileCleared.create({ part: "apps" }));
     try {
       await done(
-        sendCommand(UpdateDynamicBot.create(payload)),
+        sendCommand(UpdateBot.create(payload)),
         "The bot's apps were not saved.",
       );
     } catch (error) {

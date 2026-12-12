@@ -11,7 +11,7 @@ library(root, {
 
 export default {
   description:
-    "the bot form's Servers and Skills list what the library of the setup's folder has",
+    "the bot form's MCP servers and Skills list what the library of the setup's folder has",
   given: [setUp(root)],
   when: [],
 } satisfies Scenario;

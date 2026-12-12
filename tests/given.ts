@@ -1,9 +1,8 @@
 import {
+  BotCreated,
   ChannelOpened,
-  DynamicBotCreated,
   RunAgentSession,
   SendChannelMessage,
-  ChannelDirectorySet,
 } from "stelisjs/events";
 import {
   existsSync,
@@ -20,8 +19,12 @@ import { TableCreated } from "../apps/database/events.ts";
 import type { Field } from "../apps/database/schema.ts";
 import { ClaudeSetUp, UserNamed } from "../events/events.ts";
 
-export const bot = (id: string, name: string, plugins: string[] = []) =>
-  DynamicBotCreated.create({
+export const botWithoutFolder = (
+  id: string,
+  name: string,
+  plugins: string[] = [],
+) =>
+  BotCreated.create({
     id,
     name,
     template: "claude",
@@ -29,11 +32,15 @@ export const bot = (id: string, name: string, plugins: string[] = []) =>
     plugins,
   });
 
+/** A bot working in the tests' folder. */
+export const bot = (id: string, name: string, plugins: string[] = []) =>
+  BotCreated.create({ ...botWithoutFolder(id, name, plugins).payload, folder });
+
 /** A bot with **table** ticked in its form. */
 export const databaseBot = (id: string, name: string) =>
   bot(id, name, ["database"]);
 
-/** The bot's direct message with the user, working in the tests' folder. */
+/** The bot's direct message with the user. */
 export const directMessage = (id: string, name: string) => [
   ChannelOpened.create({
     channelId: `${id}-dm`,
@@ -41,7 +48,6 @@ export const directMessage = (id: string, name: string) => [
     bots: [{ bot: id, notify: "all" }],
     direct: true,
   }),
-  ChannelDirectorySet.create({ channelId: `${id}-dm`, cwd: folder }),
 ];
 
 export const ask = (id: string, content: string) =>

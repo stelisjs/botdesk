@@ -11,6 +11,15 @@ import { Setup } from "./Setup.tsx";
 import { useSetup } from "./setupStore.ts";
 import "./botbook.css";
 
+/** The chat calls them plugins. Botbook calls them apps, as its rail and a bot's Apps tab do. */
+const CHAT_LABELS = {
+  botPlugins: "Apps",
+  plugins: "Apps",
+  pluginSettings: "App settings",
+  noPlugins: "No apps are installed.",
+  noPluginSettings: "This app has no settings.",
+};
+
 /** Every page but Messages, which is the chat itself. */
 function Page({ route }: { route: Exclude<Route, { page: "messages" }> }) {
   switch (route.page) {
@@ -44,8 +53,8 @@ export function App() {
   const bridge = desktop();
   const chat = (
     <Chat
-      dynamicBots
       navigation={false}
+      labels={CHAT_LABELS}
       {...placement}
       pickFolder={bridge && (() => bridge.pickFolder(folder))}
     />
