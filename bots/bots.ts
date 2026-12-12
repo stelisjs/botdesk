@@ -17,6 +17,12 @@ export const claude = defineBotTemplate({
   model: "sonnet",
   effort: "high",
   tools: [PostToFeed.name],
+  instructions: [
+    "Keep what you write to the user short.",
+    "A reply in a conversation each takes a few sentences.",
+    "Start with the answer or the finding, and leave out how you got there.",
+    "When the user asks for more, or for something long such as a report, write it at the length they ask for.",
+  ].join(" "),
   prompt: "Help the user with their requests.",
   configurable: {
     servers: listed("MCP servers", "servers"),
