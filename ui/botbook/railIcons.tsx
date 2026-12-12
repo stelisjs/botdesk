@@ -60,6 +60,14 @@ export const SendIcon = railIcon(
   "M21.5 3.5 9.22 10.08",
 );
 
+const square = (x: number, y: number) =>
+  `M${x + 1} ${y}h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1Z`;
+
+/** Four squares: the apps. */
+export const AppsIcon = railIcon(
+  [square(3, 3), square(14, 3), square(14, 14), square(3, 14)].join(""),
+);
+
 export const DatabaseIcon = railIcon(
   "M3 5.5a9 3 0 0 1 18 0v13a9 3 0 0 1-18 0Z",
   "M3 5.5a9 3 0 0 0 18 0M3 12a9 3 0 0 0 18 0",

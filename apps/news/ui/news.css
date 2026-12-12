@@ -1,0 +1,37 @@
+/* The News page's own look: a paper, an ink and one accent, as a news site has. The page takes
+   every colour from these, so it reads as a publication and not as one more page of Botbook. */
+.news {
+  --news-paper: #f4f2ee;
+  --news-ink: #1e2446;
+  /* Text that is second to the ink: a summary, a dateline. */
+  --news-muted: #645e57;
+  /* The accent is dark enough to be read as small text on the paper. */
+  --news-accent: #cb3619;
+  --news-rule: #cdc8c0;
+  /* What a picture stands on until it loads. */
+  --news-tint: #e7e3dc;
+  /* Tailwind's `font-serif` reads this, so inside the page it is the headline face. */
+  --font-serif:
+    "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia,
+    serif;
+}
+
+.dark .news {
+  --news-paper: #14172b;
+  --news-ink: #ecebe6;
+  --news-muted: #a8a39b;
+  --news-accent: #ff7a5c;
+  --news-rule: #3a3e58;
+  --news-tint: #23273f;
+}
+
+/* Fine dots in the ink: the band that closes a part of the page, and what stands for a picture
+   that is missing. */
+.news-dots {
+  background-image: radial-gradient(
+    circle,
+    var(--news-ink) 0.5px,
+    transparent 0.75px
+  );
+  background-size: 3px 3px;
+}

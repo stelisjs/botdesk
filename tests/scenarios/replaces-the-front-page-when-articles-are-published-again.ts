@@ -8,6 +8,8 @@ const evening = [
     id: "stelis-0-2",
     title: "Stelis 0.2 is out",
     description: "Plugins can now carry their own pages.",
+    picture: "https://example.com/stelis.png",
+    link: "https://example.com/stelis",
     priority: 1,
   },
 ];

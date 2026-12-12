@@ -6,6 +6,7 @@ import { App } from "./App.tsx";
 import { DatabaseProvider } from "./databaseStore.ts";
 import { NewsProvider } from "../../apps/news/ui/newsStore.ts";
 import { ProfileProvider } from "./profileStore.ts";
+import { RailProvider } from "./railStore.ts";
 import { SetupProvider } from "./setupStore.ts";
 import { StoreProvider } from "./store.ts";
 
@@ -18,7 +19,9 @@ createRoot(document.getElementById("root")!).render(
             <NewsProvider>
               <ProfileProvider>
                 <ActivityProvider>
-                  <App />
+                  <RailProvider>
+                    <App />
+                  </RailProvider>
                 </ActivityProvider>
               </ProfileProvider>
             </NewsProvider>

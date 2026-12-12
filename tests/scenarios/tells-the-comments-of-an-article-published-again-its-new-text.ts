@@ -7,6 +7,8 @@ const bridge = {
   id: "bridge",
   title: "Harbour bridge reopens",
   description: "The first tram crossed at six this morning.",
+  picture: "https://example.com/bridge.jpg",
+  link: "https://example.com/bridge",
   priority: 1,
 };
 
@@ -14,6 +16,8 @@ const museum = {
   id: "museum",
   title: "Museum extends its opening hours",
   description: "Doors now stay open until nine on Thursdays.",
+  picture: "https://example.com/museum.jpg",
+  link: "https://example.com/museum",
   priority: 2,
 };
 
@@ -51,6 +55,8 @@ export default {
           id: "buses",
           title: "Night buses return",
           description: "Hourly from midnight.",
+          picture: "https://example.com/buses.jpg",
+          link: "https://example.com/buses",
           priority: 3,
         },
       ],

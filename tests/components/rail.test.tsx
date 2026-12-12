@@ -1,16 +1,25 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
+import type { RailPage } from "../../ui/botbook/railStore.ts";
 import { Rail } from "../../ui/botbook/Rail.tsx";
 import { useRoute } from "../../ui/botbook/route.ts";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+
+const state = vi.hoisted(() => ({ rail: { hidden: [] } as RailPage }));
+
+vi.mock("../../ui/botbook/railStore.ts", () => ({
+  useRail: <Selected,>(select: (rail: RailPage) => Selected) =>
+    select(state.rail),
+}));
 
 let root: Root | undefined;
 
 afterEach(() => {
   act(() => root?.unmount());
   root = undefined;
+  state.rail = { hidden: [] };
   history.replaceState(null, "", "/");
   document.body.innerHTML = "";
 });
@@ -40,7 +49,7 @@ const current = (page: HTMLElement) =>
     .filter((each) => each.getAttribute("aria-current") === "page")
     .map((each) => each.textContent);
 
-test("the rail lists Feed, Messages, then each app with a page", () => {
+test("the rail lists Feed, Messages, then each app with a page, and Apps at its foot", () => {
   const page = render("/");
 
   expect(links(page).map((each) => each.textContent)).toEqual([
@@ -48,13 +57,59 @@ test("the rail lists Feed, Messages, then each app with a page", () => {
     "Messages",
     "Databases",
     "News",
+    "Apps",
   ]);
   expect(links(page).map((each) => each.getAttribute("href"))).toEqual([
     "/",
     "/messages",
     "/databases",
     "/news",
+    "/apps",
   ]);
+});
+
+test("a line parts the pages of the apps from Feed and Messages", () => {
+  const page = render("/");
+
+  const line = page.querySelector("nav hr")!;
+  expect(line.previousElementSibling?.textContent).toBe("Messages");
+  expect(line.nextElementSibling?.textContent).toBe("Databases");
+});
+
+test("an app taken off the rail is left out, and the line with the last of them", () => {
+  state.rail = { hidden: ["database"] };
+  const page = render("/");
+  expect(links(page).map((each) => each.textContent)).toEqual([
+    "Feed",
+    "Messages",
+    "News",
+    "Apps",
+  ]);
+  expect(page.querySelector("nav hr")).not.toBeNull();
+  act(() => root?.unmount());
+
+  state.rail = { hidden: ["database", "news"] };
+  const bare = render("/");
+  expect(links(bare).map((each) => each.textContent)).toEqual([
+    "Feed",
+    "Messages",
+    "Apps",
+  ]);
+  expect(bare.querySelector("nav hr")).toBeNull();
+});
+
+test("the rail shows no app until it knows which are off it", () => {
+  state.rail = {};
+
+  expect(links(render("/")).map((each) => each.textContent)).toEqual([
+    "Feed",
+    "Messages",
+    "Apps",
+  ]);
+});
+
+test("the rail marks Apps on the Apps page", () => {
+  expect(current(render("/apps"))).toEqual(["Apps"]);
 });
 
 test("the rail marks the open page, and a click on Databases opens that page", async () => {

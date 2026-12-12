@@ -17,6 +17,8 @@ const articles: NewArticle[] = [
   {
     title: "A library folds a million events a second",
     description: "Its author says most of the gain came from one index.",
+    picture: "https://example.com/library.png",
+    link: "https://example.com/library",
     priority: 2,
   },
   {
@@ -24,6 +26,7 @@ const articles: NewArticle[] = [
     id: "archiving-streams",
     description: "A team moved four years of events to cold storage.",
     picture: "https://example.com/archive.jpg",
+    link: "https://example.com/archive",
     priority: 1,
   },
 ];

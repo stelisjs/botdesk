@@ -49,6 +49,12 @@ vi.mock("../../ui/botbook/activityStore.ts", () => ({
     select({ latest: [] }),
 }));
 
+vi.mock("../../ui/botbook/railStore.ts", () => ({
+  useRail: <Selected,>(select: (rail: { hidden: string[] }) => Selected) =>
+    select({ hidden: [] }),
+  useRailCommands: () => ({}),
+}));
+
 vi.mock("../../ui/botbook/profileStore.ts", () => ({
   useProfileCommands: () => ({}),
 }));

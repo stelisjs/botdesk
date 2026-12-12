@@ -6,6 +6,8 @@ const article = (id: string, title: string) => ({
   id,
   title,
   description: "The recording is online.",
+  picture: "https://example.com/talk.jpg",
+  link: "https://example.com/talk",
   priority: 1,
 });
 

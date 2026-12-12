@@ -57,22 +57,7 @@ afterEach(() => {
 
 function render(page: NewsPage, chats: Chats["chats"] = {}) {
   state.page = page;
-  state.chats = {
-    ...chatProjection.initial(),
-    chats,
-    instances: {
-      scout: {
-        id: "scout",
-        name: "Scout",
-        avatar: "curious-lion",
-        template: "claude",
-        config: {},
-        plugins: ["news"],
-        version: 1,
-        triggers: [],
-      },
-    },
-  };
+  state.chats = { ...chatProjection.initial(), chats };
   const container = document.createElement("div");
   document.body.append(container);
   root = createRoot(container);
@@ -84,17 +69,19 @@ const article = (
   title: string,
   priority: number,
   picture?: string,
+  link?: string,
 ): Article => ({
   id: title.toLowerCase(),
   title,
   description: `${title}, at more length.`,
   priority,
   ...(picture === undefined ? {} : { picture }),
+  ...(link === undefined ? {} : { link }),
 });
 
-const edition = (articles: Article[], bot?: string): Edition => ({
+const edition = (articles: Article[]): Edition => ({
   articles,
-  ...(bot === undefined ? {} : { bot }),
+  bot: "scout",
   publishedAt: new Date(2026, 11, 7, 7, 5).toISOString(),
 });
 
@@ -111,11 +98,23 @@ const said = (
 const commentButtons = (page: HTMLElement) =>
   [...page.querySelectorAll<HTMLButtonElement>('button[aria-label^="Comments on"]')];
 
+/** The headlines, without the names of the page's parts. */
 const titles = (within: ParentNode) =>
-  [...within.querySelectorAll("h2, h3")].map((each) => each.textContent);
+  [...within.querySelectorAll("article :is(h2, h3)")].map(
+    (each) => each.textContent,
+  );
 
-const section = (page: HTMLElement, label: string) =>
-  page.querySelector(`section[aria-label="${label}"]`)!;
+/** The part of the page under the heading `name`. */
+const section = (page: HTMLElement, name: string) =>
+  [...page.querySelectorAll("section[aria-labelledby]")].find(
+    (each) =>
+      page.ownerDocument.getElementById(each.getAttribute("aria-labelledby")!)
+        ?.textContent === name,
+  )!;
+
+/** The dotted boxes that stand where a picture is missing. */
+const missingPictures = (page: HTMLElement) =>
+  page.querySelectorAll("article div.news-dots");
 
 test("the page shows nothing until it has the front page", () => {
   expect(render({}).innerHTML).toBe("");
@@ -169,23 +168,54 @@ test("one article is the whole front page, without the sections under it", () =>
   expect(page.querySelectorAll("section")).toHaveLength(0);
 });
 
-test("the masthead says which bot published and when, and links to the bot's page", async () => {
-  const page = render({ edition: edition([article("Lead", 1)], "scout") });
+test("the masthead says the day of the edition, and not which bot published it", () => {
+  const page = render({ edition: edition([article("Lead", 1)]) });
 
   const masthead = page.querySelector("header")!;
   expect(masthead.querySelector("h1")?.textContent).toBe("News");
-  expect(masthead.querySelector("p")?.textContent).toBe(
-    "Published by Scout·07:05",
+  expect(masthead.textContent).toBe(
+    `News${new Date(2026, 11, 7).toLocaleDateString(undefined, {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    })}`,
   );
-  await act(async () => masthead.querySelector("a")!.click());
-  expect(location.pathname).toBe("/bots/scout");
+  expect(masthead.querySelector("a")).toBeNull();
 });
 
-test("the masthead names no bot when none published", () => {
+test("an article's headline opens the original article outside the page, and the article names its site", () => {
+  const page = render({
+    edition: edition([
+      article("Lead", 1, undefined, "https://www.example.com/news/lead?ref=1"),
+      article("Second", 2, undefined, "https://blog.example.org/second"),
+    ]),
+  });
+
+  const links = [...page.querySelectorAll<HTMLAnchorElement>("article a")];
+  expect(
+    links.map((each) => [
+      each.closest("h2, h3")?.tagName,
+      each.textContent,
+      each.getAttribute("href"),
+      each.target,
+      each.rel,
+    ]),
+  ).toEqual([
+    ["H2", "Lead", "https://www.example.com/news/lead?ref=1", "_blank", "noreferrer"],
+    ["H3", "Second", "https://blog.example.org/second", "_blank", "noreferrer"],
+  ]);
+  expect(
+    [...page.querySelectorAll("article footer")].map((each) => each.textContent),
+  ).toEqual(["Commentexample.com", "Commentblog.example.org"]);
+});
+
+test("an article published before links were needed has a headline that opens nothing", () => {
   const page = render({ edition: edition([article("Lead", 1)]) });
 
-  expect(page.querySelector("header p")?.textContent).toBe("Published·07:05");
-  expect(page.querySelector("header a")).toBeNull();
+  expect(titles(page)).toEqual(["Lead"]);
+  expect(page.querySelector("article a")).toBeNull();
+  expect(page.querySelector("article footer")?.textContent).toBe("Comment");
 });
 
 test("an article shows its picture, and only the lead's is fetched first", () => {
@@ -212,15 +242,32 @@ test("an article shows its picture, and only the lead's is fetched first", () =>
   ]);
 });
 
-test("a picture that does not load is taken off the page", () => {
+test("an article published before pictures were needed has a dotted box where its picture would be", () => {
+  const page = render({
+    edition: edition([
+      article("Lead", 1, "https://example.com/lead.jpg"),
+      article("Second", 2),
+    ]),
+  });
+
+  expect(missingPictures(page)).toHaveLength(1);
+  expect(
+    missingPictures(page)[0]!.closest("article")?.querySelector("h3")
+      ?.textContent,
+  ).toBe("Second");
+});
+
+test("a picture that does not load gives its place to a dotted box", () => {
   const page = render({
     edition: edition([article("Lead", 1, "https://example.com/gone.jpg")]),
   });
+  expect(missingPictures(page)).toHaveLength(0);
 
   act(() => {
     page.querySelector("img")!.dispatchEvent(new Event("error"));
   });
   expect(page.querySelector("img")).toBeNull();
+  expect(missingPictures(page)).toHaveLength(1);
   expect(titles(page)).toEqual(["Lead"]);
 });
 

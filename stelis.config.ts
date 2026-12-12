@@ -23,10 +23,12 @@ import listBotFiles from "./handlers/listBotFiles.ts";
 import makeBotFolder from "./handlers/makeBotFolder.ts";
 import nameUser from "./handlers/nameUser.ts";
 import postToFeed from "./handlers/postToFeed.ts";
+import { hideAppFromRail, showAppInRail } from "./handlers/railApps.ts";
 import setUpClaude from "./handlers/setUpClaude.ts";
 import { applyBotChoices as applyBotChoicesManager } from "./process-managers/applyBotChoices.ts";
 import { activity } from "./projections/activity.ts";
 import { feed } from "./projections/feed.ts";
+import { rail } from "./projections/rail.ts";
 import { setup } from "./projections/setup.ts";
 
 /** The setup folder's library; empty before Botbook is set up. */
@@ -57,9 +59,11 @@ export default {
     makeBotFolder,
     listBotFiles,
     applyBotChoices,
+    hideAppFromRail,
+    showAppInRail,
   ],
   processManagers: { applyBotChoices: applyBotChoicesManager },
-  cacheProjections: [feed, setup, activity],
+  cacheProjections: [feed, setup, activity, rail],
   agents: {
     claude: {
       allowedTools: [
@@ -88,6 +92,7 @@ export default {
         feed,
         setup,
         activity,
+        rail,
         tables,
         news: frontPage,
         ...channelSnapshots,

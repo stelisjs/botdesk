@@ -1,13 +1,6 @@
-import { MessageCircleIcon } from "lucide-react";
-import { useState } from "react";
-import {
-  botAvatar,
-  Comments,
-  Squishmoji,
-  useChats,
-  type Chats,
-} from "stelisjs/react";
-import { Button } from "../../../ui/botbook/components/ui/button.tsx";
+import { ArrowUpRightIcon, MessageCircleIcon } from "lucide-react";
+import { useId, useState, type ReactNode } from "react";
+import { Comments, useChats, type Chats } from "stelisjs/react";
 import type { Edition } from "../projection.ts";
 import {
   articleTopic,
@@ -17,10 +10,9 @@ import {
 } from "../schema.ts";
 import { cn } from "../../../ui/botbook/lib/utils.ts";
 import { useNews } from "./newsStore.ts";
-import { linkTo } from "../../../ui/botbook/route.ts";
-import { whenPosted } from "../../../ui/botbook/when.ts";
+import "./news.css";
 
-/** How many articles sit in the row under the lead, each with its picture. */
+/** How many articles sit in the row under the lead. */
 const TOP_STORIES = 3;
 
 function NoNews() {
@@ -35,8 +27,9 @@ function NoNews() {
 }
 
 /**
- * An article's picture, cropped to the box its class gives it. It shows nothing when the article
- * has no picture or the picture does not load, so the article lays out as one without.
+ * An article's picture, cropped to the box its class gives it. An article published before
+ * pictures were needed has none, and a picture may not load: the box is then dotted, so the
+ * article keeps its place in the page.
  */
 function Picture({
   article: { picture },
@@ -49,7 +42,12 @@ function Picture({
 }) {
   const [failed, setFailed] = useState(false);
   if (picture === undefined || failed) {
-    return null;
+    return (
+      <div
+        aria-hidden
+        className={cn("news-dots w-full opacity-40", className)}
+      />
+    );
   }
   return (
     <img
@@ -57,11 +55,63 @@ function Picture({
       alt=""
       referrerPolicy="no-referrer"
       {...(lead ? { fetchPriority: "high" } : { loading: "lazy" })}
-      className={cn("w-full bg-muted object-cover", className)}
+      className={cn("block w-full bg-(--news-tint) object-cover", className)}
       onError={() => setFailed(true)}
     />
   );
 }
+
+/** A band of dots across the page, which closes the part above it. */
+function Band({ className }: { className?: string }) {
+  return <div aria-hidden className={cn("news-dots h-2", className)} />;
+}
+
+/** The words over a part of the page, in the accent, with a line from them to the page's edge. */
+const LABEL =
+  "flex items-center gap-3 text-lg font-bold text-(--news-accent) after:h-px after:flex-1 after:bg-(--news-accent)";
+
+const SUMMARY = "text-pretty text-(--news-muted)";
+
+/**
+ * An article's headline, which opens the original article outside Botbook. The link reaches over
+ * the whole article, so the picture and the summary open it too; the article is `relative` for
+ * that. An article published before links were needed has a headline that opens nothing.
+ */
+function Headline({
+  article: { title, link },
+  as: Heading,
+  className,
+}: {
+  article: Article;
+  as: "h2" | "h3";
+  className?: string;
+}) {
+  return (
+    <Heading
+      className={cn(
+        "font-serif font-bold tracking-[-0.01em] text-balance",
+        className,
+      )}
+    >
+      {link === undefined ? (
+        title
+      ) : (
+        <a
+          href={link}
+          target="_blank"
+          rel="noreferrer"
+          className="decoration-(--news-accent) decoration-2 underline-offset-4 outline-offset-2 outline-(--news-accent) after:absolute after:inset-0 hover:underline focus-visible:outline-2"
+        >
+          {title}
+        </a>
+      )}
+    </Heading>
+  );
+}
+
+/** The site the original article is on, as its address names it. */
+const siteOf = (link: string) =>
+  URL.parse(link)?.hostname.replace(/^www\./, "") ?? "";
 
 /** How many comments the channel holds: what you and the bots said there. */
 const commentsIn = ({ chats }: Chats, channel: string) =>
@@ -70,33 +120,42 @@ const commentsIn = ({ chats }: Chats, channel: string) =>
       (from === "user" || from === "bot") && notice === undefined,
   ).length;
 
-/** Shows or hides an article's comments, and says how many it has. */
-function CommentsButton({
-  article: { id, title },
+/**
+ * What is under an article's text: the button that shows or hides its comments and says how many
+ * it has, and the site its headline opens.
+ */
+function Footer({
+  article: { id, title, link },
   open,
   onToggle,
-  className,
 }: {
   article: Article;
   open: boolean;
   onToggle(): void;
-  className?: string;
 }) {
   const count = useChats((chats) => commentsIn(chats, commentsChannel(id)));
   return (
-    <Button
-      variant="ghost"
-      size="lg"
-      aria-label={`Comments on ${title}`}
-      aria-expanded={open}
-      className={cn("-ml-2.5 self-start text-sm text-muted-foreground", className)}
-      onClick={onToggle}
-    >
-      <MessageCircleIcon />
-      {count === 0
-        ? "Comment"
-        : `${count} ${count === 1 ? "comment" : "comments"}`}
-    </Button>
+    <footer className="flex flex-wrap items-center gap-x-3 text-(--news-muted)">
+      <button
+        type="button"
+        aria-label={`Comments on ${title}`}
+        aria-expanded={open}
+        // Over the headline's link, which reaches across the article.
+        className="relative z-1 -ml-2 inline-flex min-h-8 items-center gap-1.5 rounded-sm px-2 text-[0.8125rem] font-medium outline-offset-2 outline-(--news-accent) hover:text-(--news-accent) focus-visible:outline-2 aria-expanded:text-(--news-accent)"
+        onClick={onToggle}
+      >
+        <MessageCircleIcon aria-hidden className="size-4 shrink-0" />
+        {count === 0
+          ? "Comment"
+          : `${count} ${count === 1 ? "comment" : "comments"}`}
+      </button>
+      {link !== undefined && (
+        <span className="inline-flex min-w-0 items-center gap-0.5 font-mono text-[0.6875rem] tracking-[0.06em] uppercase">
+          <span className="truncate">{siteOf(link)}</span>
+          <ArrowUpRightIcon aria-hidden className="size-3.5 shrink-0" />
+        </span>
+      )}
+    </footer>
   );
 }
 
@@ -114,7 +173,11 @@ function ArticleComments({
   return (
     <section
       aria-label={`Comments on ${article.title}`}
-      className={cn("border-t border-border", className)}
+      // Over the headline's link: a click among the comments opens nothing.
+      className={cn(
+        "relative z-1 border-t border-(--news-rule) bg-(--news-paper) pt-4",
+        className,
+      )}
     >
       <Comments
         channelId={commentsChannel(article.id)}
@@ -129,49 +192,60 @@ function ArticleComments({
 function Lead({ article }: { article: Article }) {
   const [commenting, setCommenting] = useState(false);
   return (
-    <article className="card grid overflow-hidden p-0 @3xl:has-[>img]:grid-cols-[3fr_2fr]">
-      <Picture article={article} lead className="aspect-video h-full" />
-      <div className="flex flex-col justify-center gap-3 p-6">
-        <h2 className="font-serif text-3xl leading-tight font-bold text-balance">
-          {article.title}
-        </h2>
-        <p className="text-base leading-7 text-muted-foreground">
+    <article className="relative grid gap-x-8 gap-y-5 @3xl:grid-cols-[7fr_5fr]">
+      <Picture article={article} lead className="aspect-video" />
+      <div className="flex flex-col gap-3 self-center">
+        <Headline
+          article={article}
+          as="h2"
+          className="text-[clamp(1.75rem,1.1rem+2.4cqi,3rem)] leading-[1.08]"
+        />
+        <p className={cn(SUMMARY, "text-[1.0625rem] leading-[1.5]")}>
           {article.description}
         </p>
-        <CommentsButton
+        <Footer
           article={article}
           open={commenting}
           onToggle={() => setCommenting(!commenting)}
         />
       </div>
       {commenting && (
-        <ArticleComments article={article} className="col-span-full p-6" />
+        <ArticleComments article={article} className="col-span-full" />
       )}
     </article>
   );
 }
 
+/**
+ * An article of the row under the lead. Its picture is over the text in a narrow column, and
+ * beside it when the article has the page's width to itself.
+ */
 function TopStory({ article }: { article: Article }) {
   const [commenting, setCommenting] = useState(false);
   return (
-    <article className="card flex flex-col overflow-hidden p-0">
-      <Picture article={article} className="aspect-video" />
-      <div className="flex flex-1 flex-col gap-2 p-4">
-        <h3 className="font-serif text-lg leading-snug font-semibold text-balance">
-          {article.title}
-        </h3>
-        <p className="line-clamp-4 text-muted-foreground">
-          {article.description}
-        </p>
-        <CommentsButton
-          article={article}
-          open={commenting}
-          onToggle={() => setCommenting(!commenting)}
-          className="mt-auto -mb-1.5"
-        />
-      </div>
-      {commenting && <ArticleComments article={article} className="p-4" />}
-    </article>
+    <div className="@container">
+      <article className="relative grid gap-x-6 gap-y-3 @xl:grid-cols-[2fr_3fr]">
+        <Picture article={article} className="aspect-video" />
+        <div className="flex flex-col gap-1.5">
+          <Headline
+            article={article}
+            as="h3"
+            className="text-[1.375rem] leading-[1.15]"
+          />
+          <p className={cn(SUMMARY, "line-clamp-4 text-[0.9375rem] leading-[1.45]")}>
+            {article.description}
+          </p>
+          <Footer
+            article={article}
+            open={commenting}
+            onToggle={() => setCommenting(!commenting)}
+          />
+        </div>
+        {commenting && (
+          <ArticleComments article={article} className="col-span-full" />
+        )}
+      </article>
+    </div>
   );
 }
 
@@ -179,68 +253,115 @@ function TopStory({ article }: { article: Article }) {
 function Story({ article }: { article: Article }) {
   const [commenting, setCommenting] = useState(false);
   return (
-    <article className="border-t border-border py-4">
-      <div className="flex items-start gap-4">
+    <article className="relative border-b border-dotted border-(--news-ink)/40 py-5">
+      <div className="flex items-start gap-5">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <h3 className="font-serif text-base leading-snug font-semibold">
-            {article.title}
-          </h3>
-          <p className="line-clamp-3 text-muted-foreground">
+          <Headline article={article} as="h3" className="text-lg leading-[1.2]" />
+          <p className={cn(SUMMARY, "line-clamp-3 leading-[1.45]")}>
             {article.description}
           </p>
-          <CommentsButton
+          <Footer
             article={article}
             open={commenting}
             onToggle={() => setCommenting(!commenting)}
           />
         </div>
-        <Picture
-          article={article}
-          className="aspect-[4/3] w-28 shrink-0 rounded-lg"
-        />
+        <Picture article={article} className="aspect-[4/3] w-32 shrink-0" />
       </div>
-      {commenting && (
-        <ArticleComments article={article} className="mt-3 pt-3" />
-      )}
+      {commenting && <ArticleComments article={article} className="mt-3" />}
     </article>
   );
 }
 
-function Publisher({ bot }: { bot: string }) {
-  const instance = useChats((chats) => chats.instances[bot]);
+/** A part of the page under its name. */
+function Part({
+  name,
+  className,
+  children,
+}: {
+  name: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  const id = useId();
   return (
-    <a
-      {...linkTo({ page: "bots", bot })}
-      className="flex items-center gap-1.5 font-medium text-foreground hover:underline"
-    >
-      <Squishmoji
-        {...botAvatar(bot, instance?.avatar)}
-        size="1.25rem"
-        className="shrink-0"
-      />
-      {instance?.name ?? bot}
-    </a>
+    <section aria-labelledby={id} className="flex flex-col gap-6">
+      <h2 id={id} className={LABEL}>
+        {name}
+      </h2>
+      <div className={className}>{children}</div>
+    </section>
   );
 }
 
-function Masthead({ edition: { bot, publishedAt } }: { edition: Edition }) {
+/** The day of the edition, in full, as a newspaper's dateline has it. */
+const dateline = (publishedAt: string) =>
+  new Date(publishedAt).toLocaleDateString(undefined, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+
+/** The page's name over the day of the edition. */
+function Masthead({ edition: { publishedAt } }: { edition: Edition }) {
   return (
-    <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b-2 border-foreground pb-3">
-      <h1 className="font-serif text-4xl leading-none font-bold">News</h1>
-      <p className="flex items-center gap-1.5 text-muted-foreground">
-        Published
-        {bot !== undefined && (
-          <>
-            {" by "}
-            <Publisher bot={bot} />
-          </>
-        )}
-        <span aria-hidden>·</span>
-        <time dateTime={publishedAt} title={new Date(publishedAt).toLocaleString()}>
-          {whenPosted(publishedAt)}
-        </time>
-      </p>
+    <header className="flex flex-col">
+      <h1 className="self-center pb-4 font-serif text-[clamp(3rem,2rem+5cqi,5rem)] leading-none font-bold tracking-[-0.03em] text-(--news-accent)">
+        News
+      </h1>
+      <time
+        dateTime={publishedAt}
+        title={new Date(publishedAt).toLocaleString()}
+        className="border-t border-(--news-ink) py-2.5 text-center font-mono text-xs tracking-[0.08em] text-(--news-muted) uppercase"
+      >
+        {dateline(publishedAt)}
+      </time>
+      <Band />
     </header>
+  );
+}
+
+/** An edition as a news site lays it out: the lead, a row of top stories, then the rest. */
+export function FrontPage({ edition }: { edition: Edition }) {
+  const [lead, ...rest] = inOrder(edition.articles);
+  const top = rest.slice(0, TOP_STORIES);
+  const more = rest.slice(TOP_STORIES);
+  return (
+    <main className="news h-full overflow-y-auto bg-(--news-paper) text-(--news-ink)">
+      <div className="mx-auto max-w-6xl px-6 pt-8 pb-24 @container">
+        <div className="flex flex-col gap-10">
+          <Masthead edition={edition} />
+          {lead !== undefined && <Lead article={lead} />}
+          {top.length > 0 && (
+            <>
+              <Band />
+              <Part
+                name="Top stories"
+                className="grid gap-8 @3xl:auto-cols-fr @3xl:grid-flow-col"
+              >
+                {top.map((article) => (
+                  <TopStory key={article.id} article={article} />
+                ))}
+              </Part>
+            </>
+          )}
+          {more.length > 0 && (
+            <>
+              <Band />
+              <Part
+                name="More news"
+                className="-mt-5 grid gap-x-10 @3xl:grid-cols-2"
+              >
+                {more.map((article) => (
+                  <Story key={article.id} article={article} />
+                ))}
+              </Part>
+            </>
+          )}
+        </div>
+      </div>
+    </main>
   );
 }
 
@@ -256,35 +377,5 @@ export function News() {
       </main>
     );
   }
-  const [lead, ...rest] = inOrder(edition.articles);
-  const top = rest.slice(0, TOP_STORIES);
-  const more = rest.slice(TOP_STORIES);
-  return (
-    <main className="h-full overflow-y-auto px-6 pt-6 pb-24">
-      <div className="@container mx-auto flex max-w-5xl flex-col gap-6">
-        <Masthead edition={edition} />
-        {lead !== undefined && <Lead article={lead} />}
-        {top.length > 0 && (
-          <section
-            aria-label="Top stories"
-            className="grid gap-4 @2xl:grid-cols-3"
-          >
-            {top.map((article) => (
-              <TopStory key={article.id} article={article} />
-            ))}
-          </section>
-        )}
-        {more.length > 0 && (
-          <section
-            aria-label="More news"
-            className="grid gap-x-8 @2xl:grid-cols-2"
-          >
-            {more.map((article) => (
-              <Story key={article.id} article={article} />
-            ))}
-          </section>
-        )}
-      </div>
-    </main>
-  );
+  return <FrontPage edition={edition} />;
 }

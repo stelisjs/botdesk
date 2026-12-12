@@ -1,4 +1,5 @@
 import { Chat } from "stelisjs/react";
+import { AppsPage } from "./AppsPage.tsx";
 import { Bots } from "./Bots.tsx";
 import { Databases } from "./Databases.tsx";
 import { desktop } from "./desktop.ts";
@@ -36,6 +37,8 @@ function Page({ route }: { route: Exclude<Route, { page: "messages" }> }) {
       return <Databases open={route.table} />;
     case "news":
       return <News />;
+    case "apps":
+      return <AppsPage />;
   }
 }
 

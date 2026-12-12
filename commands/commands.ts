@@ -66,3 +66,12 @@ export const ListBotFiles = query(
     }),
   },
 );
+
+const RailApp = z.object({
+  app: z.string().min(1).describe("The name of the app's plugin."),
+});
+
+/** Takes the app's page off the rail. */
+export const HideAppFromRail = command("HideAppFromRail", RailApp);
+
+export const ShowAppInRail = command("ShowAppInRail", RailApp);

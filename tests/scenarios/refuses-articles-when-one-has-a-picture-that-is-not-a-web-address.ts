@@ -22,12 +22,15 @@ export const bots: Record<string, FakeBot> = {
           {
             title: "Archiving old streams without downtime",
             description: "A team moved four years of events to cold storage.",
+            picture: "https://example.com/archive.jpg",
+            link: "https://example.com/archive",
             priority: 1,
           },
           {
             title: "A talk on process managers",
             description: "The recording is online.",
             picture: "./talk.png",
+            link: "https://example.com/talk",
             priority: 2,
           },
         ],
