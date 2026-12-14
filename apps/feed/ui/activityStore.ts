@@ -3,7 +3,7 @@ import {
   ActivityEvent,
   emptyActivity,
   reduceActivity,
-} from "../../projections/activity.ts";
+} from "../activity.ts";
 
 export const activityStore = createStore({
   commands: {},

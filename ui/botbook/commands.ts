@@ -1,11 +1,6 @@
 import { uiCommand } from "stelisjs/events";
 import { z } from "zod";
 
-export const OpenConversation = uiCommand(
-  "OpenConversation",
-  z.object({ channel: z.string().min(1) }),
-);
-
 /** Shows a conversation in the chat: a direct message by its bot, a channel by its id. */
 export const ShowConversation = uiCommand(
   "ShowConversation",

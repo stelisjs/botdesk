@@ -2,11 +2,7 @@ import { useEffect } from "react";
 import { appOf, AppSquare, type App } from "./apps.tsx";
 import { Badge } from "./components/ui/badge.tsx";
 import { Switch } from "./components/ui/switch.tsx";
-import {
-  useProfile,
-  useProfileCommands,
-  type Plugin,
-} from "./profileStore.ts";
+import { useApps, useAppsCommands, type Plugin } from "./appsStore.ts";
 import { useRail, useRailCommands } from "./railStore.ts";
 import { linkTo } from "./route.ts";
 
@@ -60,10 +56,10 @@ function AppCard({ plugin: { name, description } }: { plugin: Plugin }) {
 
 /** Every app that is enabled, with what it is for and whether its page is on the rail. */
 export function AppsPage() {
-  const apps = useProfile((page) => page.apps);
-  const refused = useProfile((page) => page.refused.apps);
+  const apps = useApps((list) => list.apps);
+  const refused = useApps((list) => list.refused);
   const railRefused = useRail((rail) => rail.refused);
-  const { ListApps } = useProfileCommands();
+  const { ListApps } = useAppsCommands();
   useEffect(() => {
     ListApps();
   }, []);

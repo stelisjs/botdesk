@@ -20,7 +20,7 @@ export const fits = (type: FieldType, value: Value) =>
 
 export const unknownTable = (name: string) =>
   new Error(
-    `There is no table named "${name}". List them with database.ListTables, or make it with database.CreateTable.`,
+    `There is no table named "${name}". List them with news.ListTables, or make it with news.CreateTable.`,
   );
 
 export const fieldsOf = ({ fields }: Table) =>

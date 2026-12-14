@@ -4,11 +4,11 @@ import { expect } from "vitest";
 import {
   ListTables,
   SaveEntries,
-} from "../../apps/database/commands.ts";
-import { TableCreated } from "../../apps/database/events.ts";
+} from "../../apps/news/database/commands.ts";
+import { TableCreated } from "../../apps/news/database/events.ts";
 import {
   ask,
-  databaseBot,
+  newsBot,
   companies,
   companyFields,
   directMessage,
@@ -24,7 +24,7 @@ const newsFields = [
 export default {
   description: "ListTables gives each table's fields and number of entries",
   given: [
-    databaseBot("hunter", "Hunter"),
+    newsBot("hunter", "Hunter"),
     ...directMessage("hunter", "Hunter"),
     companies("scout"),
     TableCreated.create({

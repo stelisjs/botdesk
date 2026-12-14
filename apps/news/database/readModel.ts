@@ -2,7 +2,7 @@ import { defineReadModel } from "stelisjs/read-model/sqlite";
 import { TableCreated, EntrySaved, FieldsAdded } from "./events.ts";
 
 export const databaseDb = defineReadModel({
-  file: "apps/database/database.db",
+  file: "apps/news/database.db",
   events: [TableCreated, FieldsAdded, EntrySaved],
   schema: `
     create table tables (

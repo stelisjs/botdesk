@@ -32,15 +32,15 @@ vi.mock("../../ui/botbook/railStore.ts", async () => {
   };
 });
 
-vi.mock("../../ui/botbook/profileStore.ts", async (original) => {
+vi.mock("../../ui/botbook/appsStore.ts", async (original) => {
   const actual =
-    await original<typeof import("../../ui/botbook/profileStore.ts")>();
+    await original<typeof import("../../ui/botbook/appsStore.ts")>();
   const { fakeStore } = await import("./fakeStore.ts");
   const store = fakeStore({
-    commands: actual.profileCommands,
-    handlers: actual.profileHandlers,
-    reduce: actual.reduceProfile,
-    initial: actual.emptyProfile,
+    commands: actual.appsCommands,
+    handlers: actual.appsHandlers,
+    reduce: actual.reduceApps,
+    initial: actual.noApps,
     sendCommand: async () => ({ status: "done" }),
     query: async (query: PendingCommand) => {
       if (query.type !== "stelis.ListPlugins") {
@@ -55,8 +55,8 @@ vi.mock("../../ui/botbook/profileStore.ts", async (original) => {
   stores.push(store);
   return {
     ...actual,
-    useProfile: store.useStore,
-    useProfileCommands: store.useCommands,
+    useApps: store.useStore,
+    useAppsCommands: store.useCommands,
   };
 });
 
@@ -84,38 +84,46 @@ async function render(plugins: unknown[] | Error) {
   return container;
 }
 
-const database = {
-  name: "database",
-  description: "Tables that bots share and fill",
-  tools: ["ListTables"],
+const feed = {
+  name: "feed",
+  description: "A feed of what bots post, with your comments under each post",
+  tools: ["feed.Post"],
+};
+
+const news = {
+  name: "news",
+  description: "A front page of articles that bots publish",
+  tools: ["news.PublishArticles"],
 };
 
 const weather = { name: "weather", tools: ["Forecast"] };
 
 test("the page lists each app as enabled, by the name the rail gives it, with what it is for", async () => {
-  const page = await render([database, weather]);
+  const page = await render([feed, news, weather]);
 
   expect(page.querySelector("h1")?.textContent).toBe("Apps");
   const apps = [...page.querySelectorAll("article")];
   expect(apps.map((app) => app.querySelector("h2")?.textContent)).toEqual([
-    "Databases",
+    "Feed",
+    "News",
     "weather",
   ]);
   expect(apps.map((app) => app.querySelector("p")?.textContent)).toEqual([
-    "Tables that bots share and fill",
+    "A feed of what bots post, with your comments under each post",
+    "A front page of articles that bots publish",
     undefined,
   ]);
   expect(
     apps.map(
       (app) => app.querySelector('[data-slot="badge"]')?.textContent,
     ),
-  ).toEqual(["Enabled", "Enabled"]);
+  ).toEqual(["Enabled", "Enabled", "Enabled"]);
   expect(
     apps.map((app) =>
       (app.querySelector('[aria-hidden="true"]') as HTMLElement).style
         .backgroundColor,
     ),
-  ).toEqual(["#8554fd", "#a3a3a3"]);
+  ).toEqual(["#8554fd", "#e54d2e", "#a3a3a3"]);
 });
 
 const switches = (page: HTMLElement) =>
@@ -123,8 +131,7 @@ const switches = (page: HTMLElement) =>
 
 test("an app with a page has a switch for the sidebar, on while the rail shows the app, and its name opens the page", async () => {
   rail.page = { hidden: ["news"] };
-  const news = { name: "news", tools: ["PublishArticles"] };
-  const page = await render([database, news, weather]);
+  const page = await render([feed, news, weather]);
 
   expect(
     switches(page).map((each) => [
@@ -132,28 +139,28 @@ test("an app with a page has a switch for the sidebar, on while the rail shows t
       each.getAttribute("aria-checked"),
     ]),
   ).toEqual([
-    ["Show Databases in sidebar", "true"],
+    ["Show Feed in sidebar", "true"],
     ["Show News in sidebar", "false"],
   ]);
 
   await act(async () => switches(page)[0]!.click());
   await act(async () => switches(page)[1]!.click());
   expect(sent).toEqual([
-    HideAppFromRail.create({ app: "database" }),
+    HideAppFromRail.create({ app: "feed" }),
     ShowAppInRail.create({ app: "news" }),
   ]);
 
   await act(async () =>
     [...page.querySelectorAll("a")]
-      .find((each) => each.textContent === "News")!
+      .find((each) => each.textContent === "Feed")!
       .click(),
   );
-  expect(location.pathname).toBe("/news");
+  expect(location.pathname).toBe("/feed");
 });
 
 test("the page shows why the sidebar was not changed", async () => {
   rail.page = { hidden: [], refused: "The server is not running." };
-  const page = await render([database]);
+  const page = await render([news]);
 
   expect(page.querySelector('[role="alert"]')?.textContent).toBe(
     "The server is not running.",

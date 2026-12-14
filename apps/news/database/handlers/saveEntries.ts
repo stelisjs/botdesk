@@ -15,7 +15,7 @@ function wrongIn(table: Table, entry: Entry): string | undefined {
   for (const [name, value] of Object.entries(entry)) {
     const field = fields.get(name);
     if (field === undefined) {
-      return `${table.name} has no field ${name}. Its fields are: ${describeFields(table.fields)}. Add the field with database.AddFields first`;
+      return `${table.name} has no field ${name}. Its fields are: ${describeFields(table.fields)}. Add the field with news.AddFields first`;
     }
     if (!fits(field.type, value)) {
       return `the field ${name} is ${field.type}, and ${JSON.stringify(value)} is not`;

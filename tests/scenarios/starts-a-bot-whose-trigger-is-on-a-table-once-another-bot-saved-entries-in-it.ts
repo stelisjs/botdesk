@@ -2,12 +2,12 @@ import type { BotToolResult } from "stelisjs";
 import { ChannelSystemMessagePosted } from "stelisjs/events";
 import { app, type FakeBot, type Scenario } from "stelisjs/testing";
 import { expect, vi } from "vitest";
-import { Query, SaveEntries } from "../../apps/database/commands.ts";
-import { EntrySaved } from "../../apps/database/events.ts";
-import { ask, companies, databaseBot, directMessage } from "../given.ts";
+import { Query, SaveEntries } from "../../apps/news/database/commands.ts";
+import { EntrySaved } from "../../apps/news/database/events.ts";
+import { ask, companies, newsBot, directMessage } from "../given.ts";
 
 const message = "Add the jobs at each new company to the jobs table.";
-const line = /database\.EntrySaved \(table: companies\) happened since (.+)\.$/;
+const line = /news\.EntrySaved \(table: companies\) happened since (.+)\.$/;
 
 const listed: BotToolResult[] = [];
 const read: BotToolResult[] = [];
@@ -22,8 +22,8 @@ export default {
   description:
     "a bot sets a trigger on a table's saved entries, and once another bot has saved some its turn starts with a time it reads them from",
   given: [
-    databaseBot("scout", "Scout"),
-    databaseBot("hunter", "Hunter"),
+    newsBot("scout", "Scout"),
+    newsBot("hunter", "Hunter"),
     ...directMessage("scout", "Scout"),
     ...directMessage("hunter", "Hunter"),
     companies("scout"),

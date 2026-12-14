@@ -11,9 +11,9 @@ import {
   type Scenario,
 } from "stelisjs/testing";
 import { expect } from "vitest";
-import { PostToFeed } from "../../commands/commands.ts";
-import { Posted } from "../../events/events.ts";
-import { feed } from "../../projections/feed.ts";
+import { Post } from "../../apps/feed/commands.ts";
+import { Posted } from "../../apps/feed/events.ts";
+import { feed } from "../../apps/feed/projection.ts";
 import { bot } from "../given.ts";
 
 const POST =
@@ -23,7 +23,7 @@ export default {
   description:
     "posts what a bot sends to the feed as a message in the bot's direct message",
   given: [
-    bot("scout", "Scout"),
+    bot("scout", "Scout", ["feed"]),
     ChannelOpened.create({
       channelId: "scout-dm",
       name: "Scout",
@@ -41,7 +41,7 @@ export default {
 
 export const bots: Record<string, FakeBot> = {
   scout: async (session) => {
-    await session.tool(PostToFeed, { text: POST });
+    await session.tool(Post, { text: POST });
   },
 };
 

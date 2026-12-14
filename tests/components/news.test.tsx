@@ -127,6 +127,7 @@ test("before a bot publishes, the page says where the articles come from", () =>
   expect(page.textContent).toContain(
     "A bot that uses the news app publishes its articles here.",
   );
+  expect(page.querySelector("a")?.getAttribute("href")).toBe("/news/database");
 });
 
 test("the most important article leads, three follow as top stories and the rest as more news", () => {
@@ -173,15 +174,24 @@ test("the masthead says the day of the edition, and not which bot published it",
 
   const masthead = page.querySelector("header")!;
   expect(masthead.querySelector("h1")?.textContent).toBe("News");
-  expect(masthead.textContent).toBe(
-    `News${new Date(2026, 11, 7).toLocaleDateString(undefined, {
+  expect(masthead.querySelector("time")?.textContent).toBe(
+    new Date(2026, 11, 7).toLocaleDateString(undefined, {
       weekday: "long",
       day: "numeric",
       month: "long",
       year: "numeric",
-    })}`,
+    }),
   );
-  expect(masthead.querySelector("a")).toBeNull();
+  expect(masthead.textContent).not.toContain("scout");
+});
+
+test("the masthead's Database link opens the tables the bots keep for the page", async () => {
+  const page = render({ edition: edition([article("Lead", 1)]) });
+
+  const links = [...page.querySelectorAll<HTMLAnchorElement>("header a")];
+  expect(links.map((each) => each.textContent)).toEqual(["Database"]);
+  await act(async () => links[0]!.click());
+  expect(location.pathname).toBe("/news/database");
 });
 
 test("an article's headline opens the original article outside the page, and the article names its site", () => {

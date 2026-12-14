@@ -1,6 +1,6 @@
 import { app, state, type FakeBot, type Scenario } from "stelisjs/testing";
 import { expect } from "vitest";
-import { activity } from "../../projections/activity.ts";
+import { activity } from "../../apps/feed/activity.ts";
 import { ask, bot, directMessage } from "../given.ts";
 
 export default {

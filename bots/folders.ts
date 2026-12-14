@@ -1,16 +1,3 @@
-import { z } from "zod";
-
-/** A file or folder in a bot's folder, as its Files tab lists it. */
-export const BotFile = z.object({
-  name: z.string(),
-  folder: z.boolean(),
-  /** In bytes. */
-  size: z.number(),
-  /** When it last changed, as an ISO string. */
-  modified: z.string(),
-});
-export type BotFile = z.infer<typeof BotFile>;
-
 /** `Job Hunter` works in `job-hunter`. */
 export const folderName = (name: string) =>
   name

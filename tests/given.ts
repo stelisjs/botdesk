@@ -15,8 +15,8 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { app } from "stelisjs/testing";
-import { TableCreated } from "../apps/database/events.ts";
-import type { Field } from "../apps/database/schema.ts";
+import { TableCreated } from "../apps/news/database/events.ts";
+import type { Field } from "../apps/news/database/schema.ts";
 import { ClaudeSetUp, UserNamed } from "../events/events.ts";
 
 export const botWithoutFolder = (
@@ -36,9 +36,9 @@ export const botWithoutFolder = (
 export const bot = (id: string, name: string, plugins: string[] = []) =>
   BotCreated.create({ ...botWithoutFolder(id, name, plugins).payload, folder });
 
-/** A bot with **table** ticked in its form. */
-export const databaseBot = (id: string, name: string) =>
-  bot(id, name, ["database"]);
+/** A bot with **news** ticked in its form, which gives it the tables too. */
+export const newsBot = (id: string, name: string) =>
+  bot(id, name, ["news"]);
 
 /** The bot's direct message with the user. */
 export const directMessage = (id: string, name: string) => [

@@ -49,38 +49,35 @@ const current = (page: HTMLElement) =>
     .filter((each) => each.getAttribute("aria-current") === "page")
     .map((each) => each.textContent);
 
-test("the rail lists Feed, Messages, then each app with a page, and Apps at its foot", () => {
+test("the rail lists Messages, then each app with a page, and Apps at its foot", () => {
   const page = render("/");
 
   expect(links(page).map((each) => each.textContent)).toEqual([
-    "Feed",
     "Messages",
-    "Databases",
+    "Feed",
     "News",
     "Apps",
   ]);
   expect(links(page).map((each) => each.getAttribute("href"))).toEqual([
-    "/",
     "/messages",
-    "/databases",
+    "/feed",
     "/news",
     "/apps",
   ]);
 });
 
-test("a line parts the pages of the apps from Feed and Messages", () => {
+test("a line parts the pages of the apps from Messages", () => {
   const page = render("/");
 
   const line = page.querySelector("nav hr")!;
   expect(line.previousElementSibling?.textContent).toBe("Messages");
-  expect(line.nextElementSibling?.textContent).toBe("Databases");
+  expect(line.nextElementSibling?.textContent).toBe("Feed");
 });
 
 test("an app taken off the rail is left out, and the line with the last of them", () => {
-  state.rail = { hidden: ["database"] };
+  state.rail = { hidden: ["feed"] };
   const page = render("/");
   expect(links(page).map((each) => each.textContent)).toEqual([
-    "Feed",
     "Messages",
     "News",
     "Apps",
@@ -88,10 +85,9 @@ test("an app taken off the rail is left out, and the line with the last of them"
   expect(page.querySelector("nav hr")).not.toBeNull();
   act(() => root?.unmount());
 
-  state.rail = { hidden: ["database", "news"] };
+  state.rail = { hidden: ["feed", "news"] };
   const bare = render("/");
   expect(links(bare).map((each) => each.textContent)).toEqual([
-    "Feed",
     "Messages",
     "Apps",
   ]);
@@ -102,7 +98,6 @@ test("the rail shows no app until it knows which are off it", () => {
   state.rail = {};
 
   expect(links(render("/")).map((each) => each.textContent)).toEqual([
-    "Feed",
     "Messages",
     "Apps",
   ]);
@@ -112,31 +107,29 @@ test("the rail marks Apps on the Apps page", () => {
   expect(current(render("/apps"))).toEqual(["Apps"]);
 });
 
-test("the rail marks the open page, and a click on Databases opens that page", async () => {
+test("the rail marks the open page, and a click on Feed opens that page", async () => {
   const page = render("/");
 
-  expect(current(page)).toEqual(["Feed"]);
-  await act(async () => link(page, "Databases").click());
-  expect(location.pathname).toBe("/databases");
-  expect(current(page)).toEqual(["Databases"]);
-
+  expect(current(page)).toEqual(["Messages"]);
   await act(async () => link(page, "Feed").click());
-  expect(location.pathname).toBe("/");
+  expect(location.pathname).toBe("/feed");
   expect(current(page)).toEqual(["Feed"]);
+
+  await act(async () => link(page, "Messages").click());
+  expect(location.pathname).toBe("/messages");
+  expect(current(page)).toEqual(["Messages"]);
 });
 
-test("the rail marks Databases while a table is open", () => {
-  const page = render("/databases/companies");
-
-  expect(current(page)).toEqual(["Databases"]);
-});
-
-test("the rail marks News on the News page", () => {
+test("the rail marks News on the News page, and while its database or a table is open", async () => {
   expect(current(render("/news"))).toEqual(["News"]);
-});
+  act(() => root?.unmount());
+  expect(current(render("/news/database"))).toEqual(["News"]);
+  act(() => root?.unmount());
+  const page = render("/news/database/companies");
+  expect(current(page)).toEqual(["News"]);
 
-test("the rail marks nothing on a bot's page", () => {
-  expect(current(render("/bots/scout/files"))).toEqual([]);
+  await act(async () => link(page, "News").click());
+  expect(location.pathname).toBe("/news");
 });
 
 test("the rail marks Messages while a conversation is open", () => {

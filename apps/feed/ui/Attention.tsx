@@ -9,8 +9,8 @@ import {
   type Posting,
   type Running,
 } from "./attention.ts";
-import { useCommands } from "./store.ts";
-import { whenPosted } from "./when.ts";
+import { whenPosted } from "../../../ui/botbook/when.ts";
+import { useFeedCommands } from "./feedStore.ts";
 
 function Section({
   title,
@@ -43,7 +43,7 @@ function Item({
   const instance = useChats((chats) =>
     bot === undefined ? undefined : chats.instances[bot],
   );
-  const { OpenConversation } = useCommands();
+  const { OpenConversation } = useFeedCommands();
   return (
     <li>
       <button

@@ -6,7 +6,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { NameUser, SetUpClaude } from "../../commands/commands.ts";
 import { SETUP_STOPPED } from "../../projections/setup.ts";
 import { App } from "../../ui/botbook/App.tsx";
-import type { DatabasePage } from "../../ui/botbook/databaseStore.ts";
+import type { DatabasePage } from "../../apps/news/ui/databaseStore.ts";
 import type { Desktop } from "../../ui/botbook/desktop.ts";
 import type { SetupPage } from "../../ui/botbook/setupStore.ts";
 
@@ -39,12 +39,16 @@ vi.mock("../../ui/botbook/setupStore.ts", async () => {
 });
 
 vi.mock("../../ui/botbook/store.ts", () => ({
-  useStore: <Selected,>(select: (feed: { posts: [] }) => Selected) =>
-    select({ posts: [] }),
   useCommands: () => ({}),
 }));
 
-vi.mock("../../ui/botbook/activityStore.ts", () => ({
+vi.mock("../../apps/feed/ui/feedStore.ts", () => ({
+  useFeed: <Selected,>(select: (feed: { posts: [] }) => Selected) =>
+    select({ posts: [] }),
+  useFeedCommands: () => ({}),
+}));
+
+vi.mock("../../apps/feed/ui/activityStore.ts", () => ({
   useActivity: <Selected,>(select: (activity: { latest: [] }) => Selected) =>
     select({ latest: [] }),
 }));
@@ -55,11 +59,12 @@ vi.mock("../../ui/botbook/railStore.ts", () => ({
   useRailCommands: () => ({}),
 }));
 
-vi.mock("../../ui/botbook/profileStore.ts", () => ({
-  useProfileCommands: () => ({}),
+vi.mock("../../apps/news/ui/newsStore.ts", () => ({
+  useNews: <Selected,>(select: (page: { edition: null }) => Selected) =>
+    select({ edition: null }),
 }));
 
-vi.mock("../../ui/botbook/databaseStore.ts", () => ({
+vi.mock("../../apps/news/ui/databaseStore.ts", () => ({
   useDatabase: <Selected,>(select: (page: DatabasePage) => Selected) =>
     select({ tables: {}, changes: {}, entries: {} }),
   useDatabaseCommands: () => ({}),
@@ -105,10 +110,7 @@ afterEach(() => {
 
 function inBotbooksWindow(...picked: (string | undefined)[]) {
   const pickFolder = vi.fn(async (_defaultPath?: string) => picked.shift());
-  const showInFolder = vi.fn(async (_path: string) => {});
-  Object.assign(window, {
-    botbook: { pickFolder, showInFolder } satisfies Desktop,
-  });
+  Object.assign(window, { botbook: { pickFolder } satisfies Desktop });
   return pickFolder;
 }
 
@@ -155,7 +157,7 @@ test("before setup, the page first asks what the bots should call the user", asy
   );
   expect(currentStep()).toBe("1Your name");
   expect(page.querySelector('nav[aria-label="Botbook"]')).toBeNull();
-  expect(page.textContent).not.toContain("Your bots post here");
+  expect(document.querySelector('[data-testid="chat"]')).toBeNull();
   expect(field()).toBeNull();
 
   await act(async () => type(nameField(), "  Dom  "));
@@ -194,7 +196,6 @@ test("a setup from before Botbook asked for a name asks for it and nothing else"
   const page = render({ status: "done", folder: "/Users/me/bots" });
 
   expect(currentStep()).toBe("1Your name");
-  expect(page.textContent).not.toContain("Your bots post here");
   expect(document.querySelector('[data-testid="chat"]')).toBeNull();
 
   await act(async () => type(nameField(), "Dom"));
@@ -209,7 +210,6 @@ test("once the user has a name, the page asks for the folder and starts Claude i
     "Confirm a Claude Code session",
   );
   expect(currentStep()).toBe("2Claude Code");
-  expect(page.textContent).not.toContain("Your bots post here");
   expect(document.querySelector('[data-testid="chat"]')).toBeNull();
   expect(terminal()).toBeNull();
   expect(button("Start").hasAttribute("disabled")).toBe(true);
@@ -269,15 +269,21 @@ test("a refused folder shows why under the field", () => {
   );
 });
 
-test("once Claude is set up, the page shows the feed and the chat", () => {
+test("once Claude is set up, the page opens on Messages, where the chat is the page", () => {
   const page = render({ name: "Dom", status: "done", folder: "/Users/me/bots" });
 
   expect(page.textContent).not.toContain("Confirm a Claude Code session");
-  expect(page.textContent).toContain("Your bots post here");
   expect(document.querySelector('[data-testid="chat"]')).not.toBeNull();
+  expect(chat.props!.launcher).toBe("page");
+  expect(
+    page
+      .querySelector('nav[aria-label="Botbook"] a[aria-current="page"]')
+      ?.textContent,
+  ).toBe("Messages");
+  expect(page.textContent).not.toContain("Your bots post here");
 });
 
-test("once Claude is set up, the rail switches between the feed and the databases", async () => {
+test("once Claude is set up, the rail switches between Messages, the feed and the news, which has its database", async () => {
   const page = render({ name: "Dom", status: "done", folder: "/Users/me/bots" });
   const link = (name: string) =>
     [
@@ -286,16 +292,30 @@ test("once Claude is set up, the rail switches between the feed and the database
       ),
     ].find((each) => each.textContent === name)!;
 
+  expect(link("Messages").getAttribute("aria-current")).toBe("page");
+  await act(async () => link("Feed").click());
+  expect(location.pathname).toBe("/feed");
   expect(link("Feed").getAttribute("aria-current")).toBe("page");
-  await act(async () => link("Databases").click());
-  expect(location.pathname).toBe("/databases");
-  expect(link("Databases").getAttribute("aria-current")).toBe("page");
-  expect(page.textContent).toContain("No tables yet");
+  expect(page.textContent).toContain("Your bots post here");
+
+  await act(async () => link("News").click());
+  expect(location.pathname).toBe("/news");
+  expect(link("News").getAttribute("aria-current")).toBe("page");
+  expect(page.textContent).toContain("No news yet");
   expect(page.textContent).not.toContain("Your bots post here");
 
-  await act(async () => link("Feed").click());
-  expect(location.pathname).toBe("/");
-  expect(page.textContent).toContain("Your bots post here");
+  await act(async () =>
+    [...page.querySelectorAll("a")]
+      .find((each) => each.textContent === "Database")!
+      .click(),
+  );
+  expect(location.pathname).toBe("/news/database");
+  expect(link("News").getAttribute("aria-current")).toBe("page");
+  expect(page.textContent).toContain("No tables yet");
+
+  await act(async () => link("Messages").click());
+  expect(location.pathname).toBe("/messages");
+  expect(chat.props!.launcher).toBe("page");
 });
 
 test("the page shows nothing until it knows whether Claude is set up", () => {
@@ -353,6 +373,7 @@ test("outside Botbook's window, the chat asks for a conversation's folder as a t
 });
 
 test("on the other pages the chat is the dock, and what would open its dialog goes to the Messages page", async () => {
+  history.replaceState(null, "", "/feed");
   render({ name: "Dom", status: "done", folder: "/Users/me/bots" });
 
   expect(chat.props!.launcher).toBe("dock");

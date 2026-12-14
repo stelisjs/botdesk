@@ -11,14 +11,14 @@ import {
   ListTables,
   Query,
   SaveEntries,
-} from "../../apps/database/commands.ts";
+} from "../../apps/news/database/commands.ts";
 import {
   TableCreated,
   EntrySaved,
-} from "../../apps/database/events.ts";
+} from "../../apps/news/database/events.ts";
 import {
   ask,
-  databaseBot,
+  newsBot,
   companyFields,
   directMessage,
 } from "../given.ts";
@@ -29,8 +29,8 @@ export default {
   description:
     "a bot makes a table and saves entries, and another bot reads them with Query",
   given: [
-    databaseBot("scout", "Scout"),
-    databaseBot("hunter", "Hunter"),
+    newsBot("scout", "Scout"),
+    newsBot("hunter", "Hunter"),
     ...directMessage("scout", "Scout"),
     ...directMessage("hunter", "Hunter"),
   ],

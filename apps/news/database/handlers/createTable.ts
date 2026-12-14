@@ -7,7 +7,7 @@ import { describeFields, repeatedField } from "./fields.ts";
 
 const taken = ({ name, key, fields }: Table) =>
   new Error(
-    `A table named "${name}" already exists. Its key is ${key} and its fields are: ${describeFields(fields)}. Save to it, or add the fields it lacks with database.AddFields.`,
+    `A table named "${name}" already exists. Its key is ${key} and its fields are: ${describeFields(fields)}. Save to it, or add the fields it lacks with news.AddFields.`,
   );
 
 export default defineHandler({

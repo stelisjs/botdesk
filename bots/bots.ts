@@ -1,6 +1,5 @@
 import { defineBotTemplate } from "stelisjs/bots/claude";
 import { z } from "zod";
-import { PostToFeed } from "../commands/commands.ts";
 import { setup } from "../projections/setup.ts";
 import { applyChoices, readLibrary } from "./library.ts";
 import { makeFolder } from "./makeFolder.ts";
@@ -16,7 +15,7 @@ export const claude = defineBotTemplate({
   name: "claude",
   model: "sonnet",
   effort: "high",
-  tools: [PostToFeed.name],
+  tools: [],
   instructions: [
     "Keep what you write to the user short.",
     "A reply in a conversation each takes a few sentences.",

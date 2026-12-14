@@ -10,8 +10,10 @@ import {
   type GetState,
   type StelisConfig,
 } from "stelisjs";
-import { table } from "./apps/database/plugin.ts";
-import { tables } from "./apps/database/projection.ts";
+import { activity } from "./apps/feed/activity.ts";
+import { feedPlugin } from "./apps/feed/plugin.ts";
+import { feed } from "./apps/feed/projection.ts";
+import { tables } from "./apps/news/database/projection.ts";
 import { news } from "./apps/news/plugin.ts";
 import { frontPage } from "./apps/news/projection.ts";
 import { claude } from "./bots/bots.ts";
@@ -19,15 +21,10 @@ import { readLibrary, serverOptions, skillOptions } from "./bots/library.ts";
 import * as commands from "./commands/commands.ts";
 import * as events from "./events/events.ts";
 import applyBotChoices from "./handlers/applyBotChoices.ts";
-import listBotFiles from "./handlers/listBotFiles.ts";
-import makeBotFolder from "./handlers/makeBotFolder.ts";
 import nameUser from "./handlers/nameUser.ts";
-import postToFeed from "./handlers/postToFeed.ts";
 import { hideAppFromRail, showAppInRail } from "./handlers/railApps.ts";
 import setUpClaude from "./handlers/setUpClaude.ts";
 import { applyBotChoices as applyBotChoicesManager } from "./process-managers/applyBotChoices.ts";
-import { activity } from "./projections/activity.ts";
-import { feed } from "./projections/feed.ts";
 import { rail } from "./projections/rail.ts";
 import { setup } from "./projections/setup.ts";
 
@@ -46,24 +43,21 @@ export default {
   }),
   events,
   commands,
-  plugins: [table, news],
+  plugins: [feedPlugin, news],
   handlers: [
     executeCliCommandHandler,
     reopenRunHandler,
     runAgentSessionHandler,
     readSessionTitleHandler,
     ...channelHandlers,
-    postToFeed,
     nameUser,
     setUpClaude,
-    makeBotFolder,
-    listBotFiles,
     applyBotChoices,
     hideAppFromRail,
     showAppInRail,
   ],
   processManagers: { applyBotChoices: applyBotChoicesManager },
-  cacheProjections: [feed, setup, activity, rail],
+  cacheProjections: [setup, rail],
   agents: {
     claude: {
       allowedTools: [
@@ -83,7 +77,6 @@ export default {
     servers: async ({ getState }) => serverOptions(await libraryOf(getState)),
     skills: async ({ getState }) => skillOptions(await libraryOf(getState)),
   },
-  mcp: { tools: [commands.PostToFeed] },
   ui: [
     {
       port: Number(process.env.BOTBOOK_UI_PORT ?? 4472),

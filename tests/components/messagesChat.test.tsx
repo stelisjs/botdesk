@@ -157,11 +157,20 @@ test("an address for a conversation the chats do not have goes to /messages", ()
 });
 
 test("on another page the chat is the dock, and opening its dialog goes to the Messages page", async () => {
-  render("/");
+  render("/feed");
   expect(placement).toMatchObject({ launcher: "dock", open: false });
   expect(placement!.onShow).toBeUndefined();
 
   await act(async () => placement!.onOpenChange!(true));
 
   expect(location.pathname).toBe("/messages");
+});
+
+test("an address that is no page is the Messages page", () => {
+  render("/");
+  expect(placement!.launcher).toBe("page");
+
+  act(() => root?.unmount());
+  render("/bots/scout");
+  expect(placement!.launcher).toBe("page");
 });

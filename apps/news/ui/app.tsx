@@ -7,7 +7,7 @@ const NewsIcon = railIcon(
   "M7 9v8M11 8h6M11 12h6M11 16h3",
 );
 
-/** The news app as Botbook's rail and a bot's Apps tab show it. */
+/** The news app as Botbook's rail and its Apps page show it. */
 export const newsApp: App = {
   label: "News",
   icon: NewspaperIcon,

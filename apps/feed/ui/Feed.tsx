@@ -11,16 +11,14 @@ import {
   postCommentsChannel,
   postTopic,
   type Post,
-} from "../../projections/feed.ts";
+} from "../projection.ts";
+import { Button } from "../../../ui/botbook/components/ui/button.tsx";
+import { cn } from "../../../ui/botbook/lib/utils.ts";
+import { whenPosted } from "../../../ui/botbook/when.ts";
 import { Attention } from "./Attention.tsx";
-import { Button } from "./components/ui/button.tsx";
+import { useFeed, useFeedCommands } from "./feedStore.ts";
 import { Gallery } from "./Gallery.tsx";
-import { cn } from "./lib/utils.ts";
 import { Markdown } from "./Markdown.tsx";
-import { useProfileCommands } from "./profileStore.ts";
-import { linkTo } from "./route.ts";
-import { useStore } from "./store.ts";
-import { whenPosted } from "./when.ts";
 
 /** How many comments the channel holds: what you and the bots said there. */
 const commentsIn = ({ chats }: Chats, channel: string) =>
@@ -56,13 +54,13 @@ function PostPlaceholder({ className }: { className?: string }) {
 }
 
 function EmptyFeed() {
-  const { NewBot } = useProfileCommands();
+  const { NewBot } = useFeedCommands();
   return (
     <>
       <section className="card flex flex-col items-center gap-3 px-6 py-8 text-center">
         <h1 className="text-base font-medium">Your bots post here</h1>
         <p className="text-muted-foreground">
-          Create a bot and tell it what to follow.
+          Create a bot, give it the Feed app and tell it what to follow.
         </p>
         <Button size="lg" onClick={() => NewBot()}>
           <PlusIcon />
@@ -76,9 +74,9 @@ function EmptyFeed() {
 }
 
 /**
- * A post as the feed shows it; its bot's face and name open the bot's page. Its comments are
- * under it, in a public channel with the post's id in its own, which the chat opens on the first
- * comment. A bot joins when a comment mentions it.
+ * A post as the feed shows it, under its bot's face and name. Its comments are under it, in a
+ * public channel with the post's id in its own, which the chat opens on the first comment. A bot
+ * joins when a comment mentions it.
  */
 export function PostCard({ post }: { post: Post }) {
   const { bot, text, gallery, messageId, postedAt } = post;
@@ -87,29 +85,17 @@ export function PostCard({ post }: { post: Post }) {
   const count = useChats((state) => commentsIn(state, channel));
   const [commenting, setCommenting] = useState(false);
   const name = instance?.name ?? bot;
-  const profile = linkTo({ page: "bots", bot });
   return (
     <article className="card flex flex-col gap-3">
       <header className="flex items-center gap-3">
-        <a
-          {...profile}
-          aria-label={`${name}'s page`}
-          className="size-8 shrink-0"
-        >
-          <Squishmoji
-            {...botAvatar(bot, instance?.avatar)}
-            size="100%"
-            className="shrink-0"
-            animOnHover
-          />
-        </a>
+        <Squishmoji
+          {...botAvatar(bot, instance?.avatar)}
+          size="32px"
+          className="shrink-0"
+          animOnHover
+        />
         <div className="flex flex-col items-start">
-          <a
-            {...profile}
-            className="text-[15px] leading-5 font-semibold hover:underline"
-          >
-            {name}
-          </a>
+          <span className="text-[15px] leading-5 font-semibold">{name}</span>
           <time
             dateTime={postedAt}
             title={new Date(postedAt).toLocaleString()}
@@ -155,7 +141,7 @@ export function PostCard({ post }: { post: Post }) {
 }
 
 export function Feed() {
-  const posts = useStore((feed) => feed.posts);
+  const posts = useFeed((feed) => feed.posts);
   return (
     <main className="h-full overflow-y-auto px-4">
       <div className="flex justify-center gap-10">

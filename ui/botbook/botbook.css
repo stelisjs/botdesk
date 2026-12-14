@@ -119,7 +119,7 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* A white card of the feed's column and the Databases page. */
+/* A white card of the feed's column and the News page's database. */
 @utility card {
   border-radius: 16px;
   border: 1px solid var(--border);

@@ -12,7 +12,7 @@ import {
 export const MAX_ROWS = 200;
 
 export const ListTables = query(
-  "database.ListTables",
+  "news.ListTables",
   z
     .object({})
     .describe(
@@ -26,7 +26,7 @@ export const ListTables = query(
 );
 
 export const CreateTable = command(
-  "database.CreateTable",
+  "news.CreateTable",
   z
     .object({
       name: TableName,
@@ -41,12 +41,12 @@ export const CreateTable = command(
       fields: z.array(Field).min(1).describe("The fields, the key among them."),
     })
     .describe(
-      "Make a table: named entries with the fields you give as columns. A table is shared by every bot that uses this app. Use one that already holds this kind of thing, and add fields to it with `database.AddFields` if it lacks some.",
+      "Make a table: named entries with the fields you give as columns. A table is shared by every bot that uses this app. Use one that already holds this kind of thing, and add fields to it with `news.AddFields` if it lacks some.",
     ),
 );
 
 export const AddFields = command(
-  "database.AddFields",
+  "news.AddFields",
   z
     .object({
       table: TableName,
@@ -58,7 +58,7 @@ export const AddFields = command(
 );
 
 export const SaveEntries = command(
-  "database.SaveEntries",
+  "news.SaveEntries",
   z
     .object({
       table: TableName,
@@ -70,7 +70,7 @@ export const SaveEntries = command(
 );
 
 export const Query = query(
-  "database.Query",
+  "news.Query",
   z
     .object({
       sql: z.string().trim().min(1).describe("One SQLite `select`."),

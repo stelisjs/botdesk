@@ -5,7 +5,7 @@ import { TableName, Entry, Field, FieldName } from "./schema.ts";
 const Bot = z.string().optional();
 
 export const TableCreated = event(
-  "database.TableCreated",
+  "news.TableCreated",
   z.object({
     name: TableName,
     description: z.string(),
@@ -16,12 +16,12 @@ export const TableCreated = event(
 );
 
 export const FieldsAdded = event(
-  "database.FieldsAdded",
+  "news.FieldsAdded",
   z.object({ table: TableName, fields: z.array(Field), bot: Bot }),
 );
 
 export const EntrySaved = event(
-  "database.EntrySaved",
+  "news.EntrySaved",
   z.object({
     table: TableName,
     key: z.string(),

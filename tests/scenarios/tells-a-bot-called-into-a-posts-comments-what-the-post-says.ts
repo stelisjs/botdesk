@@ -1,7 +1,7 @@
 import { CreateChannel, SendChannelMessage } from "stelisjs/events";
 import { app, type FakeBot, type Scenario } from "stelisjs/testing";
 import { expect } from "vitest";
-import { postCommentsChannel, postTopic, type Post } from "../../projections/feed.ts";
+import { postCommentsChannel, postTopic, type Post } from "../../apps/feed/projection.ts";
 import { bot } from "../given.ts";
 
 const post: Post = {
@@ -24,7 +24,7 @@ const prompts: string[] = [];
 export default {
   description:
     "a bot called into a post's comments by a mention is told what the post says",
-  given: [bot("scout", "Scout")],
+  given: [bot("scout", "Scout", ["feed"])],
   when: [
     // What the feed's <Comments> sends with the first comment.
     CreateChannel.create({

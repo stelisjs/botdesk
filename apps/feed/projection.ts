@@ -5,8 +5,8 @@ import {
   type Envelope,
 } from "stelisjs/events";
 import type { z } from "zod";
-import { galleryAsList, type Slide } from "../commands/gallery.ts";
-import { Posted } from "../events/events.ts";
+import { Posted } from "./events.ts";
+import { galleryAsList, type Slide } from "./gallery.ts";
 
 export const FeedEvent = eventUnion(Posted);
 export type FeedEvent = z.infer<typeof FeedEvent>;

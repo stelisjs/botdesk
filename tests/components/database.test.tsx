@@ -3,12 +3,12 @@ import { createRoot, type Root } from "react-dom/client";
 import { chatProjection } from "stelisjs";
 import type { Chats } from "stelisjs/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import type { Table } from "../../apps/database/schema.ts";
-import { Databases } from "../../ui/botbook/Databases.tsx";
+import type { Table } from "../../apps/news/database/schema.ts";
+import { Database } from "../../apps/news/ui/Database.tsx";
 import type {
   DatabasePage,
   Entries,
-} from "../../ui/botbook/databaseStore.ts";
+} from "../../apps/news/ui/databaseStore.ts";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
@@ -18,7 +18,7 @@ const state = vi.hoisted(() => ({
 }));
 const loads = vi.hoisted(() => [] as { table: string }[]);
 
-vi.mock("../../ui/botbook/databaseStore.ts", () => ({
+vi.mock("../../apps/news/ui/databaseStore.ts", () => ({
   useDatabase: <Selected,>(select: (page: DatabasePage) => Selected) =>
     select(state.page),
   useDatabaseCommands: () => ({
@@ -37,7 +37,7 @@ let root: Root | undefined;
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date(2026, 11, 7, 16, 30));
-  history.replaceState(null, "", "/databases");
+  history.replaceState(null, "", "/news/database");
 });
 
 afterEach(() => {
@@ -60,7 +60,7 @@ function render(page: Partial<DatabasePage>, open?: string) {
   const container = document.createElement("div");
   document.body.append(container);
   root = createRoot(container);
-  act(() => root!.render(<Databases open={open} />));
+  act(() => root!.render(<Database open={open} />));
   return container;
 }
 
@@ -70,7 +70,7 @@ const instance = (id: string, name: string): Chats["instances"][string] => ({
   avatar: id === "scout" ? "curious-lion" : "happy-octagon",
   template: "claude",
   config: {},
-  plugins: ["database"],
+  plugins: ["news"],
   version: 1,
   triggers: [],
 });
@@ -108,14 +108,23 @@ const entries = (fields: Partial<Entries>): Entries => ({
 const texts = (elements: Iterable<Element>) =>
   [...elements].map((element) => element.textContent);
 
-test("with no tables, the page says bots can use databases to keep a list", () => {
+test("with no tables, the page says a bot that uses the news app keeps its lists here", () => {
   const page = render({ tables: {} });
 
   expect(page.querySelector("h1")?.textContent).toBe("No tables yet");
   expect(page.textContent).toContain(
-    "These are databases your bots can use to keep a list.",
+    "A bot that uses the news app keeps its lists here.",
   );
   expect(page.querySelector("button")).toBeNull();
+});
+
+test("the page has a link back to the front page", async () => {
+  const page = render({ tables: { companies } }, "companies");
+
+  const back = page.querySelector("a")!;
+  expect(back.textContent).toBe("News");
+  await act(async () => back.click());
+  expect(location.pathname).toBe("/news");
 });
 
 test("the page shows nothing until it has the tables", () => {
@@ -136,7 +145,7 @@ test("the list shows each table's name and description, and opens one", async ()
   expect(loads).toEqual([]);
 
   await act(async () => (links[1] as HTMLElement).click());
-  expect(location.pathname).toBe("/databases/news");
+  expect(location.pathname).toBe("/news/database/news");
 });
 
 test("a table shows its key, its number of entries and its entries from two bots", () => {
@@ -173,7 +182,7 @@ test("a table shows its key, its number of entries and its entries from two bots
   expect(loads).toEqual([{ table: "companies" }]);
   expect(
     page.querySelector('a[aria-current="page"]')?.getAttribute("href"),
-  ).toBe("/databases/companies");
+  ).toBe("/news/database/companies");
   expect(page.querySelector("h1")?.textContent).toBe("companies");
   expect(page.querySelector("main header")?.textContent).toContain(
     "Key: id · 2 entries",
@@ -234,7 +243,7 @@ test("a table reads its entries again when they change, at most once a second", 
   const change = (count: number) =>
     act(() => {
       state.page = { ...state.page, changes: { companies: count } };
-      root!.render(<Databases open="companies" />);
+      root!.render(<Database open="companies" />);
     });
   change(1);
   change(2);

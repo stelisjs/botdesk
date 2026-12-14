@@ -1,23 +1,23 @@
-import { CheckIcon } from "lucide-react";
+import { ArrowLeftIcon, CheckIcon } from "lucide-react";
 import { botAvatar, Squishmoji, useChats } from "stelisjs/react";
-import { MAX_ROWS } from "../../apps/database/commands.ts";
-import type { Table, Field } from "../../apps/database/schema.ts";
+import { MAX_ROWS } from "../database/commands.ts";
+import type { Table, Field } from "../database/schema.ts";
 import {
   useDatabaseCommands,
   useDatabase,
   type Entries,
 } from "./databaseStore.ts";
-import { whenPosted } from "./when.ts";
-import { cn } from "./lib/utils.ts";
-import { linkTo, navigate } from "./route.ts";
-import { useThrottled } from "./useThrottled.ts";
+import { cn } from "../../../ui/botbook/lib/utils.ts";
+import { linkTo } from "../../../ui/botbook/route.ts";
+import { useThrottled } from "../../../ui/botbook/useThrottled.ts";
+import { whenPosted } from "../../../ui/botbook/when.ts";
 
 function NoTables() {
   return (
     <section className="mx-auto mt-[20vh] flex max-w-md flex-col items-center gap-3 px-6 text-center">
       <h1 className="text-base font-medium">No tables yet</h1>
       <p className="text-muted-foreground">
-        These are databases your bots can use to keep a list.
+        A bot that uses the news app keeps its lists here.
       </p>
     </section>
   );
@@ -39,16 +39,12 @@ function List({
         {tables.map(({ name, description }) => (
           <li key={name}>
             <a
-              href={`/databases/${name}`}
+              {...linkTo({ page: "news", view: "database", table: name })}
               aria-current={name === open ? "page" : undefined}
               className={cn(
                 "block rounded-[10px] px-2.5 py-2 hover:bg-accent",
                 name === open && "bg-selected hover:bg-selected",
               )}
-              onClick={(event) => {
-                event.preventDefault();
-                navigate({ page: "databases", table: name });
-              }}
             >
               <span className="block font-medium">{name}</span>
               <span className="line-clamp-2 text-muted-foreground">
@@ -88,17 +84,14 @@ function SavedBy({ bot }: { bot: unknown }) {
     return null;
   }
   return (
-    <a
-      {...linkTo({ page: "bots", bot: id })}
-      className="flex items-center gap-1.5 hover:underline"
-    >
+    <span className="flex items-center gap-1.5">
       <Squishmoji
         {...botAvatar(id, instance?.avatar)}
         size="1.25rem"
         className="shrink-0"
       />
       {instance?.name ?? id}
-    </a>
+    </span>
   );
 }
 
@@ -216,7 +209,8 @@ function OpenTable({ table }: { table: Table }) {
   );
 }
 
-export function Databases({ open }: { open?: string }) {
+/** The tables the bots keep for the News page, and the entries of the one that is open. */
+export function Database({ open }: { open?: string }) {
   const tables = useDatabase((page) => page.tables);
   if (tables === undefined) {
     return null;
@@ -224,30 +218,36 @@ export function Databases({ open }: { open?: string }) {
   const listed = Object.values(tables).sort((one, other) =>
     one.name.localeCompare(other.name),
   );
-  if (listed.length === 0) {
-    return (
-      <main className="h-full overflow-y-auto">
-        <NoTables />
-      </main>
-    );
-  }
   const table = open === undefined ? undefined : tables[open];
   return (
-    <div className="h-full overflow-y-auto px-6 pt-6 pb-24">
-      <div className="flex items-start gap-4">
-        <List tables={listed} open={open} />
-        <main className="card min-w-0 flex-1">
-          {table !== undefined ? (
-            <OpenTable key={table.name} table={table} />
-          ) : (
-            <p className="py-16 text-center text-muted-foreground">
-              {open === undefined
-                ? "Choose a table to see its entries."
-                : `There is no table named ${open}.`}
-            </p>
-          )}
+    <div className="flex h-full flex-col gap-4 overflow-y-auto px-6 pt-6 pb-24">
+      <a
+        {...linkTo({ page: "news" })}
+        className="flex items-center gap-1 self-start text-muted-foreground hover:text-foreground"
+      >
+        <ArrowLeftIcon aria-hidden className="size-4" />
+        News
+      </a>
+      {listed.length === 0 ? (
+        <main>
+          <NoTables />
         </main>
-      </div>
+      ) : (
+        <div className="flex items-start gap-4">
+          <List tables={listed} open={open} />
+          <main className="card min-w-0 flex-1">
+            {table !== undefined ? (
+              <OpenTable key={table.name} table={table} />
+            ) : (
+              <p className="py-16 text-center text-muted-foreground">
+                {open === undefined
+                  ? "Choose a table to see its entries."
+                  : `There is no table named ${open}.`}
+              </p>
+            )}
+          </main>
+        </div>
+      )}
     </div>
   );
 }

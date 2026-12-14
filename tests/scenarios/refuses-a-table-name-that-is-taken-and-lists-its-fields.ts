@@ -1,6 +1,6 @@
 import { expectEvents, type Scenario } from "stelisjs/testing";
-import { CreateTable } from "../../apps/database/commands.ts";
-import { TableCreated } from "../../apps/database/events.ts";
+import { CreateTable } from "../../apps/news/database/commands.ts";
+import { TableCreated } from "../../apps/news/database/events.ts";
 import { companies } from "../given.ts";
 
 export default {
@@ -19,7 +19,7 @@ export default {
     }),
   ],
   rejected:
-    'A table named "companies" already exists. Its key is id and its fields are: id (text), name (text), location (text), website (text). Save to it, or add the fields it lacks with database.AddFields.',
+    'A table named "companies" already exists. Its key is id and its fields are: id (text), name (text), location (text), website (text). Save to it, or add the fields it lacks with news.AddFields.',
 } satisfies Scenario;
 
 export async function expectAnswers() {

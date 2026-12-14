@@ -1,19 +1,16 @@
 import { Chat } from "stelisjs/react";
 import { AppsPage } from "./AppsPage.tsx";
-import { Bots } from "./Bots.tsx";
-import { Databases } from "./Databases.tsx";
 import { desktop } from "./desktop.ts";
-import { Feed } from "./Feed.tsx";
 import { useChatPlacement } from "./messagesChat.ts";
+import { Feed } from "../../apps/feed/ui/Feed.tsx";
 import { News } from "../../apps/news/ui/News.tsx";
-import { Profile } from "./Profile.tsx";
 import { Rail } from "./Rail.tsx";
 import { useRoute, type Route } from "./route.ts";
 import { Setup } from "./Setup.tsx";
 import { useSetup } from "./setupStore.ts";
 import "./botbook.css";
 
-/** The chat calls them plugins. Botbook calls them apps, as its rail and a bot's Apps tab do. */
+/** The chat calls them plugins. Botbook calls them apps, as its rail and its Apps page do. */
 const CHAT_LABELS = {
   botPlugins: "Apps",
   plugins: "Apps",
@@ -27,16 +24,8 @@ function Page({ route }: { route: Exclude<Route, { page: "messages" }> }) {
   switch (route.page) {
     case "feed":
       return <Feed />;
-    case "bots":
-      return route.bot === undefined ? (
-        <Bots />
-      ) : (
-        <Profile key={route.bot} bot={route.bot} tab={route.tab ?? "posts"} />
-      );
-    case "databases":
-      return <Databases open={route.table} />;
     case "news":
-      return <News />;
+      return <News route={route} />;
     case "apps":
       return <AppsPage />;
   }

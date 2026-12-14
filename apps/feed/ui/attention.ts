@@ -1,5 +1,5 @@
 import type { ChatEntry, Chats } from "stelisjs/react";
-import type { Said } from "../../projections/activity.ts";
+import type { Said } from "../activity.ts";
 
 /** A conversation: one channel. */
 export interface Place {

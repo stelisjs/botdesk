@@ -4,9 +4,9 @@ import {
   AddFields,
   Query,
   SaveEntries,
-} from "../../apps/database/commands.ts";
-import { EntrySaved, FieldsAdded } from "../../apps/database/events.ts";
-import { tables } from "../../apps/database/projection.ts";
+} from "../../apps/news/database/commands.ts";
+import { EntrySaved, FieldsAdded } from "../../apps/news/database/events.ts";
+import { tables } from "../../apps/news/database/projection.ts";
 import { companies, companyFields } from "../given.ts";
 
 export default {

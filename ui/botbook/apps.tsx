@@ -1,11 +1,10 @@
-import { DatabaseIcon, PuzzleIcon, type LucideIcon } from "lucide-react";
-import type { ComponentType } from "react";
+import { PuzzleIcon, type LucideIcon } from "lucide-react";
+import { feedApp } from "../../apps/feed/ui/app.tsx";
 import { newsApp } from "../../apps/news/ui/app.tsx";
-import { BotTables } from "./BotTables.tsx";
-import { DatabaseIcon as DatabaseRailIcon, type RailIcon } from "./railIcons.tsx";
+import type { RailIcon } from "./railIcons.tsx";
 import type { Route } from "./route.ts";
 
-/** An app with a page, as the rail shows it under Feed. */
+/** An app with a page, as the rail shows it under Messages. */
 export interface App {
   label: string;
   icon: LucideIcon;
@@ -16,27 +15,14 @@ export interface App {
   route: Route;
   /** The plugin a bot turns on to use the app. */
   plugin: string;
-  /** What a bot did in the app, under it on the bot's Apps tab. */
-  Activity?: ComponentType<{ bot: string }>;
 }
 
-export const APPS: App[] = [
-  {
-    label: "Databases",
-    icon: DatabaseIcon,
-    railIcon: DatabaseRailIcon,
-    color: "#8554fd",
-    route: { page: "databases" },
-    plugin: "database",
-    Activity: BotTables,
-  },
-  newsApp,
-];
+export const APPS: App[] = [feedApp, newsApp];
 
 export const appOf = (plugin: string) =>
   APPS.find((app) => app.plugin === plugin);
 
-/** The square an app's icon sits in, as a bot's Apps tab draws it. A plugin with no app is grey. */
+/** The square an app's icon sits in, as the Apps page draws it. A plugin with no app is grey. */
 export function AppSquare({
   icon: Icon = PuzzleIcon,
   color = "#a3a3a3",

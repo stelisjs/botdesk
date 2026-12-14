@@ -1,7 +1,7 @@
 import { app, expectEvents, type Scenario } from "stelisjs/testing";
 import { expect } from "vitest";
-import { Query, SaveEntries } from "../../apps/database/commands.ts";
-import { EntrySaved } from "../../apps/database/events.ts";
+import { Query, SaveEntries } from "../../apps/news/database/commands.ts";
+import { EntrySaved } from "../../apps/news/database/events.ts";
 import { companies } from "../given.ts";
 
 export default {
@@ -18,7 +18,7 @@ export default {
     }),
   ],
   rejected:
-    'Nothing was saved. Entry 2 (id "globex") is wrong: companies has no field size. Its fields are: id (text), name (text), location (text), website (text). Add the field with database.AddFields first.',
+    'Nothing was saved. Entry 2 (id "globex") is wrong: companies has no field size. Its fields are: id (text), name (text), location (text), website (text). Add the field with news.AddFields first.',
 } satisfies Scenario;
 
 export async function expectAnswers() {

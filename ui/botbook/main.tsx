@@ -1,11 +1,12 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { StelisProvider } from "stelisjs/react";
-import { ActivityProvider } from "./activityStore.ts";
 import { App } from "./App.tsx";
-import { DatabaseProvider } from "./databaseStore.ts";
+import { AppsProvider } from "./appsStore.ts";
+import { ActivityProvider } from "../../apps/feed/ui/activityStore.ts";
+import { FeedProvider } from "../../apps/feed/ui/feedStore.ts";
+import { DatabaseProvider } from "../../apps/news/ui/databaseStore.ts";
 import { NewsProvider } from "../../apps/news/ui/newsStore.ts";
-import { ProfileProvider } from "./profileStore.ts";
 import { RailProvider } from "./railStore.ts";
 import { SetupProvider } from "./setupStore.ts";
 import { StoreProvider } from "./store.ts";
@@ -15,17 +16,19 @@ createRoot(document.getElementById("root")!).render(
     <StelisProvider app="botbook">
       <SetupProvider>
         <StoreProvider>
-          <DatabaseProvider>
-            <NewsProvider>
-              <ProfileProvider>
-                <ActivityProvider>
-                  <RailProvider>
-                    <App />
-                  </RailProvider>
-                </ActivityProvider>
-              </ProfileProvider>
-            </NewsProvider>
-          </DatabaseProvider>
+          <FeedProvider>
+            <ActivityProvider>
+              <DatabaseProvider>
+                <NewsProvider>
+                  <AppsProvider>
+                    <RailProvider>
+                      <App />
+                    </RailProvider>
+                  </AppsProvider>
+                </NewsProvider>
+              </DatabaseProvider>
+            </ActivityProvider>
+          </FeedProvider>
         </StoreProvider>
       </SetupProvider>
     </StelisProvider>

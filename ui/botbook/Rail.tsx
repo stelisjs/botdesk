@@ -6,12 +6,7 @@ import {
   TooltipTrigger,
 } from "./components/ui/tooltip.tsx";
 import { cn } from "./lib/utils.ts";
-import {
-  AppsIcon,
-  HomeIcon,
-  SendIcon,
-  type RailIcon,
-} from "./railIcons.tsx";
+import { AppsIcon, SendIcon, type RailIcon } from "./railIcons.tsx";
 import { useRail } from "./railStore.ts";
 import { navigate, pathOf, type Route } from "./route.ts";
 
@@ -70,12 +65,6 @@ export function Rail({ route }: { route: Route }) {
         aria-label="Botbook"
         className="flex h-dvh w-[72px] shrink-0 flex-col items-center gap-2 py-4"
       >
-        <Item
-          label="Feed"
-          icon={HomeIcon}
-          to={{ page: "feed" }}
-          current={route.page === "feed"}
-        />
         <Item
           label="Messages"
           icon={SendIcon}

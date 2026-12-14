@@ -4,9 +4,9 @@ import { chatProjection } from "stelisjs";
 import { OpenChatWindow, ShowChat, type PendingCommand } from "stelisjs/events";
 import type { Chats } from "stelisjs/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import type { Activity, Said } from "../../projections/activity.ts";
-import type { Feed, Post } from "../../projections/feed.ts";
-import { Feed as FeedPage } from "../../ui/botbook/Feed.tsx";
+import type { Activity, Said } from "../../apps/feed/activity.ts";
+import type { Feed, Post } from "../../apps/feed/projection.ts";
+import { Feed as FeedPage } from "../../apps/feed/ui/Feed.tsx";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
@@ -17,12 +17,11 @@ const state = vi.hoisted(() => ({
 }));
 const sent = vi.hoisted(() => [] as PendingCommand[]);
 
-vi.mock("../../ui/botbook/store.ts", async () => {
+vi.mock("../../apps/feed/ui/feedStore.ts", async (original) => {
+  const { feedCommands, feedHandlers } =
+    await original<typeof import("../../apps/feed/ui/feedStore.ts")>();
   const { uiHandlers } = await import("stelisjs/events");
-  const commands = await import("../../ui/botbook/commands.ts");
-  const handlers = uiHandlers(
-    Object.values(await import("../../ui/botbook/handlers.ts")),
-  );
+  const handlers = uiHandlers(feedHandlers);
   const context = {
     sendCommand: async (command: PendingCommand) => {
       sent.push(command);
@@ -30,17 +29,17 @@ vi.mock("../../ui/botbook/store.ts", async () => {
     },
   };
   return {
-    useStore: <Selected,>(select: (feed: Feed) => Selected) =>
+    useFeed: <Selected,>(select: (feed: Feed) => Selected) =>
       select(state.feed),
-    useCommands: () =>
+    useFeedCommands: () =>
       new Proxy(
         {},
         {
           get:
-            (_, name: keyof typeof commands) =>
+            (_, name: keyof typeof feedCommands) =>
             (payload = {}) =>
               void handlers.dispatch(
-                commands[name].create(payload as never),
+                feedCommands[name].create(payload as never),
                 context as never,
               ),
         },
@@ -48,25 +47,7 @@ vi.mock("../../ui/botbook/store.ts", async () => {
   };
 });
 
-vi.mock("../../ui/botbook/profileStore.ts", async (original) => {
-  const actual =
-    await original<typeof import("../../ui/botbook/profileStore.ts")>();
-  const { fakeStore } = await import("./fakeStore.ts");
-  const store = fakeStore({
-    commands: actual.profileCommands,
-    handlers: actual.profileHandlers,
-    reduce: actual.reduceProfile,
-    initial: actual.emptyProfile,
-    sendCommand: async (command) => {
-      sent.push(command);
-      return { status: "done" };
-    },
-    query: async () => ({}),
-  });
-  return { ...actual, useProfileCommands: store.useCommands };
-});
-
-vi.mock("../../ui/botbook/activityStore.ts", () => ({
+vi.mock("../../apps/feed/ui/activityStore.ts", () => ({
   useActivity: <Selected,>(select: (activity: Activity) => Selected) =>
     select(state.activity),
 }));
@@ -194,39 +175,17 @@ test("a feed shows each bot's posts newest first, under its face and name", asyn
   expect(
     posts.map((each) => each.querySelector("header")?.textContent),
   ).toEqual(["Scout07:02", "Chefyesterday"]);
-  expect(
-    posts.map((each) => each.querySelector('[aria-label$="\'s page"] svg')),
-  ).toEqual([expect.any(SVGElement), expect.any(SVGElement)]);
+  expect(posts.map((each) => each.querySelector("header svg"))).toEqual([
+    expect.any(SVGElement),
+    expect.any(SVGElement),
+  ]);
+  expect(page.querySelector("article header a")).toBeNull();
   expect(posts[0]!.querySelector("strong")?.textContent).toBe(
     "archiving old streams",
   );
   expect(
     [...posts[1]!.querySelectorAll("li")].map((item) => item.textContent),
   ).toEqual(["soup", "bread"]);
-});
-
-test("a post's face and name in the feed open the bot's page", async () => {
-  const page = render(
-    { posts: [post({ bot: "scout" }), post({ bot: "chef", messageId: "m-c" })] },
-    {
-      instances: {
-        scout: bot("scout", "Scout", "curious-lion"),
-        chef: bot("chef", "Chef", "happy-octagon"),
-      },
-    },
-  );
-  const link = (name: string) =>
-    [...page.querySelectorAll("a")].find(
-      (each) =>
-        each.getAttribute("aria-label") === name || each.textContent === name,
-    )!;
-
-  expect(link("Scout's page").getAttribute("href")).toBe("/bots/scout");
-  await act(async () => link("Scout's page").click());
-  expect(location.pathname).toBe("/bots/scout");
-  await act(async () => link("Chef").click());
-  expect(location.pathname).toBe("/bots/chef");
-  expect(sent).toEqual([]);
 });
 
 const comments = (page: HTMLElement) =>

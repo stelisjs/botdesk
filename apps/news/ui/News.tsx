@@ -9,11 +9,16 @@ import {
   type Article,
 } from "../schema.ts";
 import { cn } from "../../../ui/botbook/lib/utils.ts";
+import { linkTo, type Route } from "../../../ui/botbook/route.ts";
+import { Database } from "./Database.tsx";
 import { useNews } from "./newsStore.ts";
 import "./news.css";
 
 /** How many articles sit in the row under the lead. */
 const TOP_STORIES = 3;
+
+/** The tables the bots keep for the page. */
+const DATABASE: Route = { page: "news", view: "database" };
 
 function NoNews() {
   return (
@@ -22,6 +27,9 @@ function NoNews() {
       <p className="text-muted-foreground">
         A bot that uses the news app publishes its articles here.
       </p>
+      <a {...linkTo(DATABASE)} className="font-medium hover:underline">
+        Database
+      </a>
     </section>
   );
 }
@@ -296,27 +304,35 @@ const dateline = (publishedAt: string) =>
     year: "numeric",
   });
 
-/** The page's name over the day of the edition. */
+/** The page's name over the day of the edition, with the link to the page's database beside the day. */
 function Masthead({ edition: { publishedAt } }: { edition: Edition }) {
   return (
     <header className="flex flex-col">
       <h1 className="self-center pb-4 font-serif text-[clamp(3rem,2rem+5cqi,5rem)] leading-none font-bold tracking-[-0.03em] text-(--news-accent)">
         News
       </h1>
-      <time
-        dateTime={publishedAt}
-        title={new Date(publishedAt).toLocaleString()}
-        className="border-t border-(--news-ink) py-2.5 text-center font-mono text-xs tracking-[0.08em] text-(--news-muted) uppercase"
-      >
-        {dateline(publishedAt)}
-      </time>
+      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-x-3 border-t border-(--news-ink) py-2.5 font-mono text-xs tracking-[0.08em] text-(--news-muted) uppercase">
+        <time
+          dateTime={publishedAt}
+          title={new Date(publishedAt).toLocaleString()}
+          className="col-start-2 text-center"
+        >
+          {dateline(publishedAt)}
+        </time>
+        <a
+          {...linkTo(DATABASE)}
+          className="justify-self-end outline-offset-2 outline-(--news-accent) hover:text-(--news-accent) focus-visible:outline-2"
+        >
+          Database
+        </a>
+      </div>
       <Band />
     </header>
   );
 }
 
 /** An edition as a news site lays it out: the lead, a row of top stories, then the rest. */
-export function FrontPage({ edition }: { edition: Edition }) {
+function EditionPage({ edition }: { edition: Edition }) {
   const [lead, ...rest] = inOrder(edition.articles);
   const top = rest.slice(0, TOP_STORIES);
   const more = rest.slice(TOP_STORIES);
@@ -358,7 +374,16 @@ export function FrontPage({ edition }: { edition: Edition }) {
   );
 }
 
-export function News() {
+/** The front page, or the page's database when the route asks for it. */
+export function News({
+  route = { page: "news" },
+}: {
+  route?: Extract<Route, { page: "news" }>;
+}) {
+  return "view" in route ? <Database open={route.table} /> : <FrontPage />;
+}
+
+function FrontPage() {
   const edition = useNews((page) => page.edition);
   if (edition === undefined) {
     return null;
@@ -370,5 +395,5 @@ export function News() {
       </main>
     );
   }
-  return <FrontPage edition={edition} />;
+  return <EditionPage edition={edition} />;
 }

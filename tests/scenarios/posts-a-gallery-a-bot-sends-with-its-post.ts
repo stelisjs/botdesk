@@ -1,9 +1,9 @@
 import { chatProjection } from "stelisjs";
 import { app, expectEvents, state, type FakeBot, type Scenario } from "stelisjs/testing";
 import { expect } from "vitest";
-import { PostToFeed } from "../../commands/commands.ts";
-import { Posted } from "../../events/events.ts";
-import { feed } from "../../projections/feed.ts";
+import { Post } from "../../apps/feed/commands.ts";
+import { Posted } from "../../apps/feed/events.ts";
+import { feed } from "../../apps/feed/projection.ts";
 import { ask, bot, directMessage } from "../given.ts";
 
 const TEXT = "Two stories on event sourcing today.";
@@ -24,13 +24,13 @@ const gallery = [
 export default {
   description:
     "posts the gallery a bot sends with its post, and lists it in the direct message",
-  given: [bot("scout", "Scout"), ...directMessage("scout", "Scout")],
+  given: [bot("scout", "Scout", ["feed"]), ...directMessage("scout", "Scout")],
   when: [ask("scout", "Read today's news and post the best stories.")],
 } satisfies Scenario;
 
 export const bots: Record<string, FakeBot> = {
   scout: async (session) => {
-    await session.tool(PostToFeed, { text: TEXT, gallery });
+    await session.tool(Post, { text: TEXT, gallery });
   },
 };
 

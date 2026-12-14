@@ -1,6 +1,6 @@
 import { app, type Scenario } from "stelisjs/testing";
 import { expect } from "vitest";
-import { Query, SaveEntries } from "../../apps/database/commands.ts";
+import { Query, SaveEntries } from "../../apps/news/database/commands.ts";
 import { companies } from "../given.ts";
 
 export default {

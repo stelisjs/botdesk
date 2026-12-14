@@ -51,10 +51,6 @@ export function railIcon(outline: string, inner?: string): RailIcon {
   };
 }
 
-export const HomeIcon = railIcon(
-  "M3 10.2V19a2 2 0 0 0 2 2h4v-4.5a3 3 0 0 1 6 0V21h4a2 2 0 0 0 2-2v-8.8a2 2 0 0 0-.7-1.52l-7-6a2 2 0 0 0-2.6 0l-7 6A2 2 0 0 0 3 10.2Z",
-);
-
 export const SendIcon = railIcon(
   "M11.7 20.33 21.5 3.5h-19l6.72 6.58 2.48 10.25Z",
   "M21.5 3.5 9.22 10.08",
@@ -66,9 +62,4 @@ const square = (x: number, y: number) =>
 /** Four squares: the apps. */
 export const AppsIcon = railIcon(
   [square(3, 3), square(14, 3), square(14, 14), square(3, 14)].join(""),
-);
-
-export const DatabaseIcon = railIcon(
-  "M3 5.5a9 3 0 0 1 18 0v13a9 3 0 0 1-18 0Z",
-  "M3 5.5a9 3 0 0 0 18 0M3 12a9 3 0 0 0 18 0",
 );

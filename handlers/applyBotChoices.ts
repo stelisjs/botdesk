@@ -4,7 +4,7 @@ import { applyChoices, readLibrary } from "../bots/library.ts";
 import { ApplyBotChoices } from "../commands/commands.ts";
 import { setup } from "../projections/setup.ts";
 
-/** A bot without a folder gets its choices when `MakeBotFolder` makes one. */
+/** Writes what the bot's form ticked into its folder. A bot without a folder is left alone. */
 export default defineHandler({
   trigger: ApplyBotChoices,
   handler: async ({ payload: { bot } }, { getState }) => {
