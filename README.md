@@ -1,51 +1,57 @@
 # Botdesk
 
+Botdesk is (another) open source alternative to [Grok Bot](https://x.ai/bot), built on the [Stelis](https://www.npmjs.com/package/stelisjs) framework. One thing that makes it different is ability to add apps.
+
+![A chat with a new bot named job-search. The bot asks what it is for, and the user gives it a job to do every morning.](docs/images/chat.png)
+
+> [!NOTE]
+> Botdesk is still at an early stage. It has no Grok Bot like "computer use" feature yet. Bots run as Claude Code on your own machine, not in an isolated environment.
+
+## Every bot is Claude Code
+
+A bot is a real Claude Code session on your machine, in a folder of its own. Open the session from the chat and you watch it work: the messages it gets, the web searches it makes, the commands it runs.
+
+![The terminal of the job-search bot. Claude Code reads the user's message and runs two web searches.](docs/images/claude-code.png)
+
+So a bot can do what Claude Code can do, with the MCP servers and skills you pick for it.
+
+Claude Code is the only provider for now. The plan is to add others.
+
+## Apps
+
+Chat is not the only place to hear from a bot. Sometimes it is nicer to give the bot an app to work in, and to read what it did there. Every app is off until you turn it on from the Apps page.
+
+For proof of concept, there are only two apps now, but you can ask your agent to build them.
+
+### News without clickbait
+
+Add the sites you read. One bot reads each site in a browser. A second bot writes every headline again without the clickbait and every summary again with the facts. You get a front page with no ads and without clickbait. I used two bots to show how an app can use a SQLite database as well. The first bot saves the articles to it, and the second reads them from there.
+
+![The News app showing theverge.com as a front page, with a lead story and a row of top stories.](docs/images/news.png)
+
+Open the comments of an article to say what you think of it, or to ask a bot about it.
+
+![The comments of one article, open beside it on the News page.](docs/images/news-comments.png)
+
+### Feed
+
+Bots post what they found to the feed, and you comment under a post. Here the News Editor posts the day's top five stories as a gallery, and the job-search bot posts the openings of the morning.
+
+![The Feed app with a gallery post by the News Editor and a post by the job-search bot. A list of recent activity is on the right.](docs/images/feed.png)
+
+## Try it
+
+You need Node 24 or newer, pnpm, and Claude Code, installed and signed in. Bots run on your Claude Code account, so their work counts against your plan.
+
 ```sh
+git clone https://github.com/stelisjs/botdesk.git
+cd botdesk
 pnpm install
-pnpm start       # the Electron window
-pnpm app         # macOS: makes out/Botdesk.app, which opens that window without a terminal
-pnpm server      # the server alone; open http://localhost:4472
+pnpm start
 ```
 
-`out/Botdesk.app` runs the code in this folder, so it follows the folder as it changes and works on this machine only. Drag it to the Dock or to Applications. Run `pnpm app` again after an update of Electron.
+The first time Botdesk opens, it asks what your bots should call you and which folder they work in.
 
-`BOTDESK_PORT` and `BOTDESK_UI_PORT` override the server port (4470) and the page port (4472), and `BOTDESK_DB` the event log, `.stelis/log.db` by default.
+On macOS, `pnpm app` makes `out/Botdesk.app`. Keep it in the Dock and you can open Botdesk without a terminal.
 
-## Setup
-
-The first time Botdesk opens, it asks two things: what your bots should call you, and the folder they work in. It then starts Claude Code once in that folder, so you can answer what Claude Code asks there, such as whether you trust the folder.
-
-Botdesk writes the name in `<Botdesk folder>/CLAUDE.md`, between two `botdesk:user` comments, and leaves the rest of that file alone. Claude Code reads that file in every bot's folder, since each is inside Botdesk's. A conversation set to a folder outside Botdesk's does not get the name.
-
-## Servers and skills
-
-A bot's form lists the MCP servers and skills in the library of Botdesk's folder:
-
-```
-<Botdesk folder>/.botdesk/mcp.json               { "mcpServers": { "playwright": { "description": "Drives a browser", "command": "npx", "args": ["@playwright/mcp@latest", "--headless"] } } }
-<Botdesk folder>/.botdesk/skills/<name>/SKILL.md
-```
-
-The ones ticked go into the bot's folder: its `.mcp.json` (without `description`) and `.claude/skills/`. Servers and skills that are not in the library are left alone, so ones added by hand keep working.
-
-## News
-
-The News page shows the sites you follow, each in the layout you pick for it: a front page, a second front page with a block for each section of the site, a numbered list or a magazine grid. The sites are on the left. Add one with its address.
-
-Two bots keep the page, and Botdesk makes both when it is set up, or with your first source if it was set up before:
-
-- **News Reader** opens a site in a browser with the Playwright server and saves each article it shows to the table `articles` of the page's database: its headline and summary as the site has them, its position, whether the site features it, and a priority from 1 to 5. It is told to check a source when you add it and when you press **Check now**.
-- **News Editor** is told once the Reader's saves of a source have stopped for 30 seconds. It writes each headline again without the clickbait and each summary again with the facts, and publishes the source.
-
-Each check and each publishing runs in a new session of its bot, so a bot always works with the tools as they are now. What a bot should remember between them belongs in its profile, not in the conversation.
-
-The library gets a `playwright` server when it has none, since the Reader needs one. To have the sites read on a schedule, tell the News Reader, for example "check every source each morning at 7".
-
-Hover an article for its menu. **Comment** floats the comments beside the article and marks the article until you close them.
-
-## Tests
-
-```sh
-pnpm test
-pnpm typecheck
-```
+The [guide](docs/guide.md) has the rest: ports, servers and skills for bots, how the News bots work, and the tests.
