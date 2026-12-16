@@ -60,8 +60,10 @@ vi.mock("../../ui/botdesk/railStore.ts", () => ({
 }));
 
 vi.mock("../../apps/news/ui/newsStore.ts", () => ({
-  useNews: <Selected,>(select: (page: { edition: null }) => Selected) =>
-    select({ edition: null }),
+  useNews: <Selected,>(
+    select: (page: { sources: []; editions: {}; bots: {} }) => Selected,
+  ) => select({ sources: [], editions: {}, bots: {} }),
+  useNewsCommands: () => ({}),
 }));
 
 vi.mock("../../apps/news/ui/databaseStore.ts", () => ({
@@ -283,7 +285,7 @@ test("once Claude is set up, the page opens on Messages, where the chat is the p
   expect(page.textContent).not.toContain("Your bots post here");
 });
 
-test("once Claude is set up, the rail switches between Messages, the feed and the news, which has its database", async () => {
+test("once Claude is set up, the rail switches between Messages, the feed and the news", async () => {
   const page = render({ name: "Dom", status: "done", folder: "/Users/me/bots" });
   const link = (name: string) =>
     [
@@ -301,17 +303,8 @@ test("once Claude is set up, the rail switches between Messages, the feed and th
   await act(async () => link("News").click());
   expect(location.pathname).toBe("/news");
   expect(link("News").getAttribute("aria-current")).toBe("page");
-  expect(page.textContent).toContain("No news yet");
+  expect(page.textContent).toContain("Follow a site");
   expect(page.textContent).not.toContain("Your bots post here");
-
-  await act(async () =>
-    [...page.querySelectorAll("a")]
-      .find((each) => each.textContent === "Database")!
-      .click(),
-  );
-  expect(location.pathname).toBe("/news/database");
-  expect(link("News").getAttribute("aria-current")).toBe("page");
-  expect(page.textContent).toContain("No tables yet");
 
   await act(async () => link("Messages").click());
   expect(location.pathname).toBe("/messages");

@@ -16,6 +16,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { app } from "stelisjs/testing";
 import { TableCreated } from "../apps/news/database/events.ts";
+import type { Role } from "../apps/news/bots.ts";
+import { BotMade, SourceAdded } from "../apps/news/events.ts";
+import { siteOf, sourceId, type Layout } from "../apps/news/sources.ts";
 import type { Field } from "../apps/news/database/schema.ts";
 import { ClaudeSetUp, UserNamed } from "../events/events.ts";
 
@@ -70,6 +73,20 @@ export const companies = (bot?: string) =>
     fields: companyFields,
     bot,
   });
+
+/** A site the user follows on the News page. `https://example.com` has the id `example-com`. */
+export const source = (
+  url = "https://example.com",
+  layout: Layout = "front-page",
+  name = siteOf(url),
+) => SourceAdded.create({ id: sourceId(url), name, url, layout });
+
+/** The bot the news app made for `role`, with its direct message. */
+export const madeBot = (role: Role, id: string, name: string) => [
+  newsBot(id, name),
+  ...directMessage(id, name),
+  BotMade.create({ role, bot: id }),
+];
 
 export const folder = import.meta.dirname;
 

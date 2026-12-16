@@ -2,15 +2,19 @@ import type { ToolInputError } from "stelisjs";
 import { app, state, type FakeBot, type Scenario } from "stelisjs/testing";
 import { expect } from "vitest";
 import { PublishArticles } from "../../apps/news/commands.ts";
-import { frontPage } from "../../apps/news/projection.ts";
-import { ask, bot, directMessage } from "../given.ts";
+import { newsPage } from "../../apps/news/projection.ts";
+import { ask, bot, directMessage, source } from "../given.ts";
 
 const refusals: { path: PropertyKey[]; message: string }[] = [];
 
 export default {
   description:
     "refuses articles when one has no picture, tells the bot which, and publishes none",
-  given: [bot("scout", "Scout", ["news"]), ...directMessage("scout", "Scout")],
+  given: [
+    bot("scout", "Scout", ["news"]),
+    ...directMessage("scout", "Scout"),
+    source(),
+  ],
   when: [ask("scout", "Publish this week's news on event sourcing.")],
 } satisfies Scenario;
 
@@ -18,6 +22,7 @@ export const bots: Record<string, FakeBot> = {
   scout: async (session) => {
     await session
       .tool(PublishArticles, {
+        source: "example-com",
         articles: [
           {
             title: "Archiving old streams without downtime",
@@ -52,5 +57,5 @@ export async function expectAnswers() {
         "An article needs a picture. Give the http or https address of one.",
     },
   ]);
-  expect(state(frontPage).edition).toBeNull();
+  expect(state(newsPage).editions).toEqual({});
 }

@@ -120,6 +120,32 @@ export async function readLibrary(root: string): Promise<Library> {
   };
 }
 
+/**
+ * Puts `server` in the library of the setup's folder `root` under `name`, unless the library has
+ * a server of that name, which is left as it is. The rest of the file stays.
+ */
+export async function addServer(
+  root: string,
+  name: string,
+  server: Server,
+): Promise<void> {
+  const file = join(root, LIBRARY, "mcp.json");
+  const json = await readJson(file);
+  const servers = serversIn(file, json);
+  if (servers[name] !== undefined) {
+    return;
+  }
+  await mkdir(join(root, LIBRARY), { recursive: true });
+  await writeFile(
+    file,
+    `${JSON.stringify(
+      { ...(isObject(json) ? json : {}), mcpServers: { ...servers, [name]: server } },
+      null,
+      2,
+    )}\n`,
+  );
+}
+
 const byName = (one: { value: string }, other: { value: string }) =>
   one.value.localeCompare(other.value);
 

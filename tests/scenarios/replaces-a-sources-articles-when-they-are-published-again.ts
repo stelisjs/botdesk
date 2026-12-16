@@ -2,8 +2,9 @@ import type { Scenario } from "stelisjs/testing";
 import { articleId } from "../../apps/news/articleId.ts";
 import { PublishArticles } from "../../apps/news/commands.ts";
 import { EditionPublished } from "../../apps/news/events.ts";
-import { frontPage } from "../../apps/news/projection.ts";
+import { newsPage } from "../../apps/news/projection.ts";
 import type { NewArticle } from "../../apps/news/schema.ts";
+import { source } from "../given.ts";
 
 const named = (article: NewArticle) => ({
   ...article,
@@ -22,9 +23,11 @@ const evening = [
 
 export default {
   description:
-    "articles published again replace the front page, and no bot need publish them",
+    "articles published again for a source replace the ones it had, and no bot need publish them",
   given: [
+    source(),
     EditionPublished.create({
+      source: "example-com",
       articles: [
         named({
           title: "Stelis 0.2 is due this week",
@@ -44,6 +47,9 @@ export default {
       bot: "scout",
     }),
   ],
-  when: [PublishArticles.create({ articles: evening })],
-  expectProjection: [frontPage, { edition: { articles: evening.map(named) } }],
+  when: [PublishArticles.create({ source: "example-com", articles: evening })],
+  expectProjection: [
+    newsPage,
+    { editions: { "example-com": { articles: evening.map(named) } } },
+  ],
 } satisfies Scenario;

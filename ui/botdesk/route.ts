@@ -3,7 +3,7 @@ import { useMemo, useSyncExternalStore } from "react";
 export type Route =
   | { page: "messages"; channel?: string }
   | { page: "feed" }
-  | { page: "news" }
+  | { page: "news"; source?: string }
   | { page: "news"; view: "database"; table?: string }
   | { page: "apps" };
 
@@ -21,6 +21,9 @@ export function routeOf(path: string): Route {
   }
   if (page === "news" && name === undefined) {
     return { page: "news" };
+  }
+  if (page === "news" && name === "sources" && tab !== undefined && rest.length === 0) {
+    return { page: "news", source: tab };
   }
   if (page === "news" && name === "database" && rest.length === 0) {
     return tab === undefined
@@ -43,7 +46,9 @@ export function pathOf(route: Route): string {
       return "/feed";
     case "news":
       if (!("view" in route)) {
-        return "/news";
+        return route.source === undefined
+          ? "/news"
+          : `/news/sources/${encodeURIComponent(route.source)}`;
       }
       return route.table === undefined
         ? "/news/database"

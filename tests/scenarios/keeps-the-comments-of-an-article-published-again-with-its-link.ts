@@ -3,6 +3,7 @@ import { expectEvents, type Scenario } from "stelisjs/testing";
 import { articleId } from "../../apps/news/articleId.ts";
 import { PublishArticles } from "../../apps/news/commands.ts";
 import { EditionPublished } from "../../apps/news/events.ts";
+import { source } from "../given.ts";
 
 const bridge = {
   title: "Harbour bridge reopens",
@@ -47,12 +48,17 @@ export default {
   description:
     "an article published again with the link it had keeps its comments, and their channel is told its new text; the channels of unchanged articles and of articles nobody commented on are left alone",
   given: [
-    EditionPublished.create({ articles: [named(bridge), named(museum)] }),
+    source(),
+    EditionPublished.create({
+      source: "example-com",
+      articles: [named(bridge), named(museum)],
+    }),
     comments(bridge),
     comments(museum),
   ],
   when: [
     PublishArticles.create({
+      source: "example-com",
       articles: [
         reopened,
         museum,

@@ -1,6 +1,7 @@
 import type { Scenario } from "stelisjs/testing";
 import { PublishArticles } from "../../apps/news/commands.ts";
-import { frontPage } from "../../apps/news/projection.ts";
+import { newsPage } from "../../apps/news/projection.ts";
+import { source } from "../given.ts";
 
 const article = (title: string) => ({
   title,
@@ -13,8 +14,10 @@ const article = (title: string) => ({
 export default {
   description:
     "refuses articles when two have the same link, and publishes none",
+  given: [source()],
   when: [
     PublishArticles.create({
+      source: "example-com",
       articles: [
         article("A talk on process managers"),
         article("A talk on read models"),
@@ -23,5 +26,5 @@ export default {
   ],
   rejected:
     'Two articles have the link "https://example.com/talk". Send each article once.',
-  expectProjection: [frontPage, { edition: null }],
+  expectProjection: [newsPage, { editions: {} }],
 } satisfies Scenario;

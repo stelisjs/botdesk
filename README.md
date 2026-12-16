@@ -27,6 +27,21 @@ A bot's form lists the MCP servers and skills in the library of Botdesk's folder
 
 The ones ticked go into the bot's folder: its `.mcp.json` (without `description`) and `.claude/skills/`. Servers and skills that are not in the library are left alone, so ones added by hand keep working.
 
+## News
+
+The News page shows the sites you follow, each in the layout you pick for it: a front page, a second front page with a block for each section of the site, a numbered list or a magazine grid. The sites are on the left. Add one with its address.
+
+Two bots keep the page, and Botdesk makes both when it is set up, or with your first source if it was set up before:
+
+- **News Reader** opens a site in a browser with the Playwright server and saves each article it shows to the table `articles` of the page's database: its headline and summary as the site has them, its position, whether the site features it, and a priority from 1 to 5. It is told to check a source when you add it and when you press **Check now**.
+- **News Editor** is told once the Reader's saves of a source have stopped for 30 seconds. It writes each headline again without the clickbait and each summary again with the facts, and publishes the source.
+
+Each check and each publishing runs in a new session of its bot, so a bot always works with the tools as they are now. What a bot should remember between them belongs in its profile, not in the conversation.
+
+The library gets a `playwright` server when it has none, since the Reader needs one. To have the sites read on a schedule, tell the News Reader, for example "check every source each morning at 7".
+
+Hover an article for its menu. **Comment** floats the comments beside the article and marks the article until you close them.
+
 ## Tests
 
 ```sh

@@ -8,7 +8,10 @@ import { expect } from "vitest";
 import { SetUpClaude } from "../../commands/commands.ts";
 import { ClaudeSetUp } from "../../events/events.ts";
 import { setup } from "../../projections/setup.ts";
-import { folder, sessions } from "../given.ts";
+import { sessions, setupFolder } from "../given.ts";
+
+// A folder of its own: once Claude is set up, the news app makes its bots' folders in it.
+const folder = setupFolder();
 
 export default {
   description: "sets up Claude once its session in the folder ends its turn",

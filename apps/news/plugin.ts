@@ -1,5 +1,14 @@
 import { definePlugin } from "stelisjs";
-import { PublishArticles, tools } from "./commands.ts";
+import {
+  AddSource,
+  ChangeSource,
+  CheckSource,
+  ListSources,
+  MakeBots,
+  PublishArticles,
+  RemoveSource,
+  tools,
+} from "./commands.ts";
 import {
   AddFields,
   CreateTable,
@@ -15,16 +24,50 @@ import { listTables, query } from "./database/handlers/queries.ts";
 import saveEntries from "./database/handlers/saveEntries.ts";
 import { tables } from "./database/projection.ts";
 import { databaseDb } from "./database/readModel.ts";
-import { EditionPublished } from "./events.ts";
+import {
+  BotMade,
+  EditionPublished,
+  SourceAdded,
+  SourceChanged,
+  SourceRemoved,
+} from "./events.ts";
+import makeBots from "./handlers/makeBots.ts";
 import publishArticles from "./handlers/publishArticles.ts";
-import { frontPage } from "./projection.ts";
+import {
+  addSource,
+  changeSource,
+  checkSource,
+  listSources,
+  removeSource,
+} from "./handlers/sources.ts";
+import {
+  checkNewSource,
+  makeBotsOnSetUp,
+  publishFound,
+} from "./process-managers/bots.ts";
+import { newsPage } from "./projection.ts";
 
 export const news = definePlugin({
   name: "news",
   description:
-    "A front page of articles that bots publish, and the tables they keep for it",
-  events: { EditionPublished, TableCreated, FieldsAdded, EntrySaved },
+    "The sites you follow: one bot reads them, another publishes their news without the clickbait",
+  events: {
+    SourceAdded,
+    SourceChanged,
+    SourceRemoved,
+    EditionPublished,
+    BotMade,
+    TableCreated,
+    FieldsAdded,
+    EntrySaved,
+  },
   commands: {
+    AddSource,
+    ChangeSource,
+    RemoveSource,
+    CheckSource,
+    MakeBots,
+    ListSources,
     PublishArticles,
     ListTables,
     CreateTable,
@@ -33,6 +76,12 @@ export const news = definePlugin({
     Query,
   },
   handlers: [
+    addSource,
+    changeSource,
+    removeSource,
+    checkSource,
+    listSources,
+    makeBots,
     publishArticles,
     createTable,
     addFields,
@@ -40,6 +89,7 @@ export const news = definePlugin({
     listTables,
     query,
   ],
+  processManagers: { makeBotsOnSetUp, checkNewSource, publishFound },
   botTriggers: [
     {
       event: EntrySaved,
@@ -47,7 +97,7 @@ export const news = definePlugin({
         "An entry was saved to a table, a new one or new values for one already there. `where` takes `table`, the table's name. The message gives a time. Read what was saved since with `news.Query`: `select * from <table> where saved_at >= '<the time>'`.",
     },
   ],
-  cacheProjections: [frontPage, tables],
+  cacheProjections: [newsPage, tables],
   readModels: { databaseDb },
   mcp: { tools: [...tools, ...tableTools] },
 });

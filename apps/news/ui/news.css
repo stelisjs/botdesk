@@ -10,6 +10,8 @@
   --news-rule: #cdc8c0;
   /* What a picture stands on until it loads. */
   --news-tint: #e7e3dc;
+  /* What is behind the article whose comments are open. */
+  --news-marked: #fbe9df;
   /* Tailwind's `font-serif` reads this, so inside the page it is the headline face. */
   --font-serif:
     "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia,
@@ -23,6 +25,7 @@
   --news-accent: #ff7a5c;
   --news-rule: #3a3e58;
   --news-tint: #23273f;
+  --news-marked: #2c2233;
 }
 
 /* Fine dots in the ink: the band that closes a part of the page, and what stands for a picture
@@ -34,4 +37,129 @@
     transparent 0.75px
   );
   background-size: 3px 3px;
+}
+
+/* The button of an article's menu shows while the pointer is over the article or the focus is in
+   it, and stays while its menu or the article's comments are open. A screen with no pointer to
+   hover with shows it always. */
+.news-options {
+  opacity: 0;
+  transition: opacity 120ms ease-out;
+}
+
+.news-article:hover > .news-options,
+.news-article:focus-within > .news-options,
+.news-article[data-commenting] > .news-options,
+.news-options[data-popup-open] {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .news-options {
+    opacity: 1;
+  }
+}
+
+/* The article whose comments are open: marked in the accent, a little outside its box so its
+   text keeps its place. The comments float beside it by this name. */
+.news-article[data-commenting] {
+  anchor-name: --news-commenting;
+  /* Room for the mark when the page scrolls the article into view. */
+  scroll-margin: 24px;
+  border-radius: 2px;
+  background-color: var(--news-marked);
+  box-shadow: 0 0 0 10px var(--news-marked);
+  outline: 2px solid var(--news-accent);
+  outline-offset: 10px;
+}
+
+/* An article's comments. Where the browser cannot float a box beside another, they are a box in
+   the page's top right corner. */
+.news-comments {
+  position: fixed;
+  inset: 1rem 1rem auto auto;
+  margin: 0;
+  flex-direction: column;
+  width: min(24rem, calc(100vw - 2rem));
+  max-height: min(36rem, calc(100dvh - 2rem));
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--news-rule);
+  border-radius: 12px;
+  background-color: var(--news-paper);
+  color: var(--news-ink);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.08),
+    0 12px 32px rgb(0 0 0 / 0.18);
+  outline: none;
+}
+
+/* A popover the browser has not opened stays hidden. */
+.news-comments:popover-open {
+  display: flex;
+}
+
+/* A browser that knows no popovers shows the box as it is. */
+@supports not selector(:popover-open) {
+  .news-comments {
+    display: flex;
+  }
+}
+
+@supports (position-area: right) {
+  /* Beside the marked article, on the side that has room: right of it or left of it, level with
+     its top, or with its bottom when the screen ends too soon under it. An article as wide as
+     the page has no side. Its comments go over its own top left corner, where a wide article has
+     its picture, and when it is too low for that, under it or over it. The panel is no taller
+     than its place, so it stays whole on the screen and its comments scroll inside it. The
+     margins leave the article's mark free. */
+  .news-comments {
+    inset: auto;
+    margin: -12px 24px;
+    min-height: 12rem;
+    max-height: min(36rem, 100%);
+    position-anchor: --news-commenting;
+    position-area: right span-bottom;
+    position-try-fallbacks:
+      flip-inline,
+      flip-block,
+      flip-block flip-inline,
+      --news-comments-inside,
+      --news-comments-under,
+      --news-comments-over;
+    /* Out of sight with the article, when the page scrolls it away. */
+    position-visibility: anchors-visible;
+  }
+}
+
+@position-try --news-comments-under {
+  position-area: bottom span-left;
+  margin: 24px -12px 12px;
+  max-height: min(36rem, 100% - 36px);
+}
+
+@position-try --news-comments-over {
+  position-area: top span-left;
+  margin: 12px -12px 24px;
+  max-height: min(36rem, 100% - 36px);
+}
+
+@position-try --news-comments-inside {
+  position-area: center;
+  place-self: start;
+  margin: 8px;
+  max-height: min(36rem, 100% - 16px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .news-comments:popover-open {
+    animation: news-comments-in 150ms ease-out both;
+  }
+}
+
+@keyframes news-comments-in {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
 }

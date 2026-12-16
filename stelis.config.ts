@@ -15,7 +15,7 @@ import { feedPlugin } from "./apps/feed/plugin.ts";
 import { feed } from "./apps/feed/projection.ts";
 import { tables } from "./apps/news/database/projection.ts";
 import { news } from "./apps/news/plugin.ts";
-import { frontPage } from "./apps/news/projection.ts";
+import { newsPage } from "./apps/news/projection.ts";
 import { claude } from "./bots/bots.ts";
 import { readLibrary, serverOptions, skillOptions } from "./bots/library.ts";
 import * as commands from "./commands/commands.ts";
@@ -87,7 +87,7 @@ export default {
         activity,
         rail,
         tables,
-        news: frontPage,
+        news: newsPage,
         ...channelSnapshots,
       },
     },
