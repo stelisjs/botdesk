@@ -1,9 +1,14 @@
 import { eventUnion, uiEvent } from "stelisjs/events";
 import { createStore } from "stelisjs/react";
 import { z } from "zod";
-import { HideAppFromRail, ShowAppInRail } from "../../commands/commands.ts";
 import {
-  fullRail,
+  DisableApp,
+  EnableApp,
+  HideAppFromRail,
+  ShowAppInRail,
+} from "../../commands/commands.ts";
+import {
+  emptyRail,
   RailEvent,
   reduceRail,
   type Rail,
@@ -14,11 +19,11 @@ export const RailRefused = uiEvent(
   z.object({ reason: z.string() }),
 );
 
-/** The apps off the rail; without `hidden` until the page has the `rail` snapshot. */
+/** The apps that are on and the ones off the rail; without either until the page has the `rail` snapshot. */
 export type RailPage = Partial<Rail> & { refused?: string };
 
 export const railStore = createStore({
-  commands: { HideAppFromRail, ShowAppInRail },
+  commands: { DisableApp, EnableApp, HideAppFromRail, ShowAppInRail },
   handlers: [],
   events: eventUnion(RailEvent, RailRefused),
   initial: {} as RailPage,
@@ -29,7 +34,7 @@ export const railStore = createStore({
     if (envelope === undefined) {
       return page;
     }
-    return reduceRail({ ...fullRail(), ...page }, event);
+    return reduceRail({ ...emptyRail(), ...page }, event);
   },
   snapshot: "rail",
   failed: RailRefused,

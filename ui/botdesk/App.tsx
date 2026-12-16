@@ -1,10 +1,12 @@
 import { Chat } from "stelisjs/react";
+import { APPS } from "./apps.tsx";
 import { AppsPage } from "./AppsPage.tsx";
 import { desktop } from "./desktop.ts";
 import { useChatPlacement } from "./messagesChat.ts";
 import { Feed } from "../../apps/feed/ui/Feed.tsx";
 import { News } from "../../apps/news/ui/News.tsx";
 import { Rail } from "./Rail.tsx";
+import { useRail } from "./railStore.ts";
 import { useRoute, type Route } from "./route.ts";
 import { Setup } from "./Setup.tsx";
 import { useSetup } from "./setupStore.ts";
@@ -19,8 +21,21 @@ const CHAT_LABELS = {
   noPluginSettings: "This app has no settings.",
 };
 
-/** Every page but Messages, which is the chat itself. */
+/**
+ * Every page but Messages, which is the chat itself. The page of an app that is off is the Apps
+ * page, where the user turns it on.
+ */
 function Page({ route }: { route: Exclude<Route, { page: "messages" }> }) {
+  const enabled = useRail((rail) => rail.enabled);
+  const app = APPS.find((each) => each.route.page === route.page);
+  if (app !== undefined) {
+    if (enabled === undefined) {
+      return null;
+    }
+    if (!enabled.includes(app.plugin)) {
+      return <AppsPage />;
+    }
+  }
   switch (route.page) {
     case "feed":
       return <Feed />;

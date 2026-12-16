@@ -22,7 +22,12 @@ import * as commands from "./commands/commands.ts";
 import * as events from "./events/events.ts";
 import applyBotChoices from "./handlers/applyBotChoices.ts";
 import nameUser from "./handlers/nameUser.ts";
-import { hideAppFromRail, showAppInRail } from "./handlers/railApps.ts";
+import {
+  disableApp,
+  enableApp,
+  hideAppFromRail,
+  showAppInRail,
+} from "./handlers/railApps.ts";
 import setUpClaude from "./handlers/setUpClaude.ts";
 import { applyBotChoices as applyBotChoicesManager } from "./process-managers/applyBotChoices.ts";
 import { rail } from "./projections/rail.ts";
@@ -53,6 +58,8 @@ export default {
     nameUser,
     setUpClaude,
     applyBotChoices,
+    enableApp,
+    disableApp,
     hideAppFromRail,
     showAppInRail,
   ],

@@ -2,7 +2,12 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import type { PendingCommand } from "stelisjs/events";
 import { afterEach, expect, test, vi } from "vitest";
-import { HideAppFromRail, ShowAppInRail } from "../../commands/commands.ts";
+import {
+  DisableApp,
+  EnableApp,
+  HideAppFromRail,
+  ShowAppInRail,
+} from "../../commands/commands.ts";
 import { AppsPage } from "../../ui/botdesk/AppsPage.tsx";
 import type { RailPage } from "../../ui/botdesk/railStore.ts";
 
@@ -13,17 +18,23 @@ const state = vi.hoisted(() => ({
   plugins: [] as unknown[] | Error,
 }));
 const stores = vi.hoisted(() => [] as { reset(): void }[]);
-const rail = vi.hoisted(() => ({ page: { hidden: [] } as RailPage }));
+/** No app is on unless a test says otherwise, as before the user turns one on. */
+const rail = vi.hoisted(() => ({
+  page: { enabled: [], hidden: [] } as RailPage,
+}));
 const sent = vi.hoisted(() => [] as PendingCommand[]);
 
 vi.mock("../../ui/botdesk/railStore.ts", async () => {
-  const { HideAppFromRail, ShowAppInRail } = await import(
-    "../../commands/commands.ts"
-  );
+  const { DisableApp, EnableApp, HideAppFromRail, ShowAppInRail } =
+    await import("../../commands/commands.ts");
   return {
     useRail: <Selected,>(select: (rail: RailPage) => Selected) =>
       select(rail.page),
     useRailCommands: () => ({
+      DisableApp: (payload: { app: string }) =>
+        void sent.push(DisableApp.create(payload)),
+      EnableApp: (payload: { app: string }) =>
+        void sent.push(EnableApp.create(payload)),
       HideAppFromRail: (payload: { app: string }) =>
         void sent.push(HideAppFromRail.create(payload)),
       ShowAppInRail: (payload: { app: string }) =>
@@ -66,7 +77,7 @@ afterEach(() => {
   act(() => root?.unmount());
   root = undefined;
   state.plugins = [];
-  rail.page = { hidden: [] };
+  rail.page = { enabled: [], hidden: [] };
   sent.length = 0;
   history.replaceState(null, "", "/");
   for (const store of stores) {
@@ -98,7 +109,7 @@ const news = {
 
 const weather = { name: "weather", tools: ["Forecast"] };
 
-test("the page lists each app as enabled, by the name the rail gives it, with what it is for", async () => {
+test("the page lists each app by the name the rail gives it, with what it is for", async () => {
   const page = await render([feed, news, weather]);
 
   expect(page.querySelector("h1")?.textContent).toBe("Apps");
@@ -114,11 +125,6 @@ test("the page lists each app as enabled, by the name the rail gives it, with wh
     undefined,
   ]);
   expect(
-    apps.map(
-      (app) => app.querySelector('[data-slot="badge"]')?.textContent,
-    ),
-  ).toEqual(["Enabled", "Enabled", "Enabled"]);
-  expect(
     apps.map((app) =>
       (app.querySelector('[aria-hidden="true"]') as HTMLElement).style
         .backgroundColor,
@@ -129,22 +135,59 @@ test("the page lists each app as enabled, by the name the rail gives it, with wh
 const switches = (page: HTMLElement) =>
   [...page.querySelectorAll<HTMLElement>('[role="switch"]')];
 
-test("an app with a page has a switch for the sidebar, on while the rail shows the app, and its name opens the page", async () => {
-  rail.page = { hidden: ["news"] };
+const labelled = (page: HTMLElement) =>
+  switches(page).map((each) => [
+    each.getAttribute("aria-label"),
+    each.getAttribute("aria-checked"),
+  ]);
+
+test("every app with a page is off until the user turns it on, with no link to its page and no switch for the sidebar", async () => {
   const page = await render([feed, news, weather]);
 
-  expect(
-    switches(page).map((each) => [
-      each.getAttribute("aria-label"),
-      each.getAttribute("aria-checked"),
-    ]),
-  ).toEqual([
+  expect(labelled(page)).toEqual([
+    ["Enable Feed", "false"],
+    ["Enable News", "false"],
+  ]);
+  expect(page.querySelectorAll("a")).toHaveLength(0);
+
+  await act(async () => switches(page)[1]!.click());
+  expect(sent).toEqual([EnableApp.create({ app: "news" })]);
+});
+
+test("an app that is on is turned off with its switch, and the other app stays off", async () => {
+  rail.page = { enabled: ["feed"], hidden: [] };
+  const page = await render([feed, news]);
+
+  expect(labelled(page)).toEqual([
+    ["Enable Feed", "true"],
     ["Show Feed in sidebar", "true"],
-    ["Show News in sidebar", "false"],
+    ["Enable News", "false"],
   ]);
 
   await act(async () => switches(page)[0]!.click());
+  expect(sent).toEqual([DisableApp.create({ app: "feed" })]);
+});
+
+test("the page has no switch until it knows which apps are on", async () => {
+  rail.page = {};
+  const page = await render([feed, news]);
+
+  expect(switches(page)).toHaveLength(0);
+});
+
+test("an app that is on has a switch for the sidebar, on while the rail shows the app, and its name opens the page", async () => {
+  rail.page = { enabled: ["feed", "news"], hidden: ["news"] };
+  const page = await render([feed, news, weather]);
+
+  expect(labelled(page)).toEqual([
+    ["Enable Feed", "true"],
+    ["Show Feed in sidebar", "true"],
+    ["Enable News", "true"],
+    ["Show News in sidebar", "false"],
+  ]);
+
   await act(async () => switches(page)[1]!.click());
+  await act(async () => switches(page)[3]!.click());
   expect(sent).toEqual([
     HideAppFromRail.create({ app: "feed" }),
     ShowAppInRail.create({ app: "news" }),
@@ -159,7 +202,7 @@ test("an app with a page has a switch for the sidebar, on while the rail shows t
 });
 
 test("the page shows why the sidebar was not changed", async () => {
-  rail.page = { hidden: [], refused: "The server is not running." };
+  rail.page = { enabled: [], hidden: [], refused: "The server is not running." };
   const page = await render([news]);
 
   expect(page.querySelector('[role="alert"]')?.textContent).toBe(

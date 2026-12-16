@@ -7,6 +7,7 @@ import {
 } from "./components/ui/tooltip.tsx";
 import { cn } from "./lib/utils.ts";
 import { AppsIcon, SendIcon, type RailIcon } from "./railIcons.tsx";
+import { onRail } from "../../projections/rail.ts";
 import { useRail } from "./railStore.ts";
 import { navigate, pathOf, type Route } from "./route.ts";
 
@@ -53,12 +54,13 @@ function Item({
 }
 
 export function Rail({ route }: { route: Route }) {
+  const enabled = useRail((rail) => rail.enabled);
   const hidden = useRail((rail) => rail.hidden);
-  // No app shows before the page knows which are hidden, so none shows and then goes.
+  // No app shows before the page knows which are on, so none shows late.
   const apps =
-    hidden === undefined
+    enabled === undefined || hidden === undefined
       ? []
-      : APPS.filter(({ plugin }) => !hidden.includes(plugin));
+      : onRail({ enabled, hidden }, APPS);
   return (
     <TooltipProvider>
       <nav

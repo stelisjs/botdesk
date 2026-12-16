@@ -1,18 +1,18 @@
 import { chatProjection } from "stelisjs";
-import { app, emit, state, type Scenario } from "stelisjs/testing";
+import { app, state, type Scenario } from "stelisjs/testing";
 import { expect } from "vitest";
 import { newsPage } from "../../apps/news/projection.ts";
-import { ClaudeSetUp } from "../../events/events.ts";
-import { setupFolder } from "../given.ts";
+import { EnableApp } from "../../commands/commands.ts";
+import { setUp, setupFolder } from "../given.ts";
 
 export default {
   description:
-    "the news app is in use from the moment Botdesk is set up, and its two bots are made then",
-  when: [],
+    "the news app is in use from the moment the user enables it, and its two bots are made then",
+  given: [setUp(setupFolder())],
+  when: [EnableApp.create({ app: "news" })],
 } satisfies Scenario;
 
 export async function expectAnswers() {
-  await emit(ClaudeSetUp, { folder: setupFolder() });
   await app().settled();
   const { reader, editor } = state(newsPage).bots;
   const { instances } = state(chatProjection);

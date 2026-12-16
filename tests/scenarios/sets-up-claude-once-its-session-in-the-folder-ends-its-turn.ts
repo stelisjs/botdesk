@@ -10,7 +10,6 @@ import { ClaudeSetUp } from "../../events/events.ts";
 import { setup } from "../../projections/setup.ts";
 import { sessions, setupFolder } from "../given.ts";
 
-// A folder of its own: once Claude is set up, the news app makes its bots' folders in it.
 const folder = setupFolder();
 
 export default {

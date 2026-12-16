@@ -1,12 +1,11 @@
 import { useEffect } from "react";
 import { appOf, AppSquare, type App } from "./apps.tsx";
-import { Badge } from "./components/ui/badge.tsx";
 import { Switch } from "./components/ui/switch.tsx";
 import { useApps, useAppsCommands, type Plugin } from "./appsStore.ts";
 import { useRail, useRailCommands } from "./railStore.ts";
 import { linkTo } from "./route.ts";
 
-/** The switch that puts the app's page on the rail or takes it off. */
+/** The switch that puts the page of an app that is on on the rail or takes it off. */
 function InSidebar({ app: { label, plugin } }: { app: App }) {
   const hidden = useRail((rail) => rail.hidden);
   const { HideAppFromRail, ShowAppInRail } = useRailCommands();
@@ -29,6 +28,9 @@ function InSidebar({ app: { label, plugin } }: { app: App }) {
 
 function AppCard({ plugin: { name, description } }: { plugin: Plugin }) {
   const app = appOf(name);
+  const enabled = useRail((rail) => rail.enabled);
+  const { DisableApp, EnableApp } = useRailCommands();
+  const on = app !== undefined && enabled?.includes(app.plugin) === true;
   return (
     <article aria-label={name} className="card flex flex-col gap-3">
       <div className="flex items-center gap-3">
@@ -37,24 +39,39 @@ function AppCard({ plugin: { name, description } }: { plugin: Plugin }) {
           <h2 className="text-[15px] leading-5 font-semibold">
             {app === undefined ? (
               name
-            ) : (
+            ) : on ? (
               <a {...linkTo(app.route)} className="hover:underline">
                 {app.label}
               </a>
+            ) : (
+              app.label
             )}
           </h2>
           {description !== undefined && (
             <p className="text-muted-foreground">{description}</p>
           )}
         </div>
-        <Badge variant="secondary">Enabled</Badge>
+        {app !== undefined && enabled !== undefined && (
+          <Switch
+            label={`Enable ${app.label}`}
+            on={on}
+            onChange={(next) =>
+              next
+                ? EnableApp({ app: app.plugin })
+                : DisableApp({ app: app.plugin })
+            }
+          />
+        )}
       </div>
-      {app !== undefined && <InSidebar app={app} />}
+      {app !== undefined && on && <InSidebar app={app} />}
     </article>
   );
 }
 
-/** Every app that is enabled, with what it is for and whether its page is on the rail. */
+/**
+ * Every app that is installed, with what it is for and the switch that turns it on. Every app is
+ * off until the user turns it on here. One that is on says whether its page is on the rail.
+ */
 export function AppsPage() {
   const apps = useApps((list) => list.apps);
   const refused = useApps((list) => list.refused);

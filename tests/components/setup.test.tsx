@@ -53,10 +53,20 @@ vi.mock("../../apps/feed/ui/activityStore.ts", () => ({
     select({ latest: [] }),
 }));
 
+/** Both apps are on unless a test says otherwise. */
+const rail = vi.hoisted(() => ({ enabled: ["feed", "news"] }));
+
 vi.mock("../../ui/botdesk/railStore.ts", () => ({
-  useRail: <Selected,>(select: (rail: { hidden: string[] }) => Selected) =>
-    select({ hidden: [] }),
+  useRail: <Selected,>(
+    select: (rail: { enabled: string[]; hidden: string[] }) => Selected,
+  ) => select({ enabled: rail.enabled, hidden: [] }),
   useRailCommands: () => ({}),
+}));
+
+vi.mock("../../ui/botdesk/appsStore.ts", () => ({
+  useApps: <Selected,>(select: (list: { apps: [] }) => Selected) =>
+    select({ apps: [] }),
+  useAppsCommands: () => ({ ListApps: () => {} }),
 }));
 
 vi.mock("../../apps/news/ui/newsStore.ts", () => ({
@@ -105,6 +115,7 @@ afterEach(() => {
   root = undefined;
   sent.length = 0;
   chat.props = undefined;
+  rail.enabled = ["feed", "news"];
   delete (window as { botdesk?: Desktop }).botdesk;
   history.replaceState(null, "", "/");
   document.body.innerHTML = "";
@@ -309,6 +320,20 @@ test("once Claude is set up, the rail switches between Messages, the feed and th
   await act(async () => link("Messages").click());
   expect(location.pathname).toBe("/messages");
   expect(chat.props!.launcher).toBe("page");
+});
+
+test("before the user turns an app on, the rail has no app, and the page of one is the Apps page", async () => {
+  rail.enabled = [];
+  history.replaceState(null, "", "/feed");
+  const page = render({ name: "Dom", status: "done", folder: "/Users/me/bots" });
+
+  expect(
+    [
+      ...page.querySelectorAll('nav[aria-label="Botdesk"] a'),
+    ].map((each) => each.textContent),
+  ).toEqual(["Messages", "Apps"]);
+  expect(page.querySelector("h1")?.textContent).toBe("Apps");
+  expect(page.textContent).not.toContain("Your bots post here");
 });
 
 test("the page shows nothing until it knows whether Claude is set up", () => {

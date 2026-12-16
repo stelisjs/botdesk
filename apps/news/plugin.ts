@@ -42,7 +42,7 @@ import {
 } from "./handlers/sources.ts";
 import {
   checkNewSource,
-  makeBotsOnSetUp,
+  makeBotsWhenEnabled,
   publishFound,
 } from "./process-managers/bots.ts";
 import { newsPage } from "./projection.ts";
@@ -89,7 +89,7 @@ export const news = definePlugin({
     listTables,
     query,
   ],
-  processManagers: { makeBotsOnSetUp, checkNewSource, publishFound },
+  processManagers: { makeBotsWhenEnabled, checkNewSource, publishFound },
   botTriggers: [
     {
       event: EntrySaved,

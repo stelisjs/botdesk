@@ -1,5 +1,5 @@
 import { defineProcessManager } from "stelisjs";
-import { ClaudeSetUp } from "../../../events/events.ts";
+import { AppEnabled } from "../../../events/events.ts";
 import { publishMessage } from "../bots.ts";
 import { CheckSource, MakeBots } from "../commands.ts";
 import { EntrySaved } from "../database/events.ts";
@@ -11,17 +11,18 @@ import { tell } from "../tell.ts";
 /** How long the saves to a source's articles have to stop before the editor is told. */
 export const QUIET_MS = 30_000;
 
-/** The app is in use from the moment Botdesk is set up, and its bots are made then. */
-export const makeBotsOnSetUp = defineProcessManager({
-  trigger: ClaudeSetUp,
+/** The app is in use from the moment the user turns it on, and its bots are made then. */
+export const makeBotsWhenEnabled = defineProcessManager({
+  trigger: AppEnabled,
+  where: ({ payload: { app } }) => app === "news",
   handler: async (_, { sendCommand }) => {
     await sendCommand(MakeBots.create({}));
   },
 });
 
 /**
- * A new source is checked at once. A Botdesk set up before the app made bots gets them with its
- * first source.
+ * A new source is checked at once. A Botdesk where News was in use before the app made bots gets
+ * them with its first source.
  */
 export const checkNewSource = defineProcessManager({
   trigger: SourceAdded,
