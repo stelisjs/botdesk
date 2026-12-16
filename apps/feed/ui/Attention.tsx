@@ -134,7 +134,7 @@ function NothingSaid() {
   );
 }
 
-/** The home page's column of sessions still running and the latest thing said in each conversation. */
+/** The feed's column of sessions still running and the latest thing said in each conversation. */
 export function Attention() {
   const chats = useChats((state) => state);
   const latest = useActivity((activity) => activity.latest);
