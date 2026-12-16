@@ -8,19 +8,19 @@ import {
 } from "stelisjs/events";
 import type { ChatShown, Chats } from "stelisjs/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { useChatPlacement } from "../../ui/botbook/messagesChat.ts";
-import { navigate, useRoute } from "../../ui/botbook/route.ts";
+import { useChatPlacement } from "../../ui/botdesk/messagesChat.ts";
+import { navigate, useRoute } from "../../ui/botdesk/route.ts";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
 const state = vi.hoisted(() => ({ chats: {} as Chats }));
 const sent = vi.hoisted(() => [] as PendingCommand[]);
 
-vi.mock("../../ui/botbook/store.ts", async () => {
+vi.mock("../../ui/botdesk/store.ts", async () => {
   const { uiHandlers } = await import("stelisjs/events");
-  const commands = await import("../../ui/botbook/commands.ts");
+  const commands = await import("../../ui/botdesk/commands.ts");
   const handlers = uiHandlers(
-    Object.values(await import("../../ui/botbook/handlers.ts")),
+    Object.values(await import("../../ui/botdesk/handlers.ts")),
   );
   const context = {
     sendCommand: async (command: PendingCommand) => {

@@ -62,7 +62,7 @@ export function Rail({ route }: { route: Route }) {
   return (
     <TooltipProvider>
       <nav
-        aria-label="Botbook"
+        aria-label="Botdesk"
         className="flex h-dvh w-[72px] shrink-0 flex-col items-center gap-2 py-4"
       >
         <Item

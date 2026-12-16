@@ -80,8 +80,8 @@ export const sessions = () =>
     RunAgentSession.is(entry) ? [entry.payload] : [],
   );
 
-/** A new empty folder for the setup, which Botbook makes the bots' folders in. */
-export const setupFolder = () => mkdtempSync(join(tmpdir(), "botbook-"));
+/** A new empty folder for the setup, which Botdesk makes the bots' folders in. */
+export const setupFolder = () => mkdtempSync(join(tmpdir(), "botdesk-"));
 
 export const setUp = (folder: string) => ClaudeSetUp.create({ folder });
 
@@ -100,14 +100,14 @@ export function library(
     skills?: Record<string, string>;
   },
 ) {
-  mkdirSync(join(root, ".botbook"), { recursive: true });
+  mkdirSync(join(root, ".botdesk"), { recursive: true });
   writeFileSync(
-    join(root, ".botbook", "mcp.json"),
+    join(root, ".botdesk", "mcp.json"),
     JSON.stringify({ mcpServers: servers }),
   );
   for (const [name, text] of Object.entries(skills)) {
-    mkdirSync(join(root, ".botbook", "skills", name), { recursive: true });
-    writeFileSync(join(root, ".botbook", "skills", name, "SKILL.md"), text);
+    mkdirSync(join(root, ".botdesk", "skills", name), { recursive: true });
+    writeFileSync(join(root, ".botdesk", "skills", name, "SKILL.md"), text);
   }
 }
 

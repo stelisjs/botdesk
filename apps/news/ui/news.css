@@ -1,5 +1,5 @@
 /* The News page's own look: a paper, an ink and one accent, as a news site has. The page takes
-   every colour from these, so it reads as a publication and not as one more page of Botbook. */
+   every colour from these, so it reads as a publication and not as one more page of Botdesk. */
 .news {
   --news-paper: #f4f2ee;
   --news-ink: #1e2446;

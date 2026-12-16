@@ -1,7 +1,7 @@
 import { ChevronLeftIcon, ChevronRightIcon, ImageOffIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { Slide } from "../gallery.ts";
-import { cn } from "../../../ui/botbook/lib/utils.ts";
+import { cn } from "../../../ui/botdesk/lib/utils.ts";
 
 const smooth = () =>
   matchMedia("(prefers-reduced-motion: no-preference)").matches

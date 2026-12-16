@@ -8,7 +8,7 @@ import { named, setUp, setupFolder } from "../given.ts";
 
 const root = setupFolder();
 const note = (name: string) =>
-  `<!-- botbook:user -->\nThe user's name is ${name}. Use it the way a colleague would: in a first greeting or now and then, not at the start of every message.\n<!-- /botbook:user -->`;
+  `<!-- botdesk:user -->\nThe user's name is ${name}. Use it the way a colleague would: in a first greeting or now and then, not at the start of every message.\n<!-- /botdesk:user -->`;
 writeFileSync(
   join(root, "CLAUDE.md"),
   `# Notes\n\nWrite in British English.\n\n${note("Dom")}\n\nKeep posts short.\n`,

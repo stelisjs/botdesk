@@ -1,4 +1,4 @@
-import { cn } from "../../../ui/botbook/lib/utils.ts";
+import { cn } from "../../../ui/botdesk/lib/utils.ts";
 import type { ReactNode } from "react";
 
 interface Item {

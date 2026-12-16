@@ -10,13 +10,13 @@ writeFileSync(join(root, "CLAUDE.md"), "Write in British English.\n");
 
 export default {
   description:
-    "adds the user's name below what the folder's CLAUDE.md already says, for a setup from before Botbook asked for a name",
+    "adds the user's name below what the folder's CLAUDE.md already says, for a setup from before Botdesk asked for a name",
   given: [setUp(root)],
   when: [NameUser.create({ name: "Dom" })],
 } satisfies Scenario;
 
 export async function expectAnswers() {
   expect(readFileSync(join(root, "CLAUDE.md"), "utf8")).toBe(
-    "Write in British English.\n\n<!-- botbook:user -->\nThe user's name is Dom. Use it the way a colleague would: in a first greeting or now and then, not at the start of every message.\n<!-- /botbook:user -->\n",
+    "Write in British English.\n\n<!-- botdesk:user -->\nThe user's name is Dom. Use it the way a colleague would: in a first greeting or now and then, not at the start of every message.\n<!-- /botdesk:user -->\n",
   );
 }

@@ -11,7 +11,7 @@ import {
   SETUP_STOPPED,
 } from "../projections/setup.ts";
 
-export const SETUP_FILE = "botbook-setup.md";
+export const SETUP_FILE = "botdesk-setup.md";
 
 const isFolder = (path: string) =>
   stat(path).then(
@@ -35,7 +35,7 @@ export default defineHandler({
       RunAgentSession.create({
         agent: "claude",
         cwd: folder,
-        prompt: `Write a file named ${SETUP_FILE} in this folder with one line saying that Botbook is set up. Then stop.`,
+        prompt: `Write a file named ${SETUP_FILE} in this folder with one line saying that Botdesk is set up. Then stop.`,
         model: "haiku",
         effort: "low",
         permissionMode: "dontAsk",

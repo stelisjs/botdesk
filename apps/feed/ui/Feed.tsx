@@ -12,9 +12,9 @@ import {
   postTopic,
   type Post,
 } from "../projection.ts";
-import { Button } from "../../../ui/botbook/components/ui/button.tsx";
-import { cn } from "../../../ui/botbook/lib/utils.ts";
-import { whenPosted } from "../../../ui/botbook/when.ts";
+import { Button } from "../../../ui/botdesk/components/ui/button.tsx";
+import { cn } from "../../../ui/botdesk/lib/utils.ts";
+import { whenPosted } from "../../../ui/botdesk/when.ts";
 import { Attention } from "./Attention.tsx";
 import { useFeed, useFeedCommands } from "./feedStore.ts";
 import { Gallery } from "./Gallery.tsx";

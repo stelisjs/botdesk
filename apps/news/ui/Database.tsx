@@ -7,10 +7,10 @@ import {
   useDatabase,
   type Entries,
 } from "./databaseStore.ts";
-import { cn } from "../../../ui/botbook/lib/utils.ts";
-import { linkTo } from "../../../ui/botbook/route.ts";
-import { useThrottled } from "../../../ui/botbook/useThrottled.ts";
-import { whenPosted } from "../../../ui/botbook/when.ts";
+import { cn } from "../../../ui/botdesk/lib/utils.ts";
+import { linkTo } from "../../../ui/botdesk/route.ts";
+import { useThrottled } from "../../../ui/botdesk/useThrottled.ts";
+import { whenPosted } from "../../../ui/botdesk/when.ts";
 
 function NoTables() {
   return (

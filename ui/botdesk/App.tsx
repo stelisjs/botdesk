@@ -8,9 +8,9 @@ import { Rail } from "./Rail.tsx";
 import { useRoute, type Route } from "./route.ts";
 import { Setup } from "./Setup.tsx";
 import { useSetup } from "./setupStore.ts";
-import "./botbook.css";
+import "./botdesk.css";
 
-/** The chat calls them plugins. Botbook calls them apps, as its rail and its Apps page do. */
+/** The chat calls them plugins. Botdesk calls them apps, as its rail and its Apps page do. */
 const CHAT_LABELS = {
   botPlugins: "Apps",
   plugins: "Apps",

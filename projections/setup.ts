@@ -22,7 +22,7 @@ export const SetupEvent = eventUnion(
 export type SetupEvent = z.infer<typeof SetupEvent>;
 
 /**
- * `starting` from the moment Botbook runs the `claude` command, `running` once
+ * `starting` from the moment Botdesk runs the `claude` command, `running` once
  * Claude Code has started its turn, and `failed` once it stopped before
  * finishing. `name` is what the bots call the user, once the user has said.
  */

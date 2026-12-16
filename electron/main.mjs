@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { app, BrowserWindow, dialog, ipcMain, shell } from "electron";
 
 const projectDir = dirname(dirname(fileURLToPath(import.meta.url)));
-const uiUrl = `http://localhost:${process.env.BOTBOOK_UI_PORT ?? 4472}`;
+const uiUrl = `http://localhost:${process.env.BOTDESK_UI_PORT ?? 4472}`;
 const uiOrigin = new URL(uiUrl).origin;
 const stopTimeoutMs = 10_000;
 const slowStartMs = 30_000;
@@ -38,7 +38,7 @@ function run() {
   });
   app.on("window-all-closed", () => app.quit());
   app.on("web-contents-created", (_, contents) => keepOtherSitesOutside(contents));
-  ipcMain.handle("botbook:pick-folder", pickFolder);
+  ipcMain.handle("botdesk:pick-folder", pickFolder);
   app.on("before-quit", (event) => {
     if (!serverRunning) return;
     event.preventDefault();
@@ -76,7 +76,7 @@ function startServer() {
   child.stderr.on("data", (chunk) => record(chunk, process.stderr));
   child.on("error", (err) => {
     if (child.pid !== undefined) return;
-    output += `Botbook runs the server with the node on the PATH: ${err.message}\n`;
+    output += `Botdesk runs the server with the node on the PATH: ${err.message}\n`;
     onServerEnd();
   });
   child.on("exit", (code, signal) => {
@@ -96,7 +96,7 @@ function onServerEnd() {
   serverRunning = false;
   serverEnded();
   if (!quitting) {
-    app.whenReady().then(() => show(outputPage("The Botbook server stopped")));
+    app.whenReady().then(() => show(outputPage("The Botdesk server stopped")));
   }
 }
 
@@ -116,7 +116,7 @@ function killServerGroup(signal) {
 async function waitForUi() {
   const slow = setTimeout(async () => {
     await app.whenReady();
-    if (serverRunning && !window) show(outputPage(`Botbook does not answer on ${uiUrl} yet`));
+    if (serverRunning && !window) show(outputPage(`Botdesk does not answer on ${uiUrl} yet`));
   }, slowStartMs);
   while (serverRunning) {
     try {
@@ -139,7 +139,7 @@ function show(url) {
 
 function createWindow() {
   const created = new BrowserWindow({
-    title: "Botbook",
+    title: "Botdesk",
     width: 1280,
     height: 860,
     webPreferences: { preload: join(projectDir, "electron", "preload.cjs") },
@@ -153,7 +153,7 @@ function createWindow() {
   contents.on("did-finish-load", () => {
     const url = contents.getURL();
     const page = url.startsWith("data:") ? "the server's output" : url;
-    if (page !== shown) console.log(`Botbook shows ${page}`);
+    if (page !== shown) console.log(`Botdesk shows ${page}`);
     shown = page;
   });
   return created;
@@ -164,7 +164,7 @@ function fromUi(event) {
 }
 
 async function pickFolder(event, defaultPath) {
-  if (!fromUi(event)) throw new Error("Only Botbook's window picks folders.");
+  if (!fromUi(event)) throw new Error("Only Botdesk's window picks folders.");
   const { canceled, filePaths } = await dialog.showOpenDialog(window, {
     properties: ["openDirectory", "createDirectory"],
     ...(typeof defaultPath === "string" ? { defaultPath } : {}),
@@ -197,7 +197,7 @@ function openOutside(url) {
 
 function outputPage(heading) {
   const text = output.replace(/\x1b\[[0-9;?]*[A-Za-z]/g, "").trim() || "The server printed nothing.";
-  const html = `<!doctype html><meta charset="utf-8"><title>Botbook</title><body style="margin:0;padding:24px;font:13px ui-monospace,Menlo,monospace;background:#fff;color:#111"><h1 style="font:600 16px system-ui,sans-serif">${escapeHtml(heading)}</h1><pre style="white-space:pre-wrap">${escapeHtml(text)}</pre></body>`;
+  const html = `<!doctype html><meta charset="utf-8"><title>Botdesk</title><body style="margin:0;padding:24px;font:13px ui-monospace,Menlo,monospace;background:#fff;color:#111"><h1 style="font:600 16px system-ui,sans-serif">${escapeHtml(heading)}</h1><pre style="white-space:pre-wrap">${escapeHtml(text)}</pre></body>`;
   return `data:text/html;charset=utf-8,${encodeURIComponent(html)}`;
 }
 

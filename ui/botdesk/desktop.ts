@@ -4,4 +4,4 @@ export interface Desktop {
 }
 
 export const desktop = (): Desktop | undefined =>
-  (window as Window & { botbook?: Desktop }).botbook;
+  (window as Window & { botdesk?: Desktop }).botdesk;

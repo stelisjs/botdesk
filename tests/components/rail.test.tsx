@@ -1,15 +1,15 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
-import type { RailPage } from "../../ui/botbook/railStore.ts";
-import { Rail } from "../../ui/botbook/Rail.tsx";
-import { useRoute } from "../../ui/botbook/route.ts";
+import type { RailPage } from "../../ui/botdesk/railStore.ts";
+import { Rail } from "../../ui/botdesk/Rail.tsx";
+import { useRoute } from "../../ui/botdesk/route.ts";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
 const state = vi.hoisted(() => ({ rail: { hidden: [] } as RailPage }));
 
-vi.mock("../../ui/botbook/railStore.ts", () => ({
+vi.mock("../../ui/botdesk/railStore.ts", () => ({
   useRail: <Selected,>(select: (rail: RailPage) => Selected) =>
     select(state.rail),
 }));
@@ -38,7 +38,7 @@ function render(path: string) {
 }
 
 const links = (page: HTMLElement) => [
-  ...page.querySelectorAll<HTMLAnchorElement>('nav[aria-label="Botbook"] a'),
+  ...page.querySelectorAll<HTMLAnchorElement>('nav[aria-label="Botdesk"] a'),
 ];
 
 const link = (page: HTMLElement, name: string) =>

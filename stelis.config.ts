@@ -28,7 +28,7 @@ import { applyBotChoices as applyBotChoicesManager } from "./process-managers/ap
 import { rail } from "./projections/rail.ts";
 import { setup } from "./projections/setup.ts";
 
-/** The setup folder's library; empty before Botbook is set up. */
+/** The setup folder's library; empty before Botdesk is set up. */
 const libraryOf = async (getState: GetState) => {
   const done = await getState(setup);
   return done.status === "done"
@@ -38,8 +38,8 @@ const libraryOf = async (getState: GetState) => {
 
 export default {
   api: local({
-    db: process.env.BOTBOOK_DB,
-    port: Number(process.env.BOTBOOK_PORT ?? 4470),
+    db: process.env.BOTDESK_DB,
+    port: Number(process.env.BOTDESK_PORT ?? 4470),
   }),
   events,
   commands,
@@ -79,8 +79,8 @@ export default {
   },
   ui: [
     {
-      port: Number(process.env.BOTBOOK_UI_PORT ?? 4472),
-      entrypoint: "./ui/botbook",
+      port: Number(process.env.BOTDESK_UI_PORT ?? 4472),
+      entrypoint: "./ui/botdesk",
       snapshots: {
         feed,
         setup,

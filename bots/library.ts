@@ -5,11 +5,11 @@ import { join } from "node:path";
  * What bots can be given, in the setup's folder:
  *
  * ```
- * .botbook/mcp.json             ← { "mcpServers": { "<name>": { "description": "…", …its .mcp.json entry } } }
- * .botbook/skills/<name>/SKILL.md
+ * .botdesk/mcp.json             ← { "mcpServers": { "<name>": { "description": "…", …its .mcp.json entry } } }
+ * .botdesk/skills/<name>/SKILL.md
  * ```
  */
-export const LIBRARY = ".botbook";
+export const LIBRARY = ".botdesk";
 
 type Server = Record<string, unknown> & { description?: unknown };
 

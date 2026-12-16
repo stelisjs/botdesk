@@ -9,7 +9,7 @@ import {
   type Posting,
   type Running,
 } from "./attention.ts";
-import { whenPosted } from "../../../ui/botbook/when.ts";
+import { whenPosted } from "../../../ui/botdesk/when.ts";
 import { useFeedCommands } from "./feedStore.ts";
 
 function Section({

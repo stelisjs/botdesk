@@ -3,8 +3,8 @@ import { createRoot, type Root } from "react-dom/client";
 import type { PendingCommand } from "stelisjs/events";
 import { afterEach, expect, test, vi } from "vitest";
 import { HideAppFromRail, ShowAppInRail } from "../../commands/commands.ts";
-import { AppsPage } from "../../ui/botbook/AppsPage.tsx";
-import type { RailPage } from "../../ui/botbook/railStore.ts";
+import { AppsPage } from "../../ui/botdesk/AppsPage.tsx";
+import type { RailPage } from "../../ui/botdesk/railStore.ts";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
@@ -16,7 +16,7 @@ const stores = vi.hoisted(() => [] as { reset(): void }[]);
 const rail = vi.hoisted(() => ({ page: { hidden: [] } as RailPage }));
 const sent = vi.hoisted(() => [] as PendingCommand[]);
 
-vi.mock("../../ui/botbook/railStore.ts", async () => {
+vi.mock("../../ui/botdesk/railStore.ts", async () => {
   const { HideAppFromRail, ShowAppInRail } = await import(
     "../../commands/commands.ts"
   );
@@ -32,9 +32,9 @@ vi.mock("../../ui/botbook/railStore.ts", async () => {
   };
 });
 
-vi.mock("../../ui/botbook/appsStore.ts", async (original) => {
+vi.mock("../../ui/botdesk/appsStore.ts", async (original) => {
   const actual =
-    await original<typeof import("../../ui/botbook/appsStore.ts")>();
+    await original<typeof import("../../ui/botdesk/appsStore.ts")>();
   const { fakeStore } = await import("./fakeStore.ts");
   const store = fakeStore({
     commands: actual.appsCommands,

@@ -7,7 +7,7 @@ export type Route =
   | { page: "news"; view: "database"; table?: string }
   | { page: "apps" };
 
-/** The page of a path. Messages is the page every Botbook has, so it is where any other path leads. */
+/** The page of a path. Messages is the page every Botdesk has, so it is where any other path leads. */
 export function routeOf(path: string): Route {
   const [page, name, tab, ...rest] = path
     .split("/")

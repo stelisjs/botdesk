@@ -5,10 +5,10 @@ import type { ChatProps } from "stelisjs/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { NameUser, SetUpClaude } from "../../commands/commands.ts";
 import { SETUP_STOPPED } from "../../projections/setup.ts";
-import { App } from "../../ui/botbook/App.tsx";
+import { App } from "../../ui/botdesk/App.tsx";
 import type { DatabasePage } from "../../apps/news/ui/databaseStore.ts";
-import type { Desktop } from "../../ui/botbook/desktop.ts";
-import type { SetupPage } from "../../ui/botbook/setupStore.ts";
+import type { Desktop } from "../../ui/botdesk/desktop.ts";
+import type { SetupPage } from "../../ui/botdesk/setupStore.ts";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
@@ -16,7 +16,7 @@ const state = vi.hoisted(() => ({ setup: { status: "new" } as SetupPage }));
 const sent = vi.hoisted(() => [] as PendingCommand[]);
 const chat = vi.hoisted(() => ({ props: undefined as ChatProps | undefined }));
 
-vi.mock("../../ui/botbook/setupStore.ts", async () => {
+vi.mock("../../ui/botdesk/setupStore.ts", async () => {
   const { NameUser, SetUpClaude } = await import(
     "../../commands/commands.ts"
   );
@@ -38,7 +38,7 @@ vi.mock("../../ui/botbook/setupStore.ts", async () => {
   };
 });
 
-vi.mock("../../ui/botbook/store.ts", () => ({
+vi.mock("../../ui/botdesk/store.ts", () => ({
   useCommands: () => ({}),
 }));
 
@@ -53,7 +53,7 @@ vi.mock("../../apps/feed/ui/activityStore.ts", () => ({
     select({ latest: [] }),
 }));
 
-vi.mock("../../ui/botbook/railStore.ts", () => ({
+vi.mock("../../ui/botdesk/railStore.ts", () => ({
   useRail: <Selected,>(select: (rail: { hidden: string[] }) => Selected) =>
     select({ hidden: [] }),
   useRailCommands: () => ({}),
@@ -103,14 +103,14 @@ afterEach(() => {
   root = undefined;
   sent.length = 0;
   chat.props = undefined;
-  delete (window as { botbook?: Desktop }).botbook;
+  delete (window as { botdesk?: Desktop }).botdesk;
   history.replaceState(null, "", "/");
   document.body.innerHTML = "";
 });
 
-function inBotbooksWindow(...picked: (string | undefined)[]) {
+function inBotdesksWindow(...picked: (string | undefined)[]) {
   const pickFolder = vi.fn(async (_defaultPath?: string) => picked.shift());
-  Object.assign(window, { botbook: { pickFolder } satisfies Desktop });
+  Object.assign(window, { botdesk: { pickFolder } satisfies Desktop });
   return pickFolder;
 }
 
@@ -156,7 +156,7 @@ test("before setup, the page first asks what the bots should call the user", asy
     "What should your bots call you?",
   );
   expect(currentStep()).toBe("1Your name");
-  expect(page.querySelector('nav[aria-label="Botbook"]')).toBeNull();
+  expect(page.querySelector('nav[aria-label="Botdesk"]')).toBeNull();
   expect(document.querySelector('[data-testid="chat"]')).toBeNull();
   expect(field()).toBeNull();
 
@@ -192,7 +192,7 @@ test("Back returns to the name, and Continue with the same name sends nothing", 
   expect(currentStep()).toBe("2Claude Code");
 });
 
-test("a setup from before Botbook asked for a name asks for it and nothing else", async () => {
+test("a setup from before Botdesk asked for a name asks for it and nothing else", async () => {
   const page = render({ status: "done", folder: "/Users/me/bots" });
 
   expect(currentStep()).toBe("1Your name");
@@ -277,7 +277,7 @@ test("once Claude is set up, the page opens on Messages, where the chat is the p
   expect(chat.props!.launcher).toBe("page");
   expect(
     page
-      .querySelector('nav[aria-label="Botbook"] a[aria-current="page"]')
+      .querySelector('nav[aria-label="Botdesk"] a[aria-current="page"]')
       ?.textContent,
   ).toBe("Messages");
   expect(page.textContent).not.toContain("Your bots post here");
@@ -288,7 +288,7 @@ test("once Claude is set up, the rail switches between Messages, the feed and th
   const link = (name: string) =>
     [
       ...page.querySelectorAll<HTMLAnchorElement>(
-        'nav[aria-label="Botbook"] a',
+        'nav[aria-label="Botdesk"] a',
       ),
     ].find((each) => each.textContent === name)!;
 
@@ -324,8 +324,8 @@ test("the page shows nothing until it knows whether Claude is set up", () => {
   expect(page.innerHTML).toBe("");
 });
 
-test("in Botbook's window, the page picks the folder and starts Claude in it", async () => {
-  const pickFolder = inBotbooksWindow(undefined, "/Users/me/bots");
+test("in Botdesk's window, the page picks the folder and starts Claude in it", async () => {
+  const pickFolder = inBotdesksWindow(undefined, "/Users/me/bots");
   const page = render({ name: "Dom", status: "new" });
 
   expect(field()).toBeNull();
@@ -340,8 +340,8 @@ test("in Botbook's window, the page picks the folder and starts Claude in it", a
   );
 });
 
-test("in Botbook's window, when Claude stopped early, the page starts it again or picks another folder from the one it used", async () => {
-  const pickFolder = inBotbooksWindow("/Users/me/other");
+test("in Botdesk's window, when Claude stopped early, the page starts it again or picks another folder from the one it used", async () => {
+  const pickFolder = inBotdesksWindow("/Users/me/other");
   render({ name: "Dom", status: "failed", folder: "/Users/me/bots", runId: "run-1" });
 
   expect(document.querySelector('[role="alert"]')?.textContent).toBe(
@@ -357,15 +357,15 @@ test("in Botbook's window, when Claude stopped early, the page starts it again o
   );
 });
 
-test("in Botbook's window, the chat picks a conversation's folder from the folder Claude was set up in", async () => {
-  const pickFolder = inBotbooksWindow("/Users/me/bots/notes");
+test("in Botdesk's window, the chat picks a conversation's folder from the folder Claude was set up in", async () => {
+  const pickFolder = inBotdesksWindow("/Users/me/bots/notes");
   render({ name: "Dom", status: "done", folder: "/Users/me/bots" });
 
   expect(await chat.props?.pickFolder?.()).toBe("/Users/me/bots/notes");
   expect(pickFolder).toHaveBeenLastCalledWith("/Users/me/bots");
 });
 
-test("outside Botbook's window, the chat asks for a conversation's folder as a typed path", () => {
+test("outside Botdesk's window, the chat asks for a conversation's folder as a typed path", () => {
   render({ name: "Dom", status: "done", folder: "/Users/me/bots" });
 
   expect(chat.props).toBeDefined();
@@ -393,7 +393,7 @@ test("on the Messages page the chat is the page, beside the rail", async () => {
 
   expect(chat.props!.launcher).toBe("page");
   expect(chat.props!.navigation).toBe(false);
-  expect(page.querySelector('nav[aria-label="Botbook"]')).not.toBeNull();
+  expect(page.querySelector('nav[aria-label="Botdesk"]')).not.toBeNull();
   expect(page.querySelectorAll('[data-testid="chat"]')).toHaveLength(1);
   expect(page.textContent).not.toContain("Your bots post here");
 });

@@ -17,7 +17,7 @@ export default {
 } satisfies Scenario;
 
 export async function steps({ runId }: TestStep) {
-  await app().endTurn(runId, "Wrote botbook-setup.md.");
+  await app().endTurn(runId, "Wrote botdesk-setup.md.");
   return await new Promise<never>(() => {});
 }
 
@@ -27,7 +27,7 @@ export async function expectAnswers() {
     expect.objectContaining({
       agent: "claude",
       cwd: folder,
-      prompt: expect.stringContaining("botbook-setup.md"),
+      prompt: expect.stringContaining("botdesk-setup.md"),
       model: "haiku",
       keepAlive: false,
     }),

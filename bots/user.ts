@@ -1,8 +1,8 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
-const START = "<!-- botbook:user -->";
-const END = "<!-- /botbook:user -->";
+const START = "<!-- botdesk:user -->";
+const END = "<!-- /botdesk:user -->";
 
 const read = (path: string) =>
   readFile(path, "utf8").catch((error: NodeJS.ErrnoException) => {
@@ -13,7 +13,7 @@ const read = (path: string) =>
   });
 
 /**
- * Writes the user's name in the `CLAUDE.md` of Botbook's folder, which Claude
+ * Writes the user's name in the `CLAUDE.md` of Botdesk's folder, which Claude
  * Code reads in every bot's folder under it. The name goes between two
  * comments, so a later name replaces it and the rest of the file stays.
  */

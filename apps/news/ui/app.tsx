@@ -1,13 +1,13 @@
 import { NewspaperIcon } from "lucide-react";
-import type { App } from "../../../ui/botbook/apps.tsx";
-import { railIcon } from "../../../ui/botbook/railIcons.tsx";
+import type { App } from "../../../ui/botdesk/apps.tsx";
+import { railIcon } from "../../../ui/botdesk/railIcons.tsx";
 
 const NewsIcon = railIcon(
   "M7 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2Z",
   "M7 9v8M11 8h6M11 12h6M11 16h3",
 );
 
-/** The news app as Botbook's rail and its Apps page show it. */
+/** The news app as Botdesk's rail and its Apps page show it. */
 export const newsApp: App = {
   label: "News",
   icon: NewspaperIcon,

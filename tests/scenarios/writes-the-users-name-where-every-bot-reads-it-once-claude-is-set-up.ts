@@ -10,19 +10,19 @@ const root = setupFolder();
 
 export default {
   description:
-    "writes the user's name in the CLAUDE.md of Botbook's folder once Claude is set up there",
+    "writes the user's name in the CLAUDE.md of Botdesk's folder once Claude is set up there",
   given: [named("Dom")],
   when: [SetUpClaude.create({ folder: root })],
   expectProjection: [setup, { status: "done", folder: root, name: "Dom" }],
 } satisfies Scenario;
 
 export async function steps({ runId }: TestStep) {
-  await app().endTurn(runId, "Wrote botbook-setup.md.");
+  await app().endTurn(runId, "Wrote botdesk-setup.md.");
   return await new Promise<never>(() => {});
 }
 
 export async function expectAnswers() {
   expect(readFileSync(join(root, "CLAUDE.md"), "utf8")).toBe(
-    "<!-- botbook:user -->\nThe user's name is Dom. Use it the way a colleague would: in a first greeting or now and then, not at the start of every message.\n<!-- /botbook:user -->\n",
+    "<!-- botdesk:user -->\nThe user's name is Dom. Use it the way a colleague would: in a first greeting or now and then, not at the start of every message.\n<!-- /botdesk:user -->\n",
   );
 }

@@ -13,7 +13,7 @@ import { StoreProvider } from "./store.ts";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <StelisProvider app="botbook">
+    <StelisProvider app="botdesk">
       <SetupProvider>
         <StoreProvider>
           <FeedProvider>

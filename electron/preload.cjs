@@ -1,6 +1,6 @@
 const { contextBridge, ipcRenderer } = require("electron");
 
-contextBridge.exposeInMainWorld("botbook", {
+contextBridge.exposeInMainWorld("botdesk", {
   pickFolder: (defaultPath) =>
-    ipcRenderer.invoke("botbook:pick-folder", defaultPath),
+    ipcRenderer.invoke("botdesk:pick-folder", defaultPath),
 });

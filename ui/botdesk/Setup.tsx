@@ -182,7 +182,7 @@ function ClaudeStep({
   return (
     <section aria-labelledby="setup-heading" className="flex flex-col gap-6">
       <Heading title="Confirm a Claude Code session">
-        Botbook starts Claude Code once in your bots' folder. Answer what it
+        Botdesk starts Claude Code once in your bots' folder. Answer what it
         asks in its terminal, such as whether you trust the folder.
       </Heading>
       {bridge === undefined ? (
@@ -289,7 +289,7 @@ function ClaudeStep({
   );
 }
 
-/** The two steps Botbook asks for before it shows its pages: the user's name, then a Claude Code session in the bots' folder. */
+/** The two steps Botdesk asks for before it shows its pages: the user's name, then a Claude Code session in the bots' folder. */
 export function Setup() {
   const setup = useSetup();
   const { NameUser } = useSetupCommands();
@@ -308,7 +308,7 @@ export function Setup() {
           !onName && session ? "max-w-4xl" : "max-w-md",
         )}
       >
-        <p className="text-center text-base font-semibold">Botbook</p>
+        <p className="text-center text-base font-semibold">Botdesk</p>
         <Steps
           states={[
             onName ? "current" : "done",

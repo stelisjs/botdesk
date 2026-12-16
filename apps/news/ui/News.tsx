@@ -8,8 +8,8 @@ import {
   inOrder,
   type Article,
 } from "../schema.ts";
-import { cn } from "../../../ui/botbook/lib/utils.ts";
-import { linkTo, type Route } from "../../../ui/botbook/route.ts";
+import { cn } from "../../../ui/botdesk/lib/utils.ts";
+import { linkTo, type Route } from "../../../ui/botdesk/route.ts";
 import { Database } from "./Database.tsx";
 import { useNews } from "./newsStore.ts";
 import "./news.css";
@@ -80,7 +80,7 @@ const LABEL =
 const SUMMARY = "text-pretty text-(--news-muted)";
 
 /**
- * An article's headline, which opens the original article outside Botbook. The link reaches over
+ * An article's headline, which opens the original article outside Botdesk. The link reaches over
  * the whole article, so the picture and the summary open it too; the article is `relative` for
  * that.
  */
