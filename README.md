@@ -8,8 +8,6 @@ pnpm server      # the server alone; open http://localhost:4472
 
 `BOTDESK_PORT` and `BOTDESK_UI_PORT` override the server port (4470) and the page port (4472), and `BOTDESK_DB` the event log, `.stelis/log.db` by default.
 
-`pnpm stelis` rebuilds Stelis from `~/git/orchideventsourcing`, or from `STELIS_REPO`, packs it into `vendor/` and installs it.
-
 ## Setup
 
 The first time Botdesk opens, it asks two things: what your bots should call you, and the folder they work in. It then starts Claude Code once in that folder, so you can answer what Claude Code asks there, such as whether you trust the folder.

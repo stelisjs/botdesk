@@ -4,5 +4,7 @@ allowBuilds:
   electron: true
   esbuild: true
   node-pty: true
+minimumReleaseAgeExclude:
+  - stelisjs@0.2.0
 overrides:
   zod: 4.4.3
