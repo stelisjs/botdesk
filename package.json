@@ -8,7 +8,8 @@
   },
   "packageManager": "pnpm@11.15.0",
   "scripts": {
-    "start": "electron electron/main.mjs",
+    "start": "node electron/start.mjs",
+    "app": "node electron/app.mjs",
     "server": "stelis start",
     "test": "vitest run --project scenarios --project components",
     "typecheck": "tsc"

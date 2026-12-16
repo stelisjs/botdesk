@@ -3,10 +3,12 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { app, BrowserWindow, dialog, ipcMain, shell } from "electron";
+import { useShellPath } from "./shellPath.mjs";
 
 const projectDir = dirname(dirname(fileURLToPath(import.meta.url)));
 const uiUrl = `http://localhost:${process.env.BOTDESK_UI_PORT ?? 4472}`;
 const uiOrigin = new URL(uiUrl).origin;
+const icon = join(projectDir, "electron", "icon.png");
 const stopTimeoutMs = 10_000;
 const slowStartMs = 30_000;
 const outputLimit = 50_000;
@@ -20,6 +22,9 @@ let serverEnded;
 const serverEnd = new Promise((resolve) => {
   serverEnded = resolve;
 });
+
+// The name is where Electron keeps the window's data, and one Botdesk at a time holds that folder.
+app.setName("Botdesk");
 
 if (app.requestSingleInstanceLock()) {
   run();
@@ -47,6 +52,8 @@ function run() {
     stopServer().then(() => app.quit());
   });
   app.whenReady().then(() => {
+    // macOS shows the icon in the Dock. Windows and Linux take it from the window.
+    app.dock?.setIcon(icon);
     // Registered once ready, so Node's handler replaces Chromium's, which dies on a second signal.
     for (const signal of ["SIGINT", "SIGTERM"]) {
       process.on(signal, () => app.quit());
@@ -64,6 +71,7 @@ function run() {
 }
 
 function startServer() {
+  useShellPath();
   const stelisPackage = join(projectDir, "node_modules", "stelisjs");
   const { bin } = JSON.parse(readFileSync(join(stelisPackage, "package.json"), "utf8"));
   const child = spawn("node", [join(stelisPackage, bin.stelis), "start"], {
@@ -140,6 +148,7 @@ function show(url) {
 function createWindow() {
   const created = new BrowserWindow({
     title: "Botdesk",
+    icon,
     width: 1280,
     height: 860,
     webPreferences: { preload: join(projectDir, "electron", "preload.cjs") },

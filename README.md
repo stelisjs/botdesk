@@ -3,8 +3,11 @@
 ```sh
 pnpm install
 pnpm start       # the Electron window
+pnpm app         # macOS: makes out/Botdesk.app, which opens that window without a terminal
 pnpm server      # the server alone; open http://localhost:4472
 ```
+
+`out/Botdesk.app` runs the code in this folder, so it follows the folder as it changes and works on this machine only. Drag it to the Dock or to Applications. Run `pnpm app` again after an update of Electron.
 
 `BOTDESK_PORT` and `BOTDESK_UI_PORT` override the server port (4470) and the page port (4472), and `BOTDESK_DB` the event log, `.stelis/log.db` by default.
 
