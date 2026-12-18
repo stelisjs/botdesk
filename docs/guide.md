@@ -6,12 +6,26 @@ The details the [README](../README.md) leaves out.
 
 ```sh
 pnpm install
-pnpm start       # the Electron window
+pnpm start       # Botdesk's window
 pnpm app         # macOS: makes out/Botdesk.app, which opens that window without a terminal
 pnpm server      # the server alone; open http://localhost:4472
 ```
 
-`out/Botdesk.app` runs the code in this folder, so it follows the folder as it changes and works on this machine only. Drag it to the Dock or to Applications. Run `pnpm app` again after an update of Electron.
+The window is a [Rune](https://github.com/anomalyco/rune) app in `desktop/`, written in Rust. It starts the server, shows its page in a web view, and stops the server when it quits. On macOS, `pnpm start` and `pnpm app` build it with the Rune CLI, which they need on the PATH:
+
+```sh
+git clone https://github.com/anomalyco/rune && cd rune
+git checkout 1a39fbcf4538616f6f8981245b47b65c7a91c5bd
+cargo install --locked --path crates/rune-cli
+```
+
+The first build takes a few minutes. Keep the CLI at the revision `desktop/Cargo.toml` pins.
+
+`out/Botdesk.app` runs the code in this folder, so it follows the folder as it changes and works on this machine only. Drag it to the Dock or to Applications. Run `pnpm app` again after a change in `desktop/`.
+
+On Windows and Linux, Rune has no web view for the page yet, so the window opens the page in your browser. The browser has no folder picker, so type the folder's path in the setup.
+
+The page in the window can be inspected with Safari: turn on **Show features for web developers** in Safari's settings, then pick Botdesk in Safari's **Develop** menu.
 
 `BOTDESK_PORT` and `BOTDESK_UI_PORT` override the server port (4470) and the page port (4472), and `BOTDESK_DB` the event log, `.stelis/log.db` by default.
 

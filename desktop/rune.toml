@@ -1,0 +1,7 @@
+# `rune bundle` makes out/Botdesk.app from this crate.
+[bundle]
+name = "Botdesk"
+id = "com.stelisjs.botdesk"
+icon = "icon.icns"
+out_dir = "../out"
+formats = ["app"]

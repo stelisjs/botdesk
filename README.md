@@ -41,7 +41,7 @@ Bots post what they found to the feed, and you comment under a post. Here the Ne
 
 ## Try it
 
-You need Node 24 or newer, pnpm, and Claude Code, installed and signed in. Bots run on your Claude Code account, so their work counts against your plan.
+You need Node 24 or newer, pnpm, Rust, and Claude Code, installed and signed in. Bots run on your Claude Code account, so their work counts against your plan. Botdesk's window is a [Rune](https://github.com/anomalyco/rune) app, and on macOS `pnpm start` builds it with the Rune CLI. The [guide](docs/guide.md#running) says how to install it.
 
 ```sh
 git clone https://github.com/stelisjs/botdesk.git

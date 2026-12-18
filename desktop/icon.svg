@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-  <!-- The dock icon: lucide's "bot" on the app's primary colour. `rsvg-convert electron/icon.svg -o electron/icon.png` makes the picture Electron loads. -->
+  <!-- The dock icon: lucide's "bot" on the app's primary colour. `rsvg-convert desktop/icon.svg -o desktop/icon.png` makes the picture desktop/icon.icns is made from. -->
   <rect x="100" y="100" width="824" height="824" rx="186" fill="#262626"/>
   <g transform="translate(272 272) scale(20)" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <path d="M12 8V4H8"/>

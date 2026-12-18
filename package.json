@@ -8,8 +8,8 @@
   },
   "packageManager": "pnpm@11.15.0",
   "scripts": {
-    "start": "node electron/start.mjs",
-    "app": "node electron/app.mjs",
+    "start": "node desktop/start.mjs",
+    "app": "node desktop/start.mjs --make",
     "server": "stelis start",
     "test": "vitest run --project scenarios --project components",
     "typecheck": "tsc"
@@ -32,7 +32,6 @@
     "@types/node": "^24.0.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
-    "electron": "^45.6.1",
     "happy-dom": "^20.11.1",
     "typescript": "^5.8.0",
     "vitest": "^5.0.4"
